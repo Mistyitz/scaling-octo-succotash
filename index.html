@@ -1,17 +1,587 @@
-<h1>THIS IS NOT SET UP YET</h1>
-<h2>This is totally gonna be educational totally absaloutly no games</h2>
-<h3>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JUSTICE+</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(244, 114, 182, 0.25);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(244, 114, 182, 0.5);
+        }
 
+        @keyframes blinkCursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .typewriter-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.15em;
+            background-color: #f472b6;
+            margin-left: 4px;
+            vertical-align: -0.18em;
+            animation: blinkCursor 0.85s infinite;
+        }
+    </style>
+</head>
+<body class="bg-black min-h-screen w-full overflow-hidden relative text-white select-none">
 
+    <!-- Bottom-Left Sun Glow -->
+    <div class="pointer-events-none fixed -bottom-32 -left-32 w-[85vw] h-[85vw] max-w-[850px] max-h-[850px] rounded-full bg-orange-600/30 blur-[140px]"></div>
+    <div class="pointer-events-none fixed -bottom-16 -left-16 w-[45vw] h-[45vw] max-w-[450px] max-h-[450px] rounded-full bg-amber-400/25 blur-[90px]"></div>
 
+    <!-- Ultra-Thin Left Sidebar -->
+    <aside aria-label="Primary Navigation" class="fixed top-0 left-0 z-50 h-screen w-10 sm:w-11 flex flex-col items-center justify-between py-3 bg-white/[0.03] backdrop-blur-xl border-r border-pink-500/20">
+        
+        <!-- Top Primary Navigation Group -->
+        <div class="flex flex-col items-center gap-1.5 sm:gap-2 w-full">
+            <!-- HOME -->
+            <button data-section="home" title="Home" aria-label="Home" class="nav-btn active group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 bg-pink-500/15 ring-1 ring-pink-400/50 shadow-[0_0_12px_rgba(244,114,182,0.25)]">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-400 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 10.5L12 3l9 7.5" />
+                    <path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+                    <path d="M9.5 20v-6h5v6" />
+                </svg>
+            </button>
 
+            <!-- PLAY -->
+            <button data-section="play" title="Play" aria-label="Play" class="nav-btn group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 hover:bg-pink-500/10">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-400 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="6" width="20" height="12" rx="4" />
+                    <path d="M6 12h4" />
+                    <path d="M8 10v4" />
+                    <circle cx="15" cy="11" r="0.8" />
+                    <circle cx="17.5" cy="13" r="0.8" />
+                </svg>
+            </button>
 
+            <!-- APPS -->
+            <button data-section="apps" title="Apps" aria-label="Apps" class="nav-btn group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 hover:bg-pink-500/10">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-400 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+                    <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+                    <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+                    <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+                </svg>
+            </button>
 
+            <!-- CHAT -->
+            <button data-section="chat" title="Chat" aria-label="Chat" class="nav-btn group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 hover:bg-pink-500/10">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-400 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                </svg>
+            </button>
 
+            <!-- LISTEN -->
+            <button data-section="listen" title="Listen" aria-label="Listen" class="nav-btn group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 hover:bg-pink-500/10">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-400 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="16" r="3" />
+                </svg>
+            </button>
 
+            <!-- WATCH -->
+            <button data-section="watch" title="Watch" aria-label="Watch" class="nav-btn group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 hover:bg-pink-500/10">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-400 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+                    <polygon points="10 9 15.5 12 10 15 10 9" />
+                </svg>
+            </button>
 
+            <!-- BROWSE -->
+            <button data-section="browse" title="Browse" aria-label="Browse" class="nav-btn group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 hover:bg-pink-500/10">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-400 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                </svg>
+            </button>
+        </div>
 
+        <!-- Lower Account & Settings Group -->
+        <div class="flex flex-col items-center gap-1.5 sm:gap-2 w-full pt-2 border-t border-pink-500/15">
+            <!-- ACCOUNT -->
+            <button data-section="account" title="Account" aria-label="Account" class="nav-btn group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 hover:bg-pink-500/10">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-400 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+                </svg>
+            </button>
 
+            <!-- SETTINGS -->
+            <button data-section="settings" title="Settings" aria-label="Settings" class="nav-btn group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 hover:bg-pink-500/10">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-400 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+            </button>
+        </div>
+    </aside>
 
-  There will be games and proxys and movies ig YW
-</h3>
+    <!-- Main Content Views -->
+    <main class="relative z-10 pl-10 sm:pl-11 h-screen w-full overflow-hidden">
+        
+        <!-- HOME SECTION -->
+        <section id="section-home" class="page-section w-full h-full flex items-center justify-center p-6">
+            <div class="text-center max-w-3xl mx-auto">
+                <h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter bg-gradient-to-br from-white via-pink-100 to-pink-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(244,114,182,0.25)]">
+                    JUSTICE+
+                </h1>
+                <p class="mt-4 sm:mt-5 text-base sm:text-xl md:text-2xl font-light tracking-wide text-pink-200/90 min-h-[2rem]">
+                    <span id="typewriter-text"></span><span class="typewriter-cursor" aria-hidden="true"></span>
+                </p>
+            </div>
+        </section>
+
+        <!-- PLAY SECTION -->
+        <section id="section-play" class="page-section hidden w-full h-full flex flex-col overflow-hidden">
+            
+            <!-- Sticky Top Search Banner -->
+            <header class="sticky top-0 z-30 w-full bg-black/55 backdrop-blur-xl border-b border-pink-500/20 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.8)]"></span>
+                    <h2 class="text-sm font-semibold tracking-wider uppercase text-pink-300/90">Games</h2>
+                    <span id="gamesCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-300">Loading...</span>
+                </div>
+
+                <div class="flex items-center gap-2 flex-1 sm:max-w-md">
+                    <div class="relative flex-1">
+                        <svg class="w-4 h-4 text-pink-400/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input
+                            type="text"
+                            id="gameSearchInput"
+                            placeholder="Search games..."
+                            autocomplete="off"
+                            class="w-full pl-9 pr-8 py-1.5 text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/40 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition-all"
+                        />
+                        <button id="clearSearchBtn" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-pink-400 text-xs">✕</button>
+                    </div>
+                    <button id="refreshGamesBtn" title="Reload from GitHub" class="p-1.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/15 border border-pink-500/25 text-pink-300 transition-colors">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Games Grid -->
+            <div class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6">
+                <div id="gamesStatusMessage" class="flex flex-col items-center justify-center py-20 text-center">
+                    <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
+                    <p class="text-sm text-white/60">Fetching games from GitHub...</p>
+                </div>
+                <div id="gamesGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"></div>
+            </div>
+        </section>
+
+        <section id="section-apps" data-github-path="Pages/apps.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
+        <section id="section-chat" data-github-path="Pages/chat.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
+        <section id="section-listen" data-github-path="Pages/SongSparrow.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
+        <section id="section-watch" data-github-path="Pages/Watch.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
+        <section id="section-browse" data-github-path="Pages/Browser.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
+        <section id="section-account" class="page-section hidden w-full h-full"></section>
+        <section id="section-settings" class="page-section hidden w-full h-full"></section>
+    </main>
+
+    <script>
+        // --- GitHub Repository Base Configuration ---
+        const GITHUB_RAW_BASE = "https://raw.githubusercontent.com/Mistyitz/scaling-octo-succotash/main/";
+        const GITHUB_CDN_BASE = "https://cdn.jsdelivr.net/gh/Mistyitz/scaling-octo-succotash@main/";
+
+        const loadedRemoteSections = new Set();
+
+        async function fetchGitHubFileRaw(repoRelativePath) {
+            const bust = `?t=${Date.now()}`;
+            try {
+                const res = await fetch(GITHUB_RAW_BASE + repoRelativePath + bust);
+                if (res.ok) return await res.text();
+            } catch (e) {}
+
+            const fallbackRes = await fetch(GITHUB_CDN_BASE + repoRelativePath + bust);
+            if (fallbackRes.ok) return await fallbackRes.text();
+            throw new Error(`Could not fetch ${repoRelativePath} from GitHub.`);
+        }
+
+        // --- Dynamic Loader for Apps, Chat, Listen, Watch & Browse ---
+        async function loadGitHubPageSection(sectionKey, sectionEl) {
+            const repoPath = sectionEl.getAttribute('data-github-path');
+            if (!repoPath) return;
+
+            sectionEl.innerHTML = `
+                <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                    <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
+                    <p class="text-sm text-white/60">Loading ${repoPath}...</p>
+                </div>
+            `;
+
+            try {
+                const rawHtml = await fetchGitHubFileRaw(repoPath);
+
+                const iframe = document.createElement('iframe');
+                iframe.className = "w-full h-full border-0 bg-transparent";
+                iframe.setAttribute("allowfullscreen", "true");
+                iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera");
+
+                sectionEl.innerHTML = "";
+                sectionEl.appendChild(iframe);
+
+                const doc = iframe.contentDocument || iframe.contentWindow.document;
+                doc.open();
+                doc.write(rawHtml);
+                doc.close();
+
+                loadedRemoteSections.add(sectionKey);
+            } catch (err) {
+                sectionEl.innerHTML = `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                        <p class="text-sm text-pink-400 font-medium mb-1">Failed to load ${repoPath}</p>
+                        <p class="text-xs text-white/50 max-w-md mb-4">${err.message}</p>
+                        <button type="button" onclick="reloadGitHubSection('${sectionKey}')" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 transition-colors">
+                            Retry
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        window.reloadGitHubSection = function(sectionKey) {
+            loadedRemoteSections.delete(sectionKey);
+            const secEl = document.getElementById(`section-${sectionKey}`);
+            if (secEl) loadGitHubPageSection(sectionKey, secEl);
+        };
+
+        // --- Sidebar Navigation Logic ---
+        const buttons = document.querySelectorAll('.nav-btn');
+        const sections = document.querySelectorAll('.page-section');
+
+        let gamesLoaded = false;
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-section');
+
+                buttons.forEach(b => {
+                    b.classList.remove('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+                    b.classList.add('hover:bg-pink-500/10');
+                });
+
+                btn.classList.add('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+                btn.classList.remove('hover:bg-pink-500/10');
+
+                sections.forEach(sec => sec.classList.add('hidden'));
+                const activeSec = document.getElementById(`section-${target}`);
+                if (activeSec) {
+                    activeSec.classList.remove('hidden');
+
+                    if (target === 'play' && !gamesLoaded) {
+                        loadGamesFromGitHub();
+                    } else if (activeSec.hasAttribute('data-github-path') && !loadedRemoteSections.has(target)) {
+                        loadGitHubPageSection(target, activeSec);
+                    }
+                }
+            });
+        });
+
+        // --- Home Page Typewriter & GitHub Raw File Sync ---
+        const defaultHomePhrases = [
+            "this site is cute",
+            "this site is fast",
+            "this site is limitless",
+            "this site is sleek",
+            "this site is aesthetic",
+            "this site is unstoppable",
+            "this site is yours",
+            "this site is iconic",
+            "this site is next-level",
+            "this site is chaotic",
+            "this site is magic"
+        ];
+
+        let typewriterTimer = null;
+
+        function startTypewriter(phrases) {
+            const targetEl = document.getElementById('typewriter-text');
+            if (!targetEl || !Array.isArray(phrases) || phrases.length === 0) return;
+
+            if (typewriterTimer) clearTimeout(typewriterTimer);
+
+            let phraseIndex = 0;
+            let charIndex = 0;
+            let isDeleting = false;
+
+            function tick() {
+                const currentPhrase = phrases[phraseIndex];
+
+                if (!isDeleting) {
+                    charIndex++;
+                    targetEl.textContent = currentPhrase.slice(0, charIndex);
+
+                    if (charIndex === currentPhrase.length) {
+                        isDeleting = true;
+                        typewriterTimer = setTimeout(tick, 1700);
+                        return;
+                    }
+                    typewriterTimer = setTimeout(tick, 65);
+                } else {
+                    charIndex--;
+                    targetEl.textContent = currentPhrase.slice(0, charIndex);
+
+                    if (charIndex === 0) {
+                        isDeleting = false;
+                        phraseIndex = (phraseIndex + 1) % phrases.length;
+                        typewriterTimer = setTimeout(tick, 350);
+                        return;
+                    }
+                    typewriterTimer = setTimeout(tick, 35);
+                }
+            }
+
+            tick();
+        }
+
+        async function syncHomeFromGitHub() {
+            startTypewriter(defaultHomePhrases);
+
+            try {
+                const rawHtml = await fetchGitHubFileRaw("Pages/home.html");
+                const phrasesMatch = rawHtml.match(/const\s+(?:phrases|homePhrases|defaultHomePhrases)\s*=\s*\[([\s\S]*?)\]/);
+                if (phrasesMatch) {
+                    const parsed = [...phrasesMatch[1].matchAll(/["']([^"']+)["']/g)].map(m => m[1]);
+                    if (parsed.length > 0) {
+                        startTypewriter(parsed);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        syncHomeFromGitHub();
+
+        // --- GitHub Raw File Game Loader & about:blank Launcher ---
+        let allGames = [];
+        let coverBaseURL = "https://cdn.jsdelivr.net/gh/freebuisness/covers@main";
+        let htmlBaseURL = "https://cdn.jsdelivr.net/gh/freebuisness/html@main";
+
+        const gamesGrid = document.getElementById('gamesGrid');
+        const gamesStatusMessage = document.getElementById('gamesStatusMessage');
+        const gamesCountBadge = document.getElementById('gamesCountBadge');
+        const gameSearchInput = document.getElementById('gameSearchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const refreshGamesBtn = document.getElementById('refreshGamesBtn');
+
+        async function loadGamesFromGitHub() {
+            if (!gamesStatusMessage || !gamesGrid) return;
+            gamesStatusMessage.classList.remove('hidden');
+            gamesGrid.classList.add('hidden');
+            gamesStatusMessage.innerHTML = `
+                <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
+                <p class="text-sm text-white/60">Fetching raw file from GitHub...</p>
+            `;
+
+            try {
+                const rawHtml = await fetchGitHubFileRaw("Pages/game");
+
+                const coverMatch = rawHtml.match(/const\s+coverURL\s*=\s*["']([^"']+)["']/);
+                const htmlMatch = rawHtml.match(/const\s+htmlURL\s*=\s*["']([^"']+)["']/);
+                const zonesArrayMatch = rawHtml.match(/const\s+zonesurls\s*=\s*\[([\s\S]*?)\]/);
+
+                if (coverMatch) coverBaseURL = coverMatch[1];
+                if (htmlMatch) htmlBaseURL = htmlMatch[1];
+
+                let candidateZonesUrls = [
+                    "https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json",
+                    "https://cdn.jsdelivr.net/gh/freebuisness/assets@latest/zones.json"
+                ];
+
+                if (zonesArrayMatch) {
+                    const extractedUrls = [...zonesArrayMatch[1].matchAll(/["'](https?:\/\/[^"']+)["']/g)].map(m => m[1]);
+                    if (extractedUrls.length > 0) candidateZonesUrls = extractedUrls;
+                }
+
+                let zonesURL = candidateZonesUrls[0];
+                try {
+                    const shaRes = await fetch(`https://api.github.com/repos/freebuisness/assets/commits?t=${Date.now()}`);
+                    if (shaRes && shaRes.status === 200) {
+                        const shaJson = await shaRes.json();
+                        if (shaJson?.[0]?.sha) {
+                            zonesURL = `https://cdn.jsdelivr.net/gh/freebuisness/assets@${shaJson[0].sha}/zones.json`;
+                        }
+                    }
+                } catch (e) {}
+
+                const zonesResponse = await fetch(`${zonesURL}?t=${Date.now()}`);
+                if (!zonesResponse.ok) throw new Error(`Failed to fetch game catalog (${zonesResponse.status})`);
+
+                const json = await zonesResponse.json();
+                allGames = json
+                    .filter(z => z && z.name)
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .sort((a, b) => (a.id === -1 ? -1 : b.id === -1 ? 1 : 0));
+
+                gamesLoaded = true;
+                renderGames(allGames);
+            } catch (err) {
+                if (gamesCountBadge) gamesCountBadge.textContent = "Error";
+                gamesStatusMessage.innerHTML = `
+                    <p class="text-sm text-pink-400 font-medium mb-1">Unable to load games</p>
+                    <p class="text-xs text-white/50 max-w-md mb-4">${err.message}</p>
+                    <button onclick="loadGamesFromGitHub()" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 transition-colors">Try Again</button>
+                `;
+            }
+        }
+
+        function renderGames(list) {
+            if (gamesCountBadge) {
+                gamesCountBadge.textContent = `${list.length} ${list.length === 1 ? 'game' : 'games'}`;
+            }
+
+            if (list.length === 0) {
+                gamesGrid.classList.add('hidden');
+                gamesStatusMessage.classList.remove('hidden');
+                gamesStatusMessage.innerHTML = `<p class="text-sm text-white/50">No games match your search.</p>`;
+                return;
+            }
+
+            gamesStatusMessage.classList.add('hidden');
+            gamesGrid.classList.remove('hidden');
+            gamesGrid.innerHTML = "";
+
+            const fragment = document.createDocumentFragment();
+
+            list.forEach(game => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = "group text-left bg-white/[0.04] hover:bg-pink-500/10 border border-white/10 hover:border-pink-400/50 rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_10px_25px_-5px_rgba(244,114,182,0.2)] flex flex-col focus:outline-none focus:ring-2 focus:ring-pink-400/50";
+                card.onclick = () => launchGameInAboutBlank(game);
+
+                const coverSrc = (game.cover || "")
+                    .replace("{COVER_URL}", coverBaseURL)
+                    .replace("{HTML_URL}", htmlBaseURL);
+
+                card.innerHTML = `
+                    <div class="relative w-full aspect-square bg-white/[0.03] overflow-hidden">
+                        <img
+                            src="${coverSrc}"
+                            alt="${game.name.replace(/"/g, '&quot;')}"
+                            loading="lazy"
+                            onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%2318181b%22/><text x=%2250%22 y=%2254%22 font-size=%2214%22 fill=%22%23f472b6%22 text-anchor=%22middle%22 font-family=%22sans-serif%22>GAME</text></svg>'"
+                            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-end p-2.5">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-pink-500 text-white shadow">Play ↗</span>
+                        </div>
+                    </div>
+                    <div class="p-3 flex-1 flex items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-medium text-white/90 group-hover:text-pink-300 line-clamp-2 transition-colors">${game.name}</span>
+                    </div>
+                `;
+
+                fragment.appendChild(card);
+            });
+
+            gamesGrid.appendChild(fragment);
+        }
+
+        function launchGameInAboutBlank(game) {
+            if (!game.url) return;
+
+            if (game.url.startsWith("http")) {
+                const win = window.open("about:blank", "_blank");
+                if (win) {
+                    win.document.open();
+                    win.document.write(`<!DOCTYPE html><html><head><title>${game.name}<\/title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:none;overflow:hidden;background:#000;}<\/style><\/head><body><iframe src="${game.url}" allowfullscreen><\/iframe><\/body><\/html>`);
+                    win.document.close();
+                } else {
+                    showToast("Popup blocked! Please allow popups to open games.");
+                }
+                return;
+            }
+
+            const newWindow = window.open("about:blank", "_blank");
+            if (!newWindow) {
+                showToast("Popup blocked! Please allow popups to launch games in about:blank.");
+                return;
+            }
+
+            newWindow.document.open();
+            newWindow.document.write(`<!DOCTYPE html><html><head><title>Loading ${game.name}...<\/title><style>body{margin:0;background:#09090b;color:#f472b6;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;}<\/style><\/head><body><div>Loading ${game.name}...<\/div><\/body><\/html>`);
+            newWindow.document.close();
+
+            const targetUrl = game.url
+                .replace("{COVER_URL}", coverBaseURL)
+                .replace("{HTML_URL}", htmlBaseURL);
+
+            fetch(`${targetUrl}?t=${Date.now()}`)
+                .then(res => res.text())
+                .then(html => {
+                    newWindow.document.open();
+                    newWindow.document.write(html);
+                    newWindow.document.close();
+                })
+                .catch(err => {
+                    newWindow.close();
+                    showToast("Failed to load game: " + err.message);
+                });
+        }
+
+        function showToast(message) {
+            let toast = document.getElementById('app-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'app-toast';
+                toast.className = 'fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-950/90 border border-pink-500/40 text-xs sm:text-sm text-pink-200 shadow-lg backdrop-blur-md transition-opacity duration-300';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            clearTimeout(toast._hideTimer);
+            toast._hideTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 3500);
+        }
+
+        // --- Search & Refresh Controls ---
+        if (gameSearchInput) {
+            gameSearchInput.addEventListener('input', () => {
+                const q = gameSearchInput.value.trim().toLowerCase();
+                if (clearSearchBtn) clearSearchBtn.classList.toggle('hidden', q.length === 0);
+                const filtered = allGames.filter(g => g.name.toLowerCase().includes(q));
+                renderGames(filtered);
+            });
+        }
+
+        if (clearSearchBtn && gameSearchInput) {
+            clearSearchBtn.addEventListener('click', () => {
+                gameSearchInput.value = "";
+                clearSearchBtn.classList.add('hidden');
+                renderGames(allGames);
+                gameSearchInput.focus();
+            });
+        }
+
+        if (refreshGamesBtn) {
+            refreshGamesBtn.addEventListener('click', () => {
+                gamesLoaded = false;
+                if (gameSearchInput) gameSearchInput.value = "";
+                if (clearSearchBtn) clearSearchBtn.classList.add('hidden');
+                loadGamesFromGitHub();
+            });
+        }
+    </script>
+</body>
+</html>
