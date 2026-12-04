@@ -1,1 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base href="https://cdn.jsdelivr.net/gh/freebuisness/gn-math-DONTDMCA@main/">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Games Library</title>
+    <style>
+        :root {
+            --primary: #ec4899;
+            --primary-hover: #f472b6;
+            --bg: #09090b;
+            --surface: #18181b;
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f4f4f5;
+            --text-muted: #a1a1aa;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(9, 9, 11, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        #searchBar {
+            width: 100%;
+            max-width: 480px;
+            padding: 0.65rem 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(236, 72, 153, 0.35);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+        #searchBar:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.2);
+        }
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+        #container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            gap: 1.25rem;
+        }
+        .zone-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .zone-item:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+        .zone-item img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            background: #27272a;
+        }
+        .zone-item button {
+            background: transparent;
+            border: 0;
+            color: var(--text);
+            padding: 0.85rem 0.75rem;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <strong>Games Library</strong>
+        <input type="text" id="searchBar" placeholder="Search games..." oninput="filterZones()">
+    </header>
+    <main>
+        <div id="container">Loading games...</div>
+    </main>
 
+    <script>
+        const container = document.getElementById('container');
+        const searchBar = document.getElementById('searchBar');
+        const zonesurls = [
+            "https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json",
+            "https://cdn.jsdelivr.net/gh/freebuisness/assets@latest/zones.json",
+            "https://cdn.jsdelivr.net/gh/freebuisness/assets@master/zones.json",
+            "https://cdn.jsdelivr.net/gh/freebuisness/assets/zones.json"
+        ];
+        let zonesURL = zonesurls[Math.floor(Math.random() * zonesurls.length)];
+        const coverURL = "https://cdn.jsdelivr.net/gh/freebuisness/covers@main";
+        const htmlURL = "https://cdn.jsdelivr.net/gh/freebuisness/html@main";
+        let zones = [];
+
+        async function listZones() {
+            try {
+                try {
+                    const shaRes = await fetch("https://api.github.com/repos/freebuisness/assets/commits?t=" + Date.now());
+                    if (shaRes && shaRes.status === 200) {
+                        const shaJson = await shaRes.json();
+                        if (shaJson[0]?.sha) {
+                            zonesURL = `https://cdn.jsdelivr.net/gh/freebuisness/assets@${shaJson[0].sha}/zones.json`;
+                        }
+                    }
+                } catch (e) {}
+
+                const response = await fetch(zonesURL + "?t=" + Date.now());
+                zones = await response.json();
+                zones.sort((a, b) => a.name.localeCompare(b.name));
+                zones.sort((a, b) => (a.id === -1 ? -1 : b.id === -1 ? 1 : 0));
+                displayZones(zones);
+            } catch (error) {
+                container.innerHTML = `Error loading games: ${error}`;
+            }
+        }
+
+        function displayZones(list) {
+            container.innerHTML = "";
+            list.forEach((file) => {
+                const zoneItem = document.createElement("div");
+                zoneItem.className = "zone-item";
+                zoneItem.onclick = () => openZoneInAboutBlank(file);
+
+                const img = document.createElement("img");
+                img.src = file.cover.replace("{COVER_URL}", coverURL).replace("{HTML_URL}", htmlURL);
+                img.alt = file.name;
+                img.loading = "lazy";
+                zoneItem.appendChild(img);
+
+                const button = document.createElement("button");
+                button.textContent = file.name;
+                zoneItem.appendChild(button);
+
+                container.appendChild(zoneItem);
+            });
+            if (container.innerHTML === "") {
+                container.innerHTML = "No games found.";
+            }
+        }
+
+        function filterZones() {
+            const query = searchBar.value.toLowerCase();
+            const filtered = zones.filter(zone => zone.name.toLowerCase().includes(query));
+            displayZones(filtered);
+        }
+
+        function openZoneInAboutBlank(file) {
+            if (file.url.startsWith("http")) {
+                window.open(file.url, "_blank");
+                return;
+            }
+            const newWindow = window.open("about:blank", "_blank");
+            const url = file.url.replace("{COVER_URL}", coverURL).replace("{HTML_URL}", htmlURL);
+            fetch(url + "?t=" + Date.now())
+                .then(response => response.text())
+                .then(html => {
+                    if (newWindow) {
+                        newWindow.document.open();
+                        newWindow.document.write(html);
+                        newWindow.document.close();
+                    }
+                })
+                .catch(error => {
+                    if (newWindow) newWindow.close();
+                    alert("Failed to load game: " + error);
+                });
+        }
+
+        listZones();
+    </script>
+</body>
+</html>
