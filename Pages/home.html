@@ -1,1 +1,87 @@
-<h1>Set UP SOON</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JUSTICE+</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes blinkCursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .typewriter-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.15em;
+            background-color: #f472b6;
+            margin-left: 4px;
+            vertical-align: -0.18em;
+            animation: blinkCursor 0.85s infinite;
+        }
+    </style>
+</head>
+<body class="bg-black min-h-screen w-full overflow-hidden relative text-white flex items-center justify-center select-none">
+
+    <!-- Bottom-Left Sun Glow -->
+    <div class="pointer-events-none fixed -bottom-32 -left-32 w-[85vw] h-[85vw] max-w-[850px] max-h-[850px] rounded-full bg-orange-600/30 blur-[140px]"></div>
+    <div class="pointer-events-none fixed -bottom-16 -left-16 w-[45vw] h-[45vw] max-w-[450px] max-h-[450px] rounded-full bg-amber-400/25 blur-[90px]"></div>
+
+    <!-- Centered Hero Typography -->
+    <div class="relative z-10 text-center px-6">
+        <h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter bg-gradient-to-br from-white via-pink-100 to-pink-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(244,114,182,0.25)]">
+            JUSTICE+
+        </h1>
+        <p class="mt-4 sm:mt-5 text-base sm:text-xl md:text-2xl font-light tracking-wide text-pink-200/90 min-h-[2rem]">
+            <span id="typewriter-text"></span><span class="typewriter-cursor" aria-hidden="true"></span>
+        </p>
+    </div>
+
+    <script>
+        const homePhrases = [
+            "this site is cute",
+            "this site is fast",
+            "this site is limitless",
+            "this site is sleek",
+            "this site is aesthetic",
+            "this site is unstoppable",
+            "this site is yours",
+            "this site is iconic",
+            "this site is next-level",
+            "this site is chaotic",
+            "this site is magic"
+        ];
+
+        const targetEl = document.getElementById('typewriter-text');
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        function tick() {
+            const currentPhrase = homePhrases[phraseIndex];
+            if (!isDeleting) {
+                charIndex++;
+                targetEl.textContent = currentPhrase.slice(0, charIndex);
+                if (charIndex === currentPhrase.length) {
+                    isDeleting = true;
+                    setTimeout(tick, 1700);
+                    return;
+                }
+                setTimeout(tick, 65);
+            } else {
+                charIndex--;
+                targetEl.textContent = currentPhrase.slice(0, charIndex);
+                if (charIndex === 0) {
+                    isDeleting = false;
+                    phraseIndex = (phraseIndex + 1) % homePhrases.length;
+                    setTimeout(tick, 350);
+                    return;
+                }
+                setTimeout(tick, 35);
+            }
+        }
+
+        tick();
+    </script>
+</body>
+</html>
