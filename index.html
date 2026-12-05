@@ -280,7 +280,17 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const ADMIN_EMAILS = [
+            "bcarter9@students.wcpss.net",
+            "pointberry8@gmail.com",
+            "b633003649@gmail.com"
+        ].map(e => e.toLowerCase());
+
+        function isAdminEmail(email) {
+            return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
+        }
 
         const firebaseConfig = {
             apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
@@ -296,842 +306,375 @@
         const fbAuth = getAuth(fbApp);
         const fbDb = getFirestore(fbApp);
 
-        window.justiceAuthReady = false;
-        window.justiceCurrentUser = null;
-        window.justiceUserDocData = null;
-        window.justiceGlobalSettings = null;
+        let globalModState = { disabledApps: {}, updateLog: {} };
+        let userModState = { banned: false, banReason: "", disabledApps: {} };
+        let unsubGlobalMod = null;
+        let unsubUserMod = null;
+        let activeSection = "home";
+        let allFetchedGames = [];
 
-        let unsubUserDoc = null;
-        let unsubGlobalDoc = null;
-        let lastBroadcastToastId = null;
+        // Typewriter Effect on Home
+        const phrases = [
+            "Unblocked games, music, movies, and chat — all in one place.",
+            "Stream tracks, browse freely, and connect live.",
+            "Your all-in-one digital hub."
+        ];
+        let phraseIdx = 0;
+        let charIdx = 0;
+        let isDeleting = false;
 
-        document.getElementById("bannedSignOutBtn")?.addEventListener("click", async () => {
-            try { await signOut(fbAuth); } catch (e) {}
-            document.getElementById("bannedLockoutScreen")?.classList.add("hidden");
+        function runTypewriter() {
+            const target = document.getElementById("typewriter-text");
+            if (!target) return;
+            const currentPhrase = phrases[phraseIdx];
+            if (isDeleting) {
+                charIdx--;
+                target.textContent = currentPhrase.slice(0, charIdx);
+                if (charIdx <= 0) {
+                    isDeleting = false;
+                    phraseIdx = (phraseIdx + 1) % phrases.length;
+                    setTimeout(runTypewriter, 450);
+                    return;
+                }
+                setTimeout(runTypewriter, 28);
+            } else {
+                charIdx++;
+                target.textContent = currentPhrase.slice(0, charIdx);
+                if (charIdx >= currentPhrase.length) {
+                    isDeleting = true;
+                    setTimeout(runTypewriter, 2200);
+                    return;
+                }
+                setTimeout(runTypewriter, 52);
+            }
+        }
+        runTypewriter();
+
+        // Sidebar Navigation & Overlay Routing
+        const navButtons = document.querySelectorAll(".nav-btn");
+        const pageSections = document.querySelectorAll(".page-section");
+        const overlayModal = document.getElementById("overlayModal");
+        const overlayBody = document.getElementById("overlayBody");
+        const overlayTitle = document.getElementById("overlayTitle");
+        let currentOverlaySection = null;
+
+        function setActiveNavButton(sectionName) {
+            navButtons.forEach(btn => {
+                const sec = btn.getAttribute("data-section");
+                if (sec === sectionName) {
+                    btn.classList.add("active", "bg-pink-500/15", "ring-1", "ring-pink-400/50", "shadow-[0_0_12px_rgba(244,114,182,0.25)]");
+                } else {
+                    btn.classList.remove("active", "bg-pink-500/15", "ring-1", "ring-pink-400/50", "shadow-[0_0_12px_rgba(244,114,182,0.25)]");
+                }
+            });
+        }
+
+        function buildDynamicSectionIframe(sectionEl) {
+            if (!sectionEl || sectionEl.dataset.loaded === "true") return;
+            const ghPath = sectionEl.getAttribute("data-github-path");
+            if (!ghPath) return;
+            sectionEl.innerHTML = "";
+            const iframe = document.createElement("iframe");
+            iframe.src = ghPath;
+            iframe.className = "w-full h-full border-none bg-black";
+            iframe.setAttribute("allowfullscreen", "true");
+            iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen");
+            sectionEl.appendChild(iframe);
+            sectionEl.dataset.loaded = "true";
+        }
+
+        function openSection(sectionName) {
+            if (sectionName === "account" || sectionName === "settings") {
+                currentOverlaySection = sectionName;
+                overlayTitle.textContent = sectionName === "account" ? "Account" : "Settings";
+                overlayBody.innerHTML = "";
+                const iframe = document.createElement("iframe");
+                iframe.src = sectionName === "account" ? "Pages/account.html" : "Pages/settings.html";
+                iframe.className = "w-full h-full border-none bg-zinc-950";
+                overlayBody.appendChild(iframe);
+                overlayModal.classList.remove("hidden");
+                return;
+            }
+
+            const user = window.justiceCurrentUser;
+            const userIsAdmin = user && isAdminEmail(user.email);
+            if (sectionName === "modboard" && !userIsAdmin) {
+                return;
+            }
+
+            if (!userIsAdmin) {
+                const isGloballyLocked = Boolean(globalModState.disabledApps?.[sectionName]);
+                const isUserLocked = Boolean(userModState.disabledApps?.[sectionName]);
+                if (isGloballyLocked || isUserLocked) {
+                    showSystemToast(`${sectionName.toUpperCase()} has been disabled by an administrator.`);
+                    return;
+                }
+            }
+
+            activeSection = sectionName;
+            setActiveNavButton(sectionName);
+
+            pageSections.forEach(sec => {
+                if (sec.id === `section-${sectionName}`) {
+                    sec.classList.remove("hidden");
+                    if (sec.classList.contains("github-dynamic-section")) {
+                        buildDynamicSectionIframe(sec);
+                    }
+                } else {
+                    sec.classList.add("hidden");
+                }
+            });
+
+            if (sectionName === "play" && allFetchedGames.length === 0) {
+                fetchGamesFromGitHub();
+            }
+        }
+
+        navButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const sec = btn.getAttribute("data-section");
+                if (sec) openSection(sec);
+            });
         });
 
-        function attachGlobalModListener() {
-            if (unsubGlobalDoc) unsubGlobalDoc();
-            const globalRef = doc(fbDb, "artifacts", appId, "public", "data", "system", "moderation");
-            unsubGlobalDoc = onSnapshot(globalRef, (snap) => {
-                window.justiceGlobalSettings = snap.exists() ? snap.data() : {};
-                if (typeof window.applyJusticeModerationState === "function") {
-                    window.applyJusticeModerationState();
+        document.getElementById("overlayCloseBtn").addEventListener("click", () => {
+            overlayModal.classList.add("hidden");
+            overlayBody.innerHTML = "";
+            currentOverlaySection = null;
+        });
+
+        document.getElementById("overlayReloadBtn").addEventListener("click", () => {
+            const iframe = overlayBody.querySelector("iframe");
+            if (iframe) iframe.src = iframe.src;
+        });
+
+        // Games Loader (Play Section)
+        async function fetchGamesFromGitHub() {
+            const statusEl = document.getElementById("gamesStatusMessage");
+            const gridEl = document.getElementById("gamesGrid");
+            const countBadge = document.getElementById("gamesCountBadge");
+
+            statusEl.classList.remove("hidden");
+            gridEl.classList.add("hidden");
+            countBadge.textContent = "Loading...";
+
+            try {
+                const res = await fetch("https://api.github.com/repos/PointBerry8/JusticePlus/contents/Games");
+                if (!res.ok) throw new Error(`GitHub API returned ${res.status}`);
+                const items = await res.json();
+                allFetchedGames = (Array.isArray(items) ? items : [])
+                    .filter(item => item.type === "file" && item.name.endsWith(".html"))
+                    .map(item => ({
+                        name: item.name.replace(/\.html$/i, "").replace(/[-_]+/g, " "),
+                        fileName: item.name,
+                        path: `Games/${item.name}`
+                    }));
+
+                renderGamesGrid(allFetchedGames);
+            } catch (err) {
+                statusEl.innerHTML = `<p class="text-xs sm:text-sm text-rose-300 font-medium">Unable to load games list (${err.message})</p>`;
+                countBadge.textContent = "0 games";
+            }
+        }
+
+        function renderGamesGrid(list) {
+            const statusEl = document.getElementById("gamesStatusMessage");
+            const gridEl = document.getElementById("gamesGrid");
+            const countBadge = document.getElementById("gamesCountBadge");
+
+            countBadge.textContent = `${list.length} ${list.length === 1 ? "game" : "games"}`;
+            if (list.length === 0) {
+                statusEl.innerHTML = `<p class="text-sm text-white/60">No matching games found.</p>`;
+                statusEl.classList.remove("hidden");
+                gridEl.classList.add("hidden");
+                return;
+            }
+
+            statusEl.classList.add("hidden");
+            gridEl.classList.remove("hidden");
+            gridEl.innerHTML = "";
+
+            list.forEach(game => {
+                const card = document.createElement("button");
+                card.type = "button";
+                card.className = "group text-left p-3.5 rounded-2xl bg-white/[0.04] hover:bg-pink-500/15 border border-pink-500/20 hover:border-pink-400/50 transition-all flex flex-col justify-between gap-3";
+                card.innerHTML = `
+                    <div class="w-9 h-9 rounded-xl bg-pink-500/20 border border-pink-400/35 flex items-center justify-center text-pink-300 font-bold text-xs group-hover:scale-105 transition-transform">
+                        ▶
+                    </div>
+                    <div class="text-xs sm:text-sm font-bold text-white line-clamp-2">${game.name}</div>
+                `;
+                card.addEventListener("click", () => {
+                    overlayTitle.textContent = game.name;
+                    overlayBody.innerHTML = `<iframe src="${game.path}" class="w-full h-full border-none bg-black" allowfullscreen></iframe>`;
+                    overlayModal.classList.remove("hidden");
+                });
+                gridEl.appendChild(card);
+            });
+        }
+
+        const gameSearchInput = document.getElementById("gameSearchInput");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+        gameSearchInput.addEventListener("input", () => {
+            const q = gameSearchInput.value.trim().toLowerCase();
+            clearSearchBtn.classList.toggle("hidden", !q);
+            const filtered = allFetchedGames.filter(g => g.name.toLowerCase().includes(q));
+            renderGamesGrid(filtered);
+        });
+        clearSearchBtn.addEventListener("click", () => {
+            gameSearchInput.value = "";
+            clearSearchBtn.classList.add("hidden");
+            renderGamesGrid(allFetchedGames);
+        });
+        document.getElementById("refreshGamesBtn").addEventListener("click", fetchGamesFromGitHub);
+
+        // Moderation & Update Log Enforcement
+        function showSystemToast(msg) {
+            const existing = document.getElementById("justiceGlobalToast");
+            if (existing) existing.remove();
+            const toast = document.createElement("div");
+            toast.id = "justiceGlobalToast";
+            toast.className = "fixed bottom-5 right-5 z-[80] px-4 py-3 rounded-2xl bg-zinc-950/95 border border-pink-500/45 text-xs sm:text-sm font-semibold text-white shadow-[0_0_25px_rgba(244,114,182,0.3)]";
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 4200);
+        }
+
+        function applyPrivilegeRestrictions() {
+            const user = window.justiceCurrentUser;
+            const userIsAdmin = user && isAdminEmail(user.email);
+            const modBtn = document.getElementById("navModBoardBtn");
+
+            if (modBtn) {
+                modBtn.classList.toggle("hidden", !userIsAdmin);
+            }
+
+            const appSections = ["play", "apps", "chat", "listen", "watch", "browse"];
+            appSections.forEach(secKey => {
+                const btn = document.querySelector(`.nav-btn[data-section="${secKey}"]`);
+                if (!btn) return;
+                const locked = !userIsAdmin && (Boolean(globalModState.disabledApps?.[secKey]) || Boolean(userModState.disabledApps?.[secKey]));
+                btn.classList.toggle("opacity-35", locked);
+                btn.classList.toggle("pointer-events-none", locked);
+                if (locked && activeSection === secKey) {
+                    openSection("home");
                 }
-                const alertObj = window.justiceGlobalSettings?.liveAlert;
-                if (alertObj && alertObj.id && alertObj.id !== lastBroadcastToastId && alertObj.text) {
-                    const isFirstLoad = lastBroadcastToastId === null;
-                    lastBroadcastToastId = alertObj.id;
-                    if (!isFirstLoad && typeof showToast === "function") {
-                        showToast("📢 " + alertObj.text);
+            });
+
+            const lockoutEl = document.getElementById("bannedLockoutScreen");
+            if (!userIsAdmin && user && userModState.banned) {
+                document.getElementById("bannedReasonText").textContent =
+                    userModState.banReason || "Your access to JUSTICE+ has been restricted by an administrator.";
+                lockoutEl.classList.remove("hidden");
+            } else {
+                lockoutEl.classList.add("hidden");
+            }
+        }
+
+        function attachGlobalModListener() {
+            if (unsubGlobalMod) unsubGlobalMod();
+            const modRef = doc(fbDb, "artifacts", appId, "public", "data", "system", "moderation");
+            let lastSeenAlertId = null;
+
+            unsubGlobalMod = onSnapshot(modRef, (snap) => {
+                globalModState = snap.exists() ? snap.data() : { disabledApps: {}, updateLog: {} };
+                applyPrivilegeRestrictions();
+
+                const log = globalModState.updateLog;
+                if (log && log.enabled && log.versionId) {
+                    const seenKey = `justice_seen_upd_${log.versionId}`;
+                    if (!localStorage.getItem(seenKey)) {
+                        document.getElementById("updateLogVersionBadge").textContent = log.versionTag || "UPDATE";
+                        document.getElementById("updateLogTitle").textContent = log.title || "What's New on JUSTICE+";
+                        document.getElementById("updateLogBody").textContent = log.body || "";
+                        document.getElementById("updateLogModal").classList.remove("hidden");
+                        document.getElementById("dismissUpdateLogBtn").onclick = () => {
+                            localStorage.setItem(seenKey, "1");
+                            document.getElementById("updateLogModal").classList.add("hidden");
+                        };
                     }
                 }
-            }, () => {});
+
+                const alertObj = globalModState.liveAlert;
+                if (alertObj && alertObj.id && alertObj.id !== lastSeenAlertId) {
+                    const isFresh = (Date.now() - (alertObj.sentAtMs || 0)) < 15000;
+                    lastSeenAlertId = alertObj.id;
+                    if (isFresh && alertObj.text) {
+                        showSystemToast(`📢 ${alertObj.text}`);
+                    }
+                }
+            });
         }
 
         function attachUserModListener(uid) {
-            if (unsubUserDoc) unsubUserDoc();
+            if (unsubUserMod) {
+                unsubUserMod();
+                unsubUserMod = null;
+            }
+            userModState = { banned: false, banReason: "", disabledApps: {} };
             if (!uid) {
-                window.justiceUserDocData = null;
-                if (typeof window.applyJusticeModerationState === "function") {
-                    window.applyJusticeModerationState();
-                }
+                applyPrivilegeRestrictions();
                 return;
             }
             const userRef = doc(fbDb, "artifacts", appId, "users", uid, "profile", "main");
-            unsubUserDoc = onSnapshot(userRef, (snap) => {
-                window.justiceUserDocData = snap.exists() ? snap.data() : {};
-                if (typeof window.applyJusticeModerationState === "function") {
-                    window.applyJusticeModerationState();
-                }
-            }, () => {});
+            unsubUserMod = onSnapshot(userRef, (snap) => {
+                const data = snap.exists() ? snap.data() : {};
+                userModState = {
+                    banned: Boolean(data.banned),
+                    banReason: data.banReason || "",
+                    disabledApps: data.disabledApps || {}
+                };
+                applyPrivilegeRestrictions();
+            });
         }
 
-        onAuthStateChanged(fbAuth, (user) => {
+        document.getElementById("bannedSignOutBtn").addEventListener("click", async () => {
+            try {
+                await signOut(fbAuth);
+            } catch (e) {}
+        });
+
+        onAuthStateChanged(fbAuth, async (user) => {
             window.justiceAuthReady = true;
             window.justiceCurrentUser = user || null;
             if (user) {
                 const emailLower = (user.email || "").trim().toLowerCase();
-                const isAdmin = ["bcarter9@students.wcpss.net", "pointberry8@gmail.com", "b633003649@gmail.com"].includes(emailLower);
-                setDoc(doc(fbDb, "artifacts", appId, "public", "data", "users_directory", user.uid), {
-                    uid: user.uid,
-                    email: user.email || "",
-                    displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Player"),
-                    photoURL: user.photoURL || "",
-                    isAdmin,
-                    lastLoginMs: Date.now(),
-                    updatedAt: serverTimestamp()
-                }, { merge: true }).catch(() => {});
+                const isAdmin = ADMIN_EMAILS.includes(emailLower);
+                const profileRef = doc(fbDb, "artifacts", appId, "users", user.uid, "profile", "main");
+                const chipRef = doc(fbDb, "artifacts", appId, "public", "data", "users_directory", user.uid);
+
+                try {
+                    const profSnap = await getDoc(profileRef);
+                    const existing = profSnap.exists() ? profSnap.data() : {};
+                    const lockedDisplayName = (existing.setupComplete && existing.displayName)
+                        ? existing.displayName
+                        : (existing.displayName || user.displayName || (user.email ? user.email.split("@")[0] : "Player"));
+
+                    // Delete previous directory chip and replace with a newly updated chip on every login
+                    try { await deleteDoc(chipRef); } catch (e) {}
+                    await setDoc(chipRef, {
+                        uid: user.uid,
+                        email: user.email || "",
+                        displayName: lockedDisplayName,
+                        photoURL: user.photoURL || existing.photoURL || "",
+                        isAdmin,
+                        role: isAdmin ? "admin" : "user",
+                        setupComplete: Boolean(existing.setupComplete),
+                        usernameLocked: Boolean(existing.setupComplete),
+                        banned: Boolean(existing.banned),
+                        banReason: existing.banReason || "",
+                        disabledApps: existing.disabledApps || {},
+                        chipId: `chip_${user.uid}_${Date.now()}`,
+                        chipUpdatedAtMs: Date.now(),
+                        lastLoginMs: Date.now(),
+                        updatedAt: serverTimestamp()
+                    });
+                } catch (e) {}
             }
             attachGlobalModListener();
             attachUserModListener(user ? user.uid : null);
-            if (typeof window.handleJusticeAuthUpdate === "function") {
-                window.handleJusticeAuthUpdate(user || null);
-            }
+            applyPrivilegeRestrictions();
         });
-    </script>
-
-    <script>
-        // --- GitHub Repository Base Configuration ---
-        const GITHUB_RAW_BASE = "https://raw.githubusercontent.com/Mistyitz/scaling-octo-succotash/main/";
-        const GITHUB_CDN_BASE = "https://cdn.jsdelivr.net/gh/Mistyitz/scaling-octo-succotash@main/";
-
-        const loadedRemoteSections = new Set();
-
-        async function fetchGitHubFileRaw(repoRelativePath) {
-            const bust = `?t=${Date.now()}`;
-            try {
-                const res = await fetch(GITHUB_RAW_BASE + repoRelativePath + bust);
-                if (res.ok) return await res.text();
-            } catch (e) {}
-
-            const fallbackRes = await fetch(GITHUB_CDN_BASE + repoRelativePath + bust);
-            if (fallbackRes.ok) return await fallbackRes.text();
-            throw new Error(`Could not fetch ${repoRelativePath} from GitHub.`);
-        }
-
-        // --- Dynamic Loader for Apps, Chat, Listen, Watch & Browse ---
-        async function loadGitHubPageSection(sectionKey, sectionEl) {
-            const repoPath = sectionEl.getAttribute('data-github-path');
-            if (!repoPath) return;
-
-            sectionEl.innerHTML = `
-                <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                    <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
-                    <p class="text-sm text-white">Loading ${repoPath}...</p>
-                </div>
-            `;
-
-            try {
-                const rawHtml = await fetchGitHubFileRaw(repoPath);
-
-                const iframe = document.createElement('iframe');
-                iframe.className = "w-full h-full border-0 bg-transparent";
-                iframe.setAttribute("allowfullscreen", "true");
-                iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals");
-                iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera");
-
-                sectionEl.innerHTML = "";
-                sectionEl.appendChild(iframe);
-
-                const doc = iframe.contentDocument || iframe.contentWindow.document;
-                doc.open();
-                doc.write(injectShieldIntoHtml(rawHtml));
-                doc.close();
-                attachSecurityShield(doc);
-
-                loadedRemoteSections.add(sectionKey);
-            } catch (err) {
-                sectionEl.innerHTML = `
-                    <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                        <p class="text-sm text-white font-medium mb-1">Failed to load ${repoPath}</p>
-                        <p class="text-xs text-white/80 max-w-md mb-4">${err.message}</p>
-                        <button type="button" onclick="reloadGitHubSection('${sectionKey}')" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-white transition-colors">
-                            Retry
-                        </button>
-                    </div>
-                `;
-            }
-        }
-
-        window.reloadGitHubSection = function(sectionKey) {
-            loadedRemoteSections.delete(sectionKey);
-            const secEl = document.getElementById(`section-${sectionKey}`);
-            if (secEl) loadGitHubPageSection(sectionKey, secEl);
-        };
-
-        // --- Sidebar Navigation Logic ---
-        const buttons = document.querySelectorAll('.nav-btn');
-        const sections = document.querySelectorAll('.page-section');
-        const overlayModal = document.getElementById('overlayModal');
-        const overlayTitle = document.getElementById('overlayTitle');
-        const overlayBody = document.getElementById('overlayBody');
-        const overlayCloseBtn = document.getElementById('overlayCloseBtn');
-        const overlayReloadBtn = document.getElementById('overlayReloadBtn');
-
-        const OVERLAY_CONFIG = {
-            account: { title: "Account", repoPath: "Pages/account.html" },
-            settings: { title: "Settings", repoPath: "Pages/Settings.html" }
-        };
-
-        const ADMIN_EMAILS = [
-            "bcarter9@students.wcpss.net",
-            "pointberry8@gmail.com",
-            "b633003649@gmail.com"
-        ];
-
-        let activeOverlayKey = null;
-        let pendingSectionAfterAuth = null;
-        let gamesLoaded = false;
-
-        function isUserSignedIn() {
-            return Boolean(window.justiceCurrentUser);
-        }
-
-        function isCurrentUserAdmin() {
-            const email = window.justiceCurrentUser?.email;
-            return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
-        }
-
-        const CONTROLLABLE_SECTIONS = ["play", "apps", "chat", "listen", "watch", "browse"];
-
-        window.applyJusticeModerationState = function() {
-            const user = window.justiceCurrentUser;
-            const admin = isCurrentUserAdmin();
-            const userDoc = window.justiceUserDocData || {};
-            const globalCfg = window.justiceGlobalSettings || {};
-
-            // 1. Show or hide the Admin-Only ModBoard sidebar button
-            const modBtn = document.getElementById("navModBoardBtn");
-            if (modBtn) {
-                if (user && admin) {
-                    modBtn.classList.remove("hidden");
-                } else {
-                    modBtn.classList.add("hidden");
-                    const activeBtn = document.querySelector(".nav-btn.active[data-section]");
-                    if (activeBtn && activeBtn.getAttribute("data-section") === "modboard") {
-                        navigateToPrimarySection("home");
-                    }
-                }
-            }
-
-            // 2. Enforce Ban Lockout (Admins cannot be locked out)
-            const banScreen = document.getElementById("bannedLockoutScreen");
-            if (user && !admin && userDoc.banned === true) {
-                const reasonEl = document.getElementById("bannedReasonText");
-                if (reasonEl) {
-                    reasonEl.textContent = userDoc.banReason
-                        ? `Reason: ${userDoc.banReason}`
-                        : "Your access to JUSTICE+ has been suspended by an administrator.";
-                }
-                banScreen?.classList.remove("hidden");
-                return;
-            } else {
-                banScreen?.classList.add("hidden");
-            }
-
-            // 3. Enforce Universal & Per-User App Privileges (Admins bypass locks)
-            const globalDisabled = globalCfg.disabledApps || {};
-            const userDisabled = userDoc.disabledApps || {};
-            const currentActiveBtn = document.querySelector(".nav-btn.active[data-section]");
-            const currentSec = currentActiveBtn ? currentActiveBtn.getAttribute("data-section") : "home";
-
-            CONTROLLABLE_SECTIONS.forEach(secKey => {
-                const btn = document.querySelector(`.nav-btn[data-section="${secKey}"]`);
-                if (!btn) return;
-                const isLocked = !admin && Boolean(globalDisabled[secKey] || userDisabled[secKey]);
-                if (isLocked) {
-                    btn.classList.add("hidden");
-                    if (currentSec === secKey) {
-                        navigateToPrimarySection("home");
-                        showToast(`Access to ${secKey.toUpperCase()} has been restricted.`);
-                    }
-                } else {
-                    btn.classList.remove("hidden");
-                }
-            });
-
-            // 4. Flash Update Log Modal on Login if Enabled by Admin
-            const updateLog = globalCfg.updateLog;
-            const updateModal = document.getElementById("updateLogModal");
-            if (user && updateLog && updateLog.enabled && updateLog.body) {
-                const versionKey = String(updateLog.versionId || updateLog.updatedAtMs || "v1");
-                const seenStorageKey = `justice_seen_update_${user.uid}_${versionKey}`;
-                if (!localStorage.getItem(seenStorageKey)) {
-                    document.getElementById("updateLogVersionBadge").textContent = updateLog.versionTag || "UPDATE";
-                    document.getElementById("updateLogTitle").textContent = updateLog.title || "What's New on JUSTICE+";
-                    document.getElementById("updateLogBody").textContent = updateLog.body;
-                    updateModal?.classList.remove("hidden");
-
-                    const dismissBtn = document.getElementById("dismissUpdateLogBtn");
-                    if (dismissBtn) {
-                        dismissBtn.onclick = () => {
-                            localStorage.setItem(seenStorageKey, "1");
-                            updateModal?.classList.add("hidden");
-                        };
-                    }
-                }
-            } else {
-                updateModal?.classList.add("hidden");
-            }
-        };
-
-        // --- Security Shield, Protocol Fixer & Controlled Game Tab Opener ---
-        const nativeWindowOpen = window.open.bind(window);
-        let allowNextGameTab = false;
-
-        window.open = function (...args) {
-            if (allowNextGameTab) {
-                allowNextGameTab = false;
-                return nativeWindowOpen(...args);
-            }
-            return null;
-        };
-
-        function openIntentionalGameTab() {
-            allowNextGameTab = true;
-            const win = nativeWindowOpen("about:blank", "_blank");
-            allowNextGameTab = false;
-            return win;
-        }
-
-        function attachSecurityShield(targetDoc) {
-            if (!targetDoc || targetDoc.__shieldAttached) return;
-            targetDoc.__shieldAttached = true;
-
-            try {
-                const win = targetDoc.defaultView;
-                if (win) {
-                    win.open = function () { return null; };
-                }
-            } catch (e) {}
-
-            targetDoc.addEventListener('dblclick', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }, true);
-
-            targetDoc.addEventListener('selectstart', function (e) {
-                const tag = e.target && e.target.tagName;
-                if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-                    e.preventDefault();
-                }
-            }, true);
-
-            targetDoc.addEventListener('click', function (e) {
-                const link = e.target && e.target.closest ? e.target.closest('a') : null;
-                if (link) {
-                    const target = link.getAttribute('target') || '';
-                    if (target === '_blank' || target === '_top' || target === '_parent') {
-                        e.preventDefault();
-                        e.stopPropagation();
-                    }
-                }
-            }, true);
-
-            // Auto-prepend https:// to any protocol-less iframe src
-            targetDoc.querySelectorAll('iframe[src]').forEach(frame => {
-                const src = frame.getAttribute('src') || '';
-                if (src && !/^(https?:|data:|blob:|about:|\/|\.)/i.test(src.trim())) {
-                    frame.setAttribute('src', 'https://' + src.trim());
-                }
-            });
-        }
-
-        function injectShieldIntoHtml(html) {
-            if (typeof html !== 'string') return '';
-            // Ensure any protocol-less iframe src attributes get https:// before parsing
-            const fixedHtml = html.replace(
-                /(<iframe\b[^>]*?\bsrc\s*=\s*["'])(?!https?:|data:|blob:|about:|\/|\.)([^"']+)(["'])/gi,
-                '$1https://$2$3'
-            );
-            const sharedAuthBridge = `<script type="module" src="https://cdn.jsdelivr.net/gh/Mistyitz/scaling-octo-succotash@main/Pages/justice-auth.js"><\/script>`;
-            const shieldScript = `${sharedAuthBridge}<script>
-                window.open = function() { return null; };
-                document.addEventListener('dblclick', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
-                document.addEventListener('click', function(e) {
-                    var a = e.target && e.target.closest ? e.target.closest('a') : null;
-                    if (a && (a.target === '_blank' || a.target === '_top' || a.target === '_parent')) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                    }
-                }, true);
-            <\/script>`;
-
-            if (/<head[^>]*>/i.test(fixedHtml)) {
-                return fixedHtml.replace(/<head[^>]*>/i, match => match + shieldScript);
-            }
-            return shieldScript + fixedHtml;
-        }
-
-        // Attach shield to main document immediately
-        attachSecurityShield(document);
-
-        async function openOverlayPage(key, forceReload = false) {
-            const config = OVERLAY_CONFIG[key];
-            if (!config) return;
-
-            activeOverlayKey = key;
-            overlayTitle.textContent = config.title;
-            overlayModal.classList.remove('hidden');
-
-            // Highlight the active overlay button without removing highlight from the underlying page
-            buttons.forEach(b => {
-                if (OVERLAY_CONFIG[b.getAttribute('data-section')]) {
-                    b.classList.remove('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
-                    b.classList.add('hover:bg-pink-500/10');
-                }
-            });
-            const overlayBtn = document.querySelector(`.nav-btn[data-section="${key}"]`);
-            if (overlayBtn) {
-                overlayBtn.classList.add('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
-                overlayBtn.classList.remove('hover:bg-pink-500/10');
-            }
-
-            overlayBody.innerHTML = `
-                <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                    <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
-                    <p class="text-sm text-white/60">Loading ${config.repoPath}...</p>
-                </div>
-            `;
-
-            try {
-                const rawHtml = await fetchGitHubFileRaw(config.repoPath);
-
-                const iframe = document.createElement('iframe');
-                iframe.className = "w-full h-full border-0 bg-transparent";
-                iframe.setAttribute("allowfullscreen", "true");
-                iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera");
-
-                overlayBody.innerHTML = "";
-                overlayBody.appendChild(iframe);
-
-                const doc = iframe.contentDocument || iframe.contentWindow.document;
-                doc.open();
-                // Account & Settings need popup auth (Google/Apple Sign-In), so only apply double-click/link shield, not window.open block
-                if (key === 'account' || key === 'settings') {
-                    doc.write(rawHtml);
-                    doc.close();
-                } else {
-                    doc.write(injectShieldIntoHtml(rawHtml));
-                    doc.close();
-                    attachSecurityShield(doc);
-                }
-            } catch (err) {
-                overlayBody.innerHTML = `
-                    <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                        <p class="text-sm text-pink-400 font-medium mb-1">Failed to load ${config.repoPath}</p>
-                        <p class="text-xs text-white/50 max-w-md mb-4">${err.message}</p>
-                        <button type="button" onclick="openOverlayPage('${key}', true)" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 transition-colors">
-                            Retry
-                        </button>
-                    </div>
-                `;
-            }
-        }
-
-        function closeOverlayPage() {
-            overlayModal.classList.add('hidden');
-            overlayBody.innerHTML = "";
-            activeOverlayKey = null;
-            pendingSectionAfterAuth = null;
-
-            buttons.forEach(b => {
-                if (OVERLAY_CONFIG[b.getAttribute('data-section')]) {
-                    b.classList.remove('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
-                    b.classList.add('hover:bg-pink-500/10');
-                }
-            });
-        }
-
-        function navigateToPrimarySection(target) {
-            const btn = document.querySelector(`.nav-btn[data-section="${target}"]`);
-            if (!btn) return;
-
-            buttons.forEach(b => {
-                b.classList.remove('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
-                b.classList.add('hover:bg-pink-500/10');
-            });
-
-            btn.classList.add('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
-            btn.classList.remove('hover:bg-pink-500/10');
-
-            sections.forEach(sec => sec.classList.add('hidden'));
-            const activeSec = document.getElementById(`section-${target}`);
-            if (activeSec) {
-                activeSec.classList.remove('hidden');
-
-                if (target === 'play' && !gamesLoaded) {
-                    loadGamesFromGitHub();
-                } else if (activeSec.hasAttribute('data-github-path') && !loadedRemoteSections.has(target)) {
-                    loadGitHubPageSection(target, activeSec);
-                }
-            }
-        }
-
-        // Handle live auth updates from Firebase or Account iframe
-        function broadcastSessionToFrames() {
-            const user = window.justiceCurrentUser;
-            const sessionPayload = user ? {
-                uid: user.uid,
-                email: user.email || "",
-                displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Player"),
-                photoURL: user.photoURL || "",
-                isAdmin: isCurrentUserAdmin(),
-                role: isCurrentUserAdmin() ? "admin" : "user"
-            } : null;
-
-            document.querySelectorAll('iframe').forEach(frame => {
-                try {
-                    frame.contentWindow.postMessage({
-                        type: "JUSTICE_SYNC_SESSION",
-                        session: sessionPayload
-                    }, "*");
-                } catch (e) {}
-            });
-        }
-
-        window.handleJusticeAuthUpdate = function(user) {
-            broadcastSessionToFrames();
-            if (typeof window.applyJusticeModerationState === "function") {
-                window.applyJusticeModerationState();
-            }
-
-            if (user && pendingSectionAfterAuth) {
-                const nextTarget = pendingSectionAfterAuth;
-                pendingSectionAfterAuth = null;
-                closeOverlayPage();
-                if (OVERLAY_CONFIG[nextTarget]) {
-                    openOverlayPage(nextTarget);
-                } else {
-                    navigateToPrimarySection(nextTarget);
-                }
-            } else if (!user) {
-                // If user signs out while viewing a protected app, return to Home
-                const currentActiveBtn = document.querySelector('.nav-btn.active[data-section]');
-                const currentSection = currentActiveBtn ? currentActiveBtn.getAttribute('data-section') : 'home';
-                if (currentSection !== 'home' && currentSection !== 'account') {
-                    navigateToPrimarySection('home');
-                }
-            }
-        };
-
-        window.addEventListener('message', (event) => {
-            if (event.data && event.data.type === 'JUSTICE_REQUEST_SESSION') {
-                broadcastSessionToFrames();
-            } else if (event.data && event.data.type === 'JUSTICE_AUTH_STATE') {
-                if (event.data.signedIn && event.data.user) {
-                    window.justiceCurrentUser = event.data.user;
-                    window.handleJusticeAuthUpdate(event.data.user);
-                } else {
-                    window.justiceCurrentUser = null;
-                    window.handleJusticeAuthUpdate(null);
-                }
-            }
-        });
-
-        overlayCloseBtn.addEventListener('click', closeOverlayPage);
-        overlayReloadBtn.addEventListener('click', () => {
-            if (activeOverlayKey) openOverlayPage(activeOverlayKey, true);
-        });
-        overlayModal.addEventListener('click', (e) => {
-            if (e.target === overlayModal) closeOverlayPage();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && activeOverlayKey) closeOverlayPage();
-        });
-
-        buttons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const target = btn.getAttribute('data-section');
-
-                // Protect ModBoard strictly for admins
-                if (target === 'modboard' && !isCurrentUserAdmin()) {
-                    showToast("Admin access required.");
-                    return;
-                }
-
-                // Always allow Home and Account without requiring sign-in
-                if (target !== 'home' && target !== 'account' && !isUserSignedIn()) {
-                    pendingSectionAfterAuth = target;
-                    showToast("Sign in or set up your account to open this application.");
-                    openOverlayPage('account');
-                    return;
-                }
-
-                // If Account or Settings is clicked, toggle it as an iframe overlay over the current open page
-                if (OVERLAY_CONFIG[target]) {
-                    if (activeOverlayKey === target) {
-                        closeOverlayPage();
-                    } else {
-                        openOverlayPage(target);
-                    }
-                    return;
-                }
-
-                // Close any open overlay when switching primary pages
-                if (activeOverlayKey) closeOverlayPage();
-
-                navigateToPrimarySection(target);
-            });
-        });
-
-        // --- Home Page Typewriter & GitHub Raw File Sync ---
-        const defaultHomePhrases = [
-            "ce site est mignon",
-            "ce site est rapide",
-            "ce site est sans limites",
-            "ce site est élégant",
-            "ce site est esthétique",
-            "ce site est imparable",
-            "ce site est à toi",
-            "ce site est iconique",
-            "ce site est incroyable",
-            "ce site est chaotique",
-            "ce site est magique"
-        ];
-
-        let typewriterTimer = null;
-
-        function startTypewriter(phrases) {
-            const targetEl = document.getElementById('typewriter-text');
-            if (!targetEl || !Array.isArray(phrases) || phrases.length === 0) return;
-
-            if (typewriterTimer) clearTimeout(typewriterTimer);
-
-            let phraseIndex = 0;
-            let charIndex = 0;
-            let isDeleting = false;
-
-            function tick() {
-                const currentPhrase = phrases[phraseIndex];
-
-                if (!isDeleting) {
-                    charIndex++;
-                    targetEl.textContent = currentPhrase.slice(0, charIndex);
-
-                    if (charIndex === currentPhrase.length) {
-                        isDeleting = true;
-                        typewriterTimer = setTimeout(tick, 1700);
-                        return;
-                    }
-                    typewriterTimer = setTimeout(tick, 65);
-                } else {
-                    charIndex--;
-                    targetEl.textContent = currentPhrase.slice(0, charIndex);
-
-                    if (charIndex === 0) {
-                        isDeleting = false;
-                        phraseIndex = (phraseIndex + 1) % phrases.length;
-                        typewriterTimer = setTimeout(tick, 350);
-                        return;
-                    }
-                    typewriterTimer = setTimeout(tick, 35);
-                }
-            }
-
-            tick();
-        }
-
-        async function syncHomeFromGitHub() {
-            startTypewriter(defaultHomePhrases);
-        }
-
-        syncHomeFromGitHub();
-
-        // --- GitHub Raw File Game Loader & about:blank Launcher ---
-        let allGames = [];
-        let coverBaseURL = "https://cdn.jsdelivr.net/gh/freebuisness/covers@main";
-        let htmlBaseURL = "https://cdn.jsdelivr.net/gh/freebuisness/html@main";
-
-        const gamesGrid = document.getElementById('gamesGrid');
-        const gamesStatusMessage = document.getElementById('gamesStatusMessage');
-        const gamesCountBadge = document.getElementById('gamesCountBadge');
-        const gameSearchInput = document.getElementById('gameSearchInput');
-        const clearSearchBtn = document.getElementById('clearSearchBtn');
-        const refreshGamesBtn = document.getElementById('refreshGamesBtn');
-
-        async function loadGamesFromGitHub() {
-            if (!gamesStatusMessage || !gamesGrid) return;
-            gamesStatusMessage.classList.remove('hidden');
-            gamesGrid.classList.add('hidden');
-            gamesStatusMessage.innerHTML = `
-                <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
-                <p class="text-sm text-white">Fetching raw file from GitHub...</p>
-            `;
-
-            try {
-                const rawHtml = await fetchGitHubFileRaw("Pages/game");
-
-                const coverMatch = rawHtml.match(/const\s+coverURL\s*=\s*["']([^"']+)["']/);
-                const htmlMatch = rawHtml.match(/const\s+htmlURL\s*=\s*["']([^"']+)["']/);
-                const zonesArrayMatch = rawHtml.match(/const\s+zonesurls\s*=\s*\[([\s\S]*?)\]/);
-
-                if (coverMatch) coverBaseURL = coverMatch[1];
-                if (htmlMatch) htmlBaseURL = htmlMatch[1];
-
-                let candidateZonesUrls = [
-                    "https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json",
-                    "https://cdn.jsdelivr.net/gh/freebuisness/assets@latest/zones.json"
-                ];
-
-                if (zonesArrayMatch) {
-                    const extractedUrls = [...zonesArrayMatch[1].matchAll(/["'](https?:\/\/[^"']+)["']/g)].map(m => m[1]);
-                    if (extractedUrls.length > 0) candidateZonesUrls = extractedUrls;
-                }
-
-                let zonesURL = candidateZonesUrls[0];
-                try {
-                    const shaRes = await fetch(`https://api.github.com/repos/freebuisness/assets/commits?t=${Date.now()}`);
-                    if (shaRes && shaRes.status === 200) {
-                        const shaJson = await shaRes.json();
-                        if (shaJson?.[0]?.sha) {
-                            zonesURL = `https://cdn.jsdelivr.net/gh/freebuisness/assets@${shaJson[0].sha}/zones.json`;
-                        }
-                    }
-                } catch (e) {}
-
-                const zonesResponse = await fetch(`${zonesURL}?t=${Date.now()}`);
-                if (!zonesResponse.ok) throw new Error(`Failed to fetch game catalog (${zonesResponse.status})`);
-
-                const json = await zonesResponse.json();
-                allGames = json
-                    .filter(z => z && z.name)
-                    .sort((a, b) => a.name.localeCompare(b.name))
-                    .sort((a, b) => (a.id === -1 ? -1 : b.id === -1 ? 1 : 0));
-
-                gamesLoaded = true;
-                renderGames(allGames);
-            } catch (err) {
-                if (gamesCountBadge) gamesCountBadge.textContent = "Error";
-                gamesStatusMessage.innerHTML = `
-                    <p class="text-sm text-white font-medium mb-1">Unable to load games</p>
-                    <p class="text-xs text-white/80 max-w-md mb-4">${err.message}</p>
-                    <button onclick="loadGamesFromGitHub()" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-white transition-colors">Try Again</button>
-                `;
-            }
-        }
-
-        function renderGames(list) {
-            if (gamesCountBadge) {
-                gamesCountBadge.textContent = `${list.length} ${list.length === 1 ? 'game' : 'games'}`;
-            }
-
-            if (list.length === 0) {
-                gamesGrid.classList.add('hidden');
-                gamesStatusMessage.classList.remove('hidden');
-                gamesStatusMessage.innerHTML = `<p class="text-sm text-white">No games match your search.</p>`;
-                return;
-            }
-
-            gamesStatusMessage.classList.add('hidden');
-            gamesGrid.classList.remove('hidden');
-            gamesGrid.innerHTML = "";
-
-            const fragment = document.createDocumentFragment();
-
-            list.forEach(game => {
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = "group text-left bg-white/[0.04] hover:bg-pink-500/10 border border-white/10 hover:border-pink-400/50 rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_10px_25px_-5px_rgba(244,114,182,0.2)] flex flex-col focus:outline-none focus:ring-2 focus:ring-pink-400/50";
-                card.onclick = () => launchGameInAboutBlank(game);
-
-                const coverSrc = (game.cover || "")
-                    .replace("{COVER_URL}", coverBaseURL)
-                    .replace("{HTML_URL}", htmlBaseURL);
-
-                card.innerHTML = `
-                    <div class="relative w-full aspect-square bg-white/[0.03] overflow-hidden">
-                        <img
-                            src="${coverSrc}"
-                            alt="${game.name.replace(/"/g, '&quot;')}"
-                            loading="lazy"
-                            onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%2318181b%22/><text x=%2250%22 y=%2254%22 font-size=%2214%22 fill=%22%23ffffff%22 text-anchor=%22middle%22 font-family=%22sans-serif%22>GAME</text></svg>'"
-                            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-end p-2.5">
-                            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-pink-500 text-white shadow">Play ↗</span>
-                        </div>
-                    </div>
-                    <div class="p-3 flex-1 flex items-center justify-between gap-2">
-                        <span class="text-xs sm:text-sm font-medium text-white line-clamp-2 transition-colors">${game.name}</span>
-                    </div>
-                `;
-
-                fragment.appendChild(card);
-            });
-
-            gamesGrid.appendChild(fragment);
-        }
-
-        function launchGameInAboutBlank(game) {
-            if (!game.url) return;
-
-            if (game.url.startsWith("http")) {
-                const win = openIntentionalGameTab();
-                if (win) {
-                    win.document.open();
-                    win.document.write(injectShieldIntoHtml(`<!DOCTYPE html><html><head><title>${game.name}<\/title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:none;overflow:hidden;background:#000;}<\/style><\/head><body><iframe src="${game.url}" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock" allowfullscreen><\/iframe><\/body><\/html>`));
-                    win.document.close();
-                    attachSecurityShield(win.document);
-                } else {
-                    showToast("Popup blocked! Please allow popups to open games.");
-                }
-                return;
-            }
-
-            const newWindow = openIntentionalGameTab();
-            if (!newWindow) {
-                showToast("Popup blocked! Please allow popups to launch games in about:blank.");
-                return;
-            }
-
-            newWindow.document.open();
-            newWindow.document.write(injectShieldIntoHtml(`<!DOCTYPE html><html><head><title>Loading ${game.name}...<\/title><style>body{margin:0;background:#09090b;color:#ffffff;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;}<\/style><\/head><body><div>Loading ${game.name}...<\/div><\/body><\/html>`));
-            newWindow.document.close();
-            attachSecurityShield(newWindow.document);
-
-            const targetUrl = game.url
-                .replace("{COVER_URL}", coverBaseURL)
-                .replace("{HTML_URL}", htmlBaseURL);
-
-            fetch(`${targetUrl}?t=${Date.now()}`)
-                .then(res => res.text())
-                .then(html => {
-                    newWindow.document.open();
-                    newWindow.document.write(injectShieldIntoHtml(html));
-                    newWindow.document.close();
-                    attachSecurityShield(newWindow.document);
-                })
-                .catch(err => {
-                    newWindow.close();
-                    showToast("Failed to load game: " + err.message);
-                });
-        }
-
-        function showToast(message) {
-            let toast = document.getElementById('app-toast');
-            if (!toast) {
-                toast = document.createElement('div');
-                toast.id = 'app-toast';
-                toast.className = 'fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-950/90 border border-pink-500/40 text-xs sm:text-sm text-white shadow-lg backdrop-blur-md transition-opacity duration-300';
-                document.body.appendChild(toast);
-            }
-            toast.textContent = message;
-            toast.style.opacity = '1';
-            clearTimeout(toast._hideTimer);
-            toast._hideTimer = setTimeout(() => {
-                toast.style.opacity = '0';
-            }, 3500);
-        }
-
-        // --- Search & Refresh Controls ---
-        if (gameSearchInput) {
-            gameSearchInput.addEventListener('input', () => {
-                const q = gameSearchInput.value.trim().toLowerCase();
-                if (clearSearchBtn) clearSearchBtn.classList.toggle('hidden', q.length === 0);
-                const filtered = allGames.filter(g => g.name.toLowerCase().includes(q));
-                renderGames(filtered);
-            });
-        }
-
-        if (clearSearchBtn && gameSearchInput) {
-            clearSearchBtn.addEventListener('click', () => {
-                gameSearchInput.value = "";
-                clearSearchBtn.classList.add('hidden');
-                renderGames(allGames);
-                gameSearchInput.focus();
-            });
-        }
-
-        if (refreshGamesBtn) {
-            refreshGamesBtn.addEventListener('click', () => {
-                gamesLoaded = false;
-                if (gameSearchInput) gameSearchInput.value = "";
-                if (clearSearchBtn) clearSearchBtn.classList.add('hidden');
-                loadGamesFromGitHub();
-            });
-        }
     </script>
 </body>
 </html>
