@@ -111,6 +111,42 @@
                     </div>
                 </div>
 
+                <!-- Universal Select All & Bulk Actions Toolbar -->
+                <div class="rounded-2xl bg-white/[0.04] border border-amber-400/25 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="selectAllUsersCheckbox" class="w-4 h-4 accent-amber-400 rounded cursor-pointer">
+                            <span class="text-xs font-bold text-white">Select All</span>
+                        </label>
+                        <span id="selectedUsersBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200">
+                            0 selected
+                        </span>
+                    </div>
+
+                    <div id="bulkActionsGroup" class="flex flex-wrap items-center gap-1.5 opacity-45 pointer-events-none transition-opacity">
+                        <button type="button" id="bulkBanBtn" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-[11px] font-bold text-rose-200 transition-colors">
+                            Ban Selected
+                        </button>
+                        <button type="button" id="bulkUnbanBtn" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-[11px] font-bold text-emerald-200 transition-colors">
+                            Unban Selected
+                        </button>
+                        <select id="bulkAppTargetSelect" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-white/15 text-[11px] text-white focus:outline-none">
+                            <option value="play">Play</option>
+                            <option value="apps">Apps</option>
+                            <option value="chat">Chat</option>
+                            <option value="listen">Listen</option>
+                            <option value="watch">Watch</option>
+                            <option value="browse">Browse</option>
+                        </select>
+                        <button type="button" id="bulkRevokeAppBtn" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/35 text-[11px] font-bold text-rose-200 transition-colors">
+                            Revoke App
+                        </button>
+                        <button type="button" id="bulkRestoreAppBtn" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/35 text-[11px] font-bold text-emerald-200 transition-colors">
+                            Restore App
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Users List -->
                 <div id="usersListContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div class="col-span-full py-16 text-center text-xs text-white/60">Loading registered users...</div>
@@ -286,17 +322,14 @@
         let allChatMessages = [];
         let globalModData = { disabledApps: {}, updateLog: {} };
         let pendingBanTarget = null;
+        let selectedUserUids = new Set();
 
         function showToast(msg) {
-            const el = document.getElementById("modToast");
-            el.textContent = msg;
-            el.classList.remove("opacity-0");
-            el.classList.add("opacity-100");
-            clearTimeout(el._t);
-            el._t = setTimeout(() => {
-                el.classList.remove("opacity-100");
-                el.classList.add("opacity-0");
-            }, 3000);
+            const toast = document.getElementById("modToast");
+            toast.textContent = msg;
+            toast.style.opacity = "1";
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => { toast.style.opacity = "0"; }, 3000);
         }
 
         function escapeHtml(str) {
@@ -310,7 +343,7 @@
         // Tab Switching
         document.querySelectorAll(".mod-tab-btn").forEach(btn => {
             btn.addEventListener("click", () => {
-                const target = btn.getAttribute("data-tab");
+                const targetTab = btn.getAttribute("data-tab");
                 document.querySelectorAll(".mod-tab-btn").forEach(b => {
                     b.classList.remove("active", "bg-amber-500/25", "text-amber-200", "border-amber-400/45");
                     b.classList.add("text-white/65", "border-transparent");
@@ -319,33 +352,198 @@
                 btn.classList.remove("text-white/65", "border-transparent");
 
                 document.querySelectorAll(".mod-tab-panel").forEach(p => p.classList.add("hidden"));
-                document.getElementById(`tab-${target}`)?.classList.remove("hidden");
+                document.getElementById(`tab-${targetTab}`)?.classList.remove("hidden");
             });
         });
 
-        // Load All Users from Firestore
-        async function loadAllUsers() {
+        // Load All Users from Firestore (Live Public Directory + Legacy Profile & Chat Discovery)
+        let unsubDirectory = null;
+
+        function subscribeAllUsers() {
+            if (unsubDirectory) unsubDirectory();
             const container = document.getElementById("usersListContainer");
-            try {
-                const snap = await getDocs(collectionGroup(db, "profile"));
-                const users = [];
-                snap.forEach(docSnap => {
-                    if (docSnap.id === "main" && docSnap.ref.path.includes(`artifacts/${appId}/users/`)) {
-                        const data = docSnap.data();
-                        const pathParts = docSnap.ref.path.split("/");
-                        const uidFromPath = pathParts[3] || data.uid;
-                        users.push({ uid: uidFromPath, ...data });
+            const dirRef = collection(db, "artifacts", appId, "public", "data", "users_directory");
+
+            unsubDirectory = onSnapshot(dirRef, async (dirSnap) => {
+                const userMap = new Map();
+
+                dirSnap.forEach(docSnap => {
+                    const data = docSnap.data() || {};
+                    const uid = docSnap.id || data.uid;
+                    if (uid) {
+                        userMap.set(uid, { uid, ...data });
                     }
                 });
+
+                // Also discover any users from chat messages who haven't synced to users_directory yet
+                try {
+                    const chatSnap = await getDocs(collection(db, "artifacts", appId, "public", "data", "chat_messages"));
+                    chatSnap.forEach(cDoc => {
+                        const m = cDoc.data() || {};
+                        if (m.uid && !userMap.has(m.uid)) {
+                            const discovered = {
+                                uid: m.uid,
+                                email: m.email || "",
+                                displayName: m.displayName || (m.email ? m.email.split("@")[0] : "Player"),
+                                photoURL: m.photoURL || "",
+                                isAdmin: isAdminEmail(m.email),
+                                banned: false,
+                                banReason: "",
+                                disabledApps: {},
+                                lastLoginMs: m.createdAtMs || Date.now()
+                            };
+                            userMap.set(m.uid, discovered);
+                            // Backfill into users_directory so future loads are instant
+                            setDoc(doc(db, "artifacts", appId, "public", "data", "users_directory", m.uid), discovered, { merge: true }).catch(() => {});
+                        }
+                    });
+                } catch (e) {}
+
+                // Optional fallback: try collectionGroup("profile") if index exists
+                try {
+                    const profSnap = await getDocs(collectionGroup(db, "profile"));
+                    profSnap.forEach(docSnap => {
+                        if (docSnap.id === "main" && docSnap.ref.path.includes(`artifacts/${appId}/users/`)) {
+                            const data = docSnap.data() || {};
+                            const uidFromPath = docSnap.ref.path.split("/")[3] || data.uid;
+                            if (uidFromPath) {
+                                const merged = { ...(userMap.get(uidFromPath) || {}), uid: uidFromPath, ...data };
+                                userMap.set(uidFromPath, merged);
+                                setDoc(doc(db, "artifacts", appId, "public", "data", "users_directory", uidFromPath), merged, { merge: true }).catch(() => {});
+                            }
+                        }
+                    });
+                } catch (e) {}
+
+                const users = Array.from(userMap.values());
                 users.sort((a, b) => (b.lastLoginMs || 0) - (a.lastLoginMs || 0));
                 allUsers = users;
                 document.getElementById("tabUserCount").textContent = allUsers.length;
                 renderUsersList();
-            } catch (err) {
+            }, (err) => {
                 console.error("Error loading users:", err);
                 container.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-rose-300">Failed to load users: ${escapeHtml(err.message)}</div>`;
+            });
+        }
+
+        function updateBulkSelectionUI() {
+            const selectableUsers = allUsers.filter(u => !(isAdminEmail(u.email) || Boolean(u.isAdmin)));
+            // Clean up any stale UIDs
+            const validIds = new Set(selectableUsers.map(u => u.uid));
+            for (const id of Array.from(selectedUserUids)) {
+                if (!validIds.has(id)) selectedUserUids.delete(id);
+            }
+
+            const count = selectedUserUids.size;
+            const badge = document.getElementById("selectedUsersBadge");
+            const group = document.getElementById("bulkActionsGroup");
+            const selectAllCb = document.getElementById("selectAllUsersCheckbox");
+
+            if (badge) badge.textContent = `${count} selected`;
+            if (group) {
+                if (count > 0) {
+                    group.classList.remove("opacity-45", "pointer-events-none");
+                } else {
+                    group.classList.add("opacity-45", "pointer-events-none");
+                }
+            }
+            if (selectAllCb) {
+                selectAllCb.checked = selectableUsers.length > 0 && count === selectableUsers.length;
+                selectAllCb.indeterminate = count > 0 && count < selectableUsers.length;
             }
         }
+
+        window.toggleSelectSingleUser = function(uid, checked) {
+            if (checked) {
+                selectedUserUids.add(uid);
+            } else {
+                selectedUserUids.delete(uid);
+            }
+            updateBulkSelectionUI();
+        };
+
+        document.getElementById("selectAllUsersCheckbox").addEventListener("change", (e) => {
+            const checked = e.target.checked;
+            const query = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
+            const targetPool = allUsers.filter(u => {
+                if (isAdminEmail(u.email) || Boolean(u.isAdmin)) return false;
+                if (!query) return true;
+                return (
+                    (u.displayName || "").toLowerCase().includes(query) ||
+                    (u.email || "").toLowerCase().includes(query) ||
+                    (u.uid || "").toLowerCase().includes(query)
+                );
+            });
+
+            if (checked) {
+                targetPool.forEach(u => selectedUserUids.add(u.uid));
+            } else {
+                selectedUserUids.clear();
+            }
+            renderUsersList();
+        });
+
+        async function writeUserModUpdate(uid, patchObj) {
+            const payload = { ...patchObj, updatedAt: serverTimestamp() };
+            await Promise.all([
+                setDoc(doc(db, "artifacts", appId, "users", uid, "profile", "main"), payload, { merge: true }),
+                setDoc(doc(db, "artifacts", appId, "public", "data", "users_directory", uid), payload, { merge: true })
+            ]);
+        }
+
+        document.getElementById("bulkBanBtn").addEventListener("click", async () => {
+            const uids = Array.from(selectedUserUids);
+            if (uids.length === 0) return;
+            showToast(`Banning ${uids.length} selected users...`);
+            for (const uid of uids) {
+                try {
+                    await writeUserModUpdate(uid, { banned: true, banReason: "Suspended by administrator." });
+                } catch (e) {}
+            }
+            showToast(`Banned ${uids.length} users`);
+        });
+
+        document.getElementById("bulkUnbanBtn").addEventListener("click", async () => {
+            const uids = Array.from(selectedUserUids);
+            if (uids.length === 0) return;
+            showToast(`Unbanning ${uids.length} selected users...`);
+            for (const uid of uids) {
+                try {
+                    await writeUserModUpdate(uid, { banned: false, banReason: "" });
+                } catch (e) {}
+            }
+            showToast(`Unbanned ${uids.length} users`);
+        });
+
+        document.getElementById("bulkRevokeAppBtn").addEventListener("click", async () => {
+            const uids = Array.from(selectedUserUids);
+            const appKey = document.getElementById("bulkAppTargetSelect").value;
+            if (uids.length === 0 || !appKey) return;
+            showToast(`Revoking ${appKey.toUpperCase()} for ${uids.length} users...`);
+            for (const uid of uids) {
+                const u = allUsers.find(item => item.uid === uid);
+                const nextDisabled = { ...(u?.disabledApps || {}), [appKey]: true };
+                try {
+                    await writeUserModUpdate(uid, { disabledApps: nextDisabled });
+                } catch (e) {}
+            }
+            showToast(`Revoked ${appKey.toUpperCase()} for ${uids.length} users`);
+        });
+
+        document.getElementById("bulkRestoreAppBtn").addEventListener("click", async () => {
+            const uids = Array.from(selectedUserUids);
+            const appKey = document.getElementById("bulkAppTargetSelect").value;
+            if (uids.length === 0 || !appKey) return;
+            showToast(`Restoring ${appKey.toUpperCase()} for ${uids.length} users...`);
+            for (const uid of uids) {
+                const u = allUsers.find(item => item.uid === uid);
+                const nextDisabled = { ...(u?.disabledApps || {}), [appKey]: false };
+                try {
+                    await writeUserModUpdate(uid, { disabledApps: nextDisabled });
+                } catch (e) {}
+            }
+            showToast(`Restored ${appKey.toUpperCase()} for ${uids.length} users`);
+        });
 
         function renderUsersList() {
             const container = document.getElementById("usersListContainer");
@@ -362,26 +560,39 @@
 
             if (filtered.length === 0) {
                 container.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-white/50">No matching users found.</div>`;
+                updateBulkSelectionUI();
                 return;
             }
 
             container.innerHTML = filtered.map(u => {
                 const targetIsAdmin = isAdminEmail(u.email) || Boolean(u.isAdmin);
                 const isBanned = Boolean(u.banned);
+                const isSelected = selectedUserUids.has(u.uid);
                 const disabledApps = u.disabledApps || {};
 
                 return `
-                    <div class="rounded-2xl bg-white/[0.04] border ${isBanned ? "border-rose-500/45 bg-rose-950/15" : "border-white/10"} p-4 space-y-3.5">
+                    <div class="rounded-2xl bg-white/[0.04] border ${isBanned ? "border-rose-500/45 bg-rose-950/15" : isSelected ? "border-amber-400/50 bg-amber-500/[0.04]" : "border-white/10"} p-4 space-y-3.5 transition-colors">
                         <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="text-sm font-bold text-white truncate">${escapeHtml(u.displayName || "Unnamed User")}</span>
-                                    ${targetIsAdmin ? `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300">★ Admin</span>` : ""}
-                                    ${isBanned ? `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-200">BANNED</span>` : ""}
+                            <div class="flex items-start gap-2.5 min-w-0">
+                                ${!targetIsAdmin ? `
+                                    <input
+                                        type="checkbox"
+                                        ${isSelected ? "checked" : ""}
+                                        onchange="window.toggleSelectSingleUser('${escapeHtml(u.uid)}', this.checked)"
+                                        class="mt-1 w-4 h-4 accent-amber-400 rounded cursor-pointer shrink-0"
+                                        title="Select user for bulk actions"
+                                    />
+                                ` : `<span class="mt-1 w-4 h-4 inline-block shrink-0"></span>`}
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-sm font-bold text-white truncate">${escapeHtml(u.displayName || "Unnamed User")}</span>
+                                        ${targetIsAdmin ? `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300">★ Admin</span>` : ""}
+                                        ${isBanned ? `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-200">BANNED</span>` : ""}
+                                    </div>
+                                    <div class="text-xs text-white/60 truncate mt-0.5">${escapeHtml(u.email || "No email")}</div>
+                                    <div class="text-[10px] font-mono text-white/40 truncate mt-0.5">UID: ${escapeHtml(u.uid)}</div>
+                                    ${isBanned && u.banReason ? `<div class="text-[11px] text-rose-300 mt-1">Reason: ${escapeHtml(u.banReason)}</div>` : ""}
                                 </div>
-                                <div class="text-xs text-white/60 truncate mt-0.5">${escapeHtml(u.email || "No email")}</div>
-                                <div class="text-[10px] font-mono text-white/40 truncate mt-0.5">UID: ${escapeHtml(u.uid)}</div>
-                                ${isBanned && u.banReason ? `<div class="text-[11px] text-rose-300 mt-1">Reason: ${escapeHtml(u.banReason)}</div>` : ""}
                             </div>
 
                             ${!targetIsAdmin ? `
@@ -426,6 +637,8 @@
                     </div>
                 `;
             }).join("");
+
+            updateBulkSelectionUI();
         }
 
         window.toggleUserAppPrivilege = async function(uid, appKey) {
@@ -435,10 +648,7 @@
             currentDisabled[appKey] = !currentDisabled[appKey];
 
             try {
-                await setDoc(doc(db, "artifacts", appId, "users", uid, "profile", "main"), {
-                    disabledApps: currentDisabled,
-                    updatedAt: serverTimestamp()
-                }, { merge: true });
+                await writeUserModUpdate(uid, { disabledApps: currentDisabled });
                 userObj.disabledApps = currentDisabled;
                 renderUsersList();
                 showToast(`${currentDisabled[appKey] ? "Revoked" : "Restored"} ${appKey.toUpperCase()} for ${userObj.displayName || "user"}`);
@@ -452,13 +662,8 @@
             if (!userObj) return;
 
             if (userObj.banned) {
-                // Unban immediately
                 try {
-                    await setDoc(doc(db, "artifacts", appId, "users", uid, "profile", "main"), {
-                        banned: false,
-                        banReason: "",
-                        updatedAt: serverTimestamp()
-                    }, { merge: true });
+                    await writeUserModUpdate(uid, { banned: false, banReason: "" });
                     userObj.banned = false;
                     userObj.banReason = "";
                     renderUsersList();
@@ -488,11 +693,7 @@
             document.getElementById("banModal").classList.add("hidden");
 
             try {
-                await setDoc(doc(db, "artifacts", appId, "users", target.uid, "profile", "main"), {
-                    banned: true,
-                    banReason: reason,
-                    updatedAt: serverTimestamp()
-                }, { merge: true });
+                await writeUserModUpdate(target.uid, { banned: true, banReason: reason });
                 target.banned = true;
                 target.banReason = reason;
                 renderUsersList();
@@ -694,7 +895,7 @@
 
         document.getElementById("chatChannelFilter").addEventListener("change", renderModChatList);
         document.getElementById("userSearchInput").addEventListener("input", renderUsersList);
-        document.getElementById("refreshUsersBtn").addEventListener("click", loadAllUsers);
+        document.getElementById("refreshUsersBtn").addEventListener("click", subscribeAllUsers);
 
         // Auth Verification Gate
         onAuthStateChanged(auth, async (user) => {
@@ -709,7 +910,7 @@
             document.getElementById("adminConsole").classList.remove("hidden");
             document.getElementById("adminIdentityLabel").textContent = `Signed in as ${user.email} • Live Firestore Control`;
 
-            loadAllUsers();
+            subscribeAllUsers();
             subscribeGlobalModeration();
             subscribeChatModeration();
         });
