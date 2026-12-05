@@ -575,6 +575,7 @@
                 await sendChatPayload({ type: "text", text });
             } catch (err) {
                 console.error("Send error:", err);
+                showChatToast("Failed to send message: " + err.message);
                 messageInput.value = text;
             } finally {
                 sendBtn.disabled = false;
@@ -584,63 +585,66 @@
 
         // HTML Code Sender Modal Logic
         const codeSenderModal = document.getElementById("codeSenderModal");
+        const openCodeSenderBtn = document.getElementById("openCodeSenderBtn");
+        const closeCodeModalBtn = document.getElementById("closeCodeModalBtn");
+        const cancelCodeModalBtn = document.getElementById("cancelCodeModalBtn");
+        const submitCodeModalBtn = document.getElementById("submitCodeModalBtn");
         const htmlCodeInput = document.getElementById("htmlCodeInput");
 
-        document.getElementById("openCodeSenderBtn").addEventListener("click", () => {
+        openCodeSenderBtn?.addEventListener("click", () => {
             if (!currentUser) return;
             htmlCodeInput.value = "";
             codeSenderModal.classList.remove("hidden");
             htmlCodeInput.focus();
         });
 
-        function closeCodeModal() {
-            codeSenderModal.classList.add("hidden");
-        }
+        [closeCodeModalBtn, cancelCodeModalBtn].forEach(btn => {
+            btn?.addEventListener("click", () => codeSenderModal.classList.add("hidden"));
+        });
 
-        document.getElementById("closeCodeModalBtn").addEventListener("click", closeCodeModal);
-        document.getElementById("cancelCodeModalBtn").addEventListener("click", closeCodeModal);
-
-        document.getElementById("submitCodeModalBtn").addEventListener("click", async () => {
+        submitCodeModalBtn?.addEventListener("click", async () => {
             if (!currentUser) return;
-            const rawCode = htmlCodeInput.value.trim();
-            if (!rawCode) {
+            const code = htmlCodeInput.value.trim();
+            if (!code) {
                 showChatToast("Please enter HTML code first.");
                 return;
             }
-            closeCodeModal();
+            codeSenderModal.classList.add("hidden");
             try {
                 await sendChatPayload({
                     type: "html_code",
-                    text: "[HTML Code Preview]",
-                    htmlCode: rawCode.slice(0, 15000)
+                    text: "[HTML Code Snippet]",
+                    htmlCode: code
                 });
             } catch (err) {
                 showChatToast("Failed to send HTML snippet: " + err.message);
             }
         });
 
-        // File Upload (< 4GB) Logic
+        // File Attachment Upload (< 4GB)
         const chatFileInput = document.getElementById("chatFileInput");
-        document.getElementById("uploadFileBtn").addEventListener("click", () => {
+        const uploadFileBtn = document.getElementById("uploadFileBtn");
+
+        uploadFileBtn?.addEventListener("click", () => {
             if (!currentUser) return;
             chatFileInput.value = "";
             chatFileInput.click();
         });
 
-        chatFileInput.addEventListener("change", async (e) => {
+        chatFileInput?.addEventListener("change", async (e) => {
             const file = e.target.files?.[0];
             if (!file || !currentUser) return;
 
-            if (file.size >= MAX_FILE_BYTES) {
-                showChatToast("File rejected: Must be strictly under 4 GB.");
+            if (file.size > MAX_FILE_BYTES) {
+                showChatToast("File exceeds the 4 GB maximum limit.");
                 return;
             }
 
-            showChatToast(`Uploading ${file.name} (${formatFileSize(file.size)})...`);
-            const localKey = `local_${Date.now()}_${file.name}`;
+            const localKey = `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
             const localBlobUrl = URL.createObjectURL(file);
             sessionLocalFileUrls.set(localKey, localBlobUrl);
 
+            showChatToast(`Uploading ${file.name}...`);
             try {
                 const fileRef = storageRef(storage, `artifacts/${appId}/public/chat_uploads/${currentUser.uid}/${Date.now()}_${file.name}`);
                 const uploadTask = uploadBytesResumable(fileRef, file);
@@ -652,10 +656,9 @@
                         (err) => reject(err),
                         async () => {
                             try {
-                                const url = await getDownloadURL(uploadTask.snapshot.ref);
-                                resolve(url);
-                            } catch (err) {
-                                reject(err);
+                                resolve(await getDownloadURL(uploadTask.snapshot.ref));
+                            } catch (urlErr) {
+                                reject(urlErr);
                             }
                         }
                     );
@@ -667,67 +670,88 @@
                     fileName: file.name,
                     fileSize: file.size,
                     fileMime: file.type || "application/octet-stream",
-                    fileUrl: downloadUrl
-                });
-                showChatToast("File sent!");
-            } catch (err) {
-                // Fallback if storage rules block direct bucket write
-                await sendChatPayload({
-                    type: "file",
-                    text: `[File: ${file.name}]`,
-                    fileName: file.name,
-                    fileSize: file.size,
-                    fileMime: file.type || "application/octet-stream",
-                    fileUrl: file.size < 650000 ? await new Promise(res => {
-                        const r = new FileReader();
-                        r.onload = () => res(r.result);
-                        r.onerror = () => res("");
-                        r.readAsDataURL(file);
-                    }) : "",
+                    fileUrl: downloadUrl,
                     localFileKey: localKey
                 });
-                showChatToast("File shared in chat!");
+                showChatToast(`Sent ${file.name}`);
+            } catch (err) {
+                console.warn("Storage upload fallback:", err);
+                try {
+                    await sendChatPayload({
+                        type: "file",
+                        text: `[File: ${file.name}]`,
+                        fileName: file.name,
+                        fileSize: file.size,
+                        fileMime: file.type || "application/octet-stream",
+                        fileUrl: "",
+                        localFileKey: localKey
+                    });
+                    showChatToast(`Shared ${file.name} (local session)`);
+                } catch (sendErr) {
+                    showChatToast("Failed to share file: " + sendErr.message);
+                }
             }
         });
 
-        // KLIPY GIF Picker (with Ads Enabled)
+        // Klipy GIF Picker Logic
         const gifPickerPopover = document.getElementById("gifPickerPopover");
+        const toggleGifPickerBtn = document.getElementById("toggleGifPickerBtn");
+        const closeGifPickerBtn = document.getElementById("closeGifPickerBtn");
         const gifSearchInput = document.getElementById("gifSearchInput");
         const gifResultsGrid = document.getElementById("gifResultsGrid");
-        let gifDebounceTimer = null;
+        let gifSearchTimer = null;
 
-        document.getElementById("toggleGifPickerBtn").addEventListener("click", () => {
+        toggleGifPickerBtn?.addEventListener("click", () => {
             if (!currentUser) return;
             const willOpen = gifPickerPopover.classList.contains("hidden");
             gifPickerPopover.classList.toggle("hidden");
             if (willOpen) {
+                gifSearchInput.value = "";
+                fetchKlipyGifs("");
                 gifSearchInput.focus();
-                fetchKlipyGifs(gifSearchInput.value.trim());
             }
         });
 
-        document.getElementById("closeGifPickerBtn").addEventListener("click", () => {
+        closeGifPickerBtn?.addEventListener("click", () => {
             gifPickerPopover.classList.add("hidden");
         });
 
-        gifSearchInput.addEventListener("input", () => {
-            clearTimeout(gifDebounceTimer);
-            gifDebounceTimer = setTimeout(() => {
-                fetchKlipyGifs(gifSearchInput.value.trim());
-            }, 280);
+        gifSearchInput?.addEventListener("input", (e) => {
+            clearTimeout(gifSearchTimer);
+            const q = e.target.value.trim();
+            gifSearchTimer = setTimeout(() => fetchKlipyGifs(q), 280);
         });
 
         async function fetchKlipyGifs(query) {
             gifResultsGrid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-white/50">Loading KLIPY GIFs...</div>`;
             const customerId = encodeURIComponent(currentUser?.uid || "guest_user");
-            const endpoint = query
-                ? `https://api.klipy.com/api/v1/${KLIPY_API_KEY}/gifs/search?q=${encodeURIComponent(query)}&customer_id=${customerId}&per_page=24&ad_enabled=true`
-                : `https://api.klipy.com/api/v1/${KLIPY_API_KEY}/gifs/trending?customer_id=${customerId}&per_page=24&ad_enabled=true`;
+            const endpoints = query
+                ? [
+                    `https://api.klipy.com/api/v1/${KLIPY_API_KEY}/gifs/search?q=${encodeURIComponent(query)}&customer_id=${customerId}&per_page=24&ad_enabled=true`,
+                    `https://api.klipy.co/api/v1/${KLIPY_API_KEY}/gifs/search?q=${encodeURIComponent(query)}&customer_id=${customerId}&per_page=24&ad_enabled=true`
+                ]
+                : [
+                    `https://api.klipy.com/api/v1/${KLIPY_API_KEY}/gifs/trending?customer_id=${customerId}&per_page=24&ad_enabled=true`,
+                    `https://api.klipy.co/api/v1/${KLIPY_API_KEY}/gifs/trending?customer_id=${customerId}&per_page=24&ad_enabled=true`
+                ];
 
             try {
-                const res = await fetch(endpoint);
-                if (!res.ok) throw new Error(`KLIPY HTTP ${res.status}`);
-                const json = await res.json();
+                let json = null;
+                let lastErr = null;
+                for (const endpoint of endpoints) {
+                    try {
+                        const res = await fetch(endpoint);
+                        if (res.ok) {
+                            json = await res.json();
+                            break;
+                        }
+                        lastErr = new Error(`KLIPY HTTP ${res.status}`);
+                    } catch (e) {
+                        lastErr = e;
+                    }
+                }
+                if (!json) throw lastErr || new Error("KLIPY unreachable");
+
                 const rawItems = json?.data?.data || json?.data || json?.results || [];
 
                 if (!Array.isArray(rawItems) || rawItems.length === 0) {
@@ -779,39 +803,7 @@
             }
         }
 
-        messageForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            if (!currentUser) return;
-
-            const text = messageInput.value.trim();
-            if (!text) return;
-
-            messageInput.value = "";
-            sendBtn.disabled = true;
-
-            try {
-                await addDoc(getMessagesCollectionRef(), {
-                    channel: activeChannel,
-                    text: text,
-                    uid: currentUser.uid,
-                    email: currentUser.email || "",
-                    displayName: currentDisplayName,
-                    photoURL: currentUser.photoURL || "",
-                    isAdmin: currentIsAdmin,
-                    createdAtMs: Date.now(),
-                    createdAt: serverTimestamp()
-                });
-                messagesContainer.scrollTop = messagesContainer.scrollHeight;
-            } catch (err) {
-                console.error("Send error:", err);
-                messageInput.value = text;
-            } finally {
-                sendBtn.disabled = false;
-                messageInput.focus();
-            }
-        });
-
-        onAuthStateChanged(auth, async (user) => {
+        async function applyAuthenticatedUser(user) {
             currentUser = user;
 
             if (!user) {
@@ -855,6 +847,27 @@
             }
 
             subscribeToChat();
+        }
+
+        // Sync session from parent frame if embedded
+        window.addEventListener("message", (event) => {
+            if (event.data && event.data.type === "JUSTICE_SYNC_SESSION") {
+                if (event.data.session && !currentUser) {
+                    applyAuthenticatedUser(event.data.session);
+                } else if (!event.data.session && !auth.currentUser) {
+                    applyAuthenticatedUser(null);
+                }
+            }
+        });
+
+        try {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "JUSTICE_REQUEST_SESSION" }, "*");
+            }
+        } catch (e) {}
+
+        onAuthStateChanged(auth, async (user) => {
+            await applyAuthenticatedUser(user);
         });
     </script>
 </body>
