@@ -28,10 +28,18 @@
             display: inline-block;
             width: 2px;
             height: 1.15em;
-            background-color: #f472b6;
+            background-color: #ffffff;
             margin-left: 4px;
             vertical-align: -0.18em;
             animation: blinkCursor 0.85s infinite;
+        }
+        * {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        input, textarea {
+            -webkit-user-select: text;
+            user-select: text;
         }
     </style>
 </head>
@@ -135,10 +143,10 @@
         <!-- HOME SECTION -->
         <section id="section-home" class="page-section w-full h-full flex items-center justify-center p-6">
             <div class="text-center max-w-3xl mx-auto">
-                <h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter bg-gradient-to-br from-white via-pink-100 to-pink-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(244,114,182,0.25)]">
+                <h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.2)]">
                     JUSTICE+
                 </h1>
-                <p class="mt-4 sm:mt-5 text-base sm:text-xl md:text-2xl font-light tracking-wide text-pink-200/90 min-h-[2rem]">
+                <p class="mt-4 sm:mt-5 text-base sm:text-xl md:text-2xl font-light tracking-wide text-white min-h-[2rem]">
                     <span id="typewriter-text"></span><span class="typewriter-cursor" aria-hidden="true"></span>
                 </p>
             </div>
@@ -151,8 +159,8 @@
             <header class="sticky top-0 z-30 w-full bg-black/55 backdrop-blur-xl border-b border-pink-500/20 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
                     <span class="inline-block w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.8)]"></span>
-                    <h2 class="text-sm font-semibold tracking-wider uppercase text-pink-300/90">Games</h2>
-                    <span id="gamesCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-300">Loading...</span>
+                    <h2 class="text-sm font-semibold tracking-wider uppercase text-white">Games</h2>
+                    <span id="gamesCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pink-500/15 border border-pink-500/30 text-white">Loading...</span>
                 </div>
 
                 <div class="flex items-center gap-2 flex-1 sm:max-w-md">
@@ -166,12 +174,12 @@
                             id="gameSearchInput"
                             placeholder="Search games..."
                             autocomplete="off"
-                            class="w-full pl-9 pr-8 py-1.5 text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/40 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition-all"
+                            class="w-full pl-9 pr-8 py-1.5 text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/60 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition-all"
                         />
-                        <button id="clearSearchBtn" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-pink-400 text-xs">✕</button>
+                        <button id="clearSearchBtn" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-xs">✕</button>
                     </div>
-                    <button id="refreshGamesBtn" title="Reload from GitHub" class="p-1.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/15 border border-pink-500/25 text-pink-300 transition-colors">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button id="refreshGamesBtn" title="Reload from GitHub" class="p-1.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/15 border border-pink-500/25 text-white transition-colors">
+                        <svg class="w-4 h-4 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="23 4 23 10 17 10"></polyline>
                             <polyline points="1 20 1 14 7 14"></polyline>
                             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
@@ -184,7 +192,7 @@
             <div class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6">
                 <div id="gamesStatusMessage" class="flex flex-col items-center justify-center py-20 text-center">
                     <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
-                    <p class="text-sm text-white/60">Fetching games from GitHub...</p>
+                    <p class="text-sm text-white">Fetching games from GitHub...</p>
                 </div>
                 <div id="gamesGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"></div>
             </div>
@@ -195,9 +203,34 @@
         <section id="section-listen" data-github-path="Pages/SongSparrow.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
         <section id="section-watch" data-github-path="Pages/Watch.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
         <section id="section-browse" data-github-path="Pages/Browser.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
-        <section id="section-account" class="page-section hidden w-full h-full"></section>
-        <section id="section-settings" class="page-section hidden w-full h-full"></section>
     </main>
+
+    <!-- Overlay Iframe Modal for Account & Settings (covers current open page) -->
+    <div id="overlayModal" class="hidden fixed inset-0 z-40 pl-10 sm:pl-11 bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+        <div class="relative w-full h-full max-w-5xl max-h-[90vh] rounded-2xl overflow-hidden bg-zinc-950/90 border border-pink-500/30 shadow-[0_0_40px_rgba(244,114,182,0.2)] flex flex-col">
+            <!-- Overlay Top Bar -->
+            <div class="flex items-center justify-between px-4 py-2.5 bg-black/60 border-b border-pink-500/20">
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.8)]"></span>
+                    <span id="overlayTitle" class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-pink-300">Overlay</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="overlayReloadBtn" type="button" title="Reload" class="p-1.5 rounded-lg bg-white/[0.06] hover:bg-pink-500/15 border border-pink-500/25 text-pink-300 transition-colors">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                    </button>
+                    <button id="overlayCloseBtn" type="button" title="Close" class="px-2.5 py-1 rounded-lg bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/40 text-xs font-medium text-pink-200 transition-colors">
+                        ✕ Close
+                    </button>
+                </div>
+            </div>
+            <!-- Overlay Content Host -->
+            <div id="overlayBody" class="relative flex-1 w-full h-full overflow-hidden"></div>
+        </div>
+    </div>
 
     <script>
         // --- GitHub Repository Base Configuration ---
@@ -226,7 +259,7 @@
             sectionEl.innerHTML = `
                 <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
                     <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
-                    <p class="text-sm text-white/60">Loading ${repoPath}...</p>
+                    <p class="text-sm text-white">Loading ${repoPath}...</p>
                 </div>
             `;
 
@@ -236,6 +269,7 @@
                 const iframe = document.createElement('iframe');
                 iframe.className = "w-full h-full border-0 bg-transparent";
                 iframe.setAttribute("allowfullscreen", "true");
+                iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals");
                 iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera");
 
                 sectionEl.innerHTML = "";
@@ -243,16 +277,17 @@
 
                 const doc = iframe.contentDocument || iframe.contentWindow.document;
                 doc.open();
-                doc.write(rawHtml);
+                doc.write(injectShieldIntoHtml(rawHtml));
                 doc.close();
+                attachSecurityShield(doc);
 
                 loadedRemoteSections.add(sectionKey);
             } catch (err) {
                 sectionEl.innerHTML = `
                     <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                        <p class="text-sm text-pink-400 font-medium mb-1">Failed to load ${repoPath}</p>
-                        <p class="text-xs text-white/50 max-w-md mb-4">${err.message}</p>
-                        <button type="button" onclick="reloadGitHubSection('${sectionKey}')" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 transition-colors">
+                        <p class="text-sm text-white font-medium mb-1">Failed to load ${repoPath}</p>
+                        <p class="text-xs text-white/80 max-w-md mb-4">${err.message}</p>
+                        <button type="button" onclick="reloadGitHubSection('${sectionKey}')" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-white transition-colors">
                             Retry
                         </button>
                     </div>
@@ -269,12 +304,207 @@
         // --- Sidebar Navigation Logic ---
         const buttons = document.querySelectorAll('.nav-btn');
         const sections = document.querySelectorAll('.page-section');
+        const overlayModal = document.getElementById('overlayModal');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlayBody = document.getElementById('overlayBody');
+        const overlayCloseBtn = document.getElementById('overlayCloseBtn');
+        const overlayReloadBtn = document.getElementById('overlayReloadBtn');
 
+        const OVERLAY_CONFIG = {
+            account: { title: "Account", repoPath: "Pages/account.html" },
+            settings: { title: "Settings", repoPath: "Pages/Settings.html" }
+        };
+
+        let activeOverlayKey = null;
         let gamesLoaded = false;
+
+        // --- Security Shield, Protocol Fixer & Controlled Game Tab Opener ---
+        const nativeWindowOpen = window.open.bind(window);
+        let allowNextGameTab = false;
+
+        window.open = function (...args) {
+            if (allowNextGameTab) {
+                allowNextGameTab = false;
+                return nativeWindowOpen(...args);
+            }
+            return null;
+        };
+
+        function openIntentionalGameTab() {
+            allowNextGameTab = true;
+            const win = nativeWindowOpen("about:blank", "_blank");
+            allowNextGameTab = false;
+            return win;
+        }
+
+        function attachSecurityShield(targetDoc) {
+            if (!targetDoc || targetDoc.__shieldAttached) return;
+            targetDoc.__shieldAttached = true;
+
+            try {
+                const win = targetDoc.defaultView;
+                if (win) {
+                    win.open = function () { return null; };
+                }
+            } catch (e) {}
+
+            targetDoc.addEventListener('dblclick', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }, true);
+
+            targetDoc.addEventListener('selectstart', function (e) {
+                const tag = e.target && e.target.tagName;
+                if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+                    e.preventDefault();
+                }
+            }, true);
+
+            targetDoc.addEventListener('click', function (e) {
+                const link = e.target && e.target.closest ? e.target.closest('a') : null;
+                if (link) {
+                    const target = link.getAttribute('target') || '';
+                    if (target === '_blank' || target === '_top' || target === '_parent') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                }
+            }, true);
+
+            // Auto-prepend https:// to any protocol-less iframe src
+            targetDoc.querySelectorAll('iframe[src]').forEach(frame => {
+                const src = frame.getAttribute('src') || '';
+                if (src && !/^(https?:|data:|blob:|about:|\/|\.)/i.test(src.trim())) {
+                    frame.setAttribute('src', 'https://' + src.trim());
+                }
+            });
+        }
+
+        function injectShieldIntoHtml(html) {
+            if (typeof html !== 'string') return '';
+            // Ensure any protocol-less iframe src attributes get https:// before parsing
+            const fixedHtml = html.replace(
+                /(<iframe\b[^>]*?\bsrc\s*=\s*["'])(?!https?:|data:|blob:|about:|\/|\.)([^"']+)(["'])/gi,
+                '$1https://$2$3'
+            );
+            const shieldScript = `<script>
+                window.open = function() { return null; };
+                document.addEventListener('dblclick', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+                document.addEventListener('click', function(e) {
+                    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+                    if (a && (a.target === '_blank' || a.target === '_top' || a.target === '_parent')) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                }, true);
+            <\/script>`;
+
+            if (/<head[^>]*>/i.test(fixedHtml)) {
+                return fixedHtml.replace(/<head[^>]*>/i, match => match + shieldScript);
+            }
+            return shieldScript + fixedHtml;
+        }
+
+        // Attach shield to main document immediately
+        attachSecurityShield(document);
+
+        async function openOverlayPage(key, forceReload = false) {
+            const config = OVERLAY_CONFIG[key];
+            if (!config) return;
+
+            activeOverlayKey = key;
+            overlayTitle.textContent = config.title;
+            overlayModal.classList.remove('hidden');
+
+            // Highlight the active overlay button without removing highlight from the underlying page
+            buttons.forEach(b => {
+                if (OVERLAY_CONFIG[b.getAttribute('data-section')]) {
+                    b.classList.remove('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+                    b.classList.add('hover:bg-pink-500/10');
+                }
+            });
+            const overlayBtn = document.querySelector(`.nav-btn[data-section="${key}"]`);
+            if (overlayBtn) {
+                overlayBtn.classList.add('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+                overlayBtn.classList.remove('hover:bg-pink-500/10');
+            }
+
+            overlayBody.innerHTML = `
+                <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                    <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
+                    <p class="text-sm text-white/60">Loading ${config.repoPath}...</p>
+                </div>
+            `;
+
+            try {
+                const rawHtml = await fetchGitHubFileRaw(config.repoPath);
+
+                const iframe = document.createElement('iframe');
+                iframe.className = "w-full h-full border-0 bg-transparent";
+                iframe.setAttribute("allowfullscreen", "true");
+                iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera");
+
+                overlayBody.innerHTML = "";
+                overlayBody.appendChild(iframe);
+
+                const doc = iframe.contentDocument || iframe.contentWindow.document;
+                doc.open();
+                doc.write(injectShieldIntoHtml(rawHtml));
+                doc.close();
+                attachSecurityShield(doc);
+            } catch (err) {
+                overlayBody.innerHTML = `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                        <p class="text-sm text-pink-400 font-medium mb-1">Failed to load ${config.repoPath}</p>
+                        <p class="text-xs text-white/50 max-w-md mb-4">${err.message}</p>
+                        <button type="button" onclick="openOverlayPage('${key}', true)" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 transition-colors">
+                            Retry
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function closeOverlayPage() {
+            overlayModal.classList.add('hidden');
+            overlayBody.innerHTML = "";
+            activeOverlayKey = null;
+
+            buttons.forEach(b => {
+                if (OVERLAY_CONFIG[b.getAttribute('data-section')]) {
+                    b.classList.remove('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+                    b.classList.add('hover:bg-pink-500/10');
+                }
+            });
+        }
+
+        overlayCloseBtn.addEventListener('click', closeOverlayPage);
+        overlayReloadBtn.addEventListener('click', () => {
+            if (activeOverlayKey) openOverlayPage(activeOverlayKey, true);
+        });
+        overlayModal.addEventListener('click', (e) => {
+            if (e.target === overlayModal) closeOverlayPage();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && activeOverlayKey) closeOverlayPage();
+        });
 
         buttons.forEach(btn => {
             btn.addEventListener('click', () => {
                 const target = btn.getAttribute('data-section');
+
+                // If Account or Settings is clicked, toggle it as an iframe overlay over the current open page
+                if (OVERLAY_CONFIG[target]) {
+                    if (activeOverlayKey === target) {
+                        closeOverlayPage();
+                    } else {
+                        openOverlayPage(target);
+                    }
+                    return;
+                }
+
+                // Close any open overlay when switching primary pages
+                if (activeOverlayKey) closeOverlayPage();
 
                 buttons.forEach(b => {
                     b.classList.remove('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
@@ -300,17 +530,17 @@
 
         // --- Home Page Typewriter & GitHub Raw File Sync ---
         const defaultHomePhrases = [
-            "this site is cute",
-            "this site is fast",
-            "this site is limitless",
-            "this site is sleek",
-            "this site is aesthetic",
-            "this site is unstoppable",
-            "this site is yours",
-            "this site is iconic",
-            "this site is next-level",
-            "this site is chaotic",
-            "this site is magic"
+            "ce site est mignon",
+            "ce site est rapide",
+            "ce site est sans limites",
+            "ce site est élégant",
+            "ce site est esthétique",
+            "ce site est imparable",
+            "ce site est à toi",
+            "ce site est iconique",
+            "ce site est incroyable",
+            "ce site est chaotique",
+            "ce site est magique"
         ];
 
         let typewriterTimer = null;
@@ -357,17 +587,6 @@
 
         async function syncHomeFromGitHub() {
             startTypewriter(defaultHomePhrases);
-
-            try {
-                const rawHtml = await fetchGitHubFileRaw("Pages/home.html");
-                const phrasesMatch = rawHtml.match(/const\s+(?:phrases|homePhrases|defaultHomePhrases)\s*=\s*\[([\s\S]*?)\]/);
-                if (phrasesMatch) {
-                    const parsed = [...phrasesMatch[1].matchAll(/["']([^"']+)["']/g)].map(m => m[1]);
-                    if (parsed.length > 0) {
-                        startTypewriter(parsed);
-                    }
-                }
-            } catch (e) {}
         }
 
         syncHomeFromGitHub();
@@ -390,7 +609,7 @@
             gamesGrid.classList.add('hidden');
             gamesStatusMessage.innerHTML = `
                 <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
-                <p class="text-sm text-white/60">Fetching raw file from GitHub...</p>
+                <p class="text-sm text-white">Fetching raw file from GitHub...</p>
             `;
 
             try {
@@ -438,9 +657,9 @@
             } catch (err) {
                 if (gamesCountBadge) gamesCountBadge.textContent = "Error";
                 gamesStatusMessage.innerHTML = `
-                    <p class="text-sm text-pink-400 font-medium mb-1">Unable to load games</p>
-                    <p class="text-xs text-white/50 max-w-md mb-4">${err.message}</p>
-                    <button onclick="loadGamesFromGitHub()" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 transition-colors">Try Again</button>
+                    <p class="text-sm text-white font-medium mb-1">Unable to load games</p>
+                    <p class="text-xs text-white/80 max-w-md mb-4">${err.message}</p>
+                    <button onclick="loadGamesFromGitHub()" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-white transition-colors">Try Again</button>
                 `;
             }
         }
@@ -453,7 +672,7 @@
             if (list.length === 0) {
                 gamesGrid.classList.add('hidden');
                 gamesStatusMessage.classList.remove('hidden');
-                gamesStatusMessage.innerHTML = `<p class="text-sm text-white/50">No games match your search.</p>`;
+                gamesStatusMessage.innerHTML = `<p class="text-sm text-white">No games match your search.</p>`;
                 return;
             }
 
@@ -479,7 +698,7 @@
                             src="${coverSrc}"
                             alt="${game.name.replace(/"/g, '&quot;')}"
                             loading="lazy"
-                            onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%2318181b%22/><text x=%2250%22 y=%2254%22 font-size=%2214%22 fill=%22%23f472b6%22 text-anchor=%22middle%22 font-family=%22sans-serif%22>GAME</text></svg>'"
+                            onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%2318181b%22/><text x=%2250%22 y=%2254%22 font-size=%2214%22 fill=%22%23ffffff%22 text-anchor=%22middle%22 font-family=%22sans-serif%22>GAME</text></svg>'"
                             class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-end p-2.5">
@@ -487,7 +706,7 @@
                         </div>
                     </div>
                     <div class="p-3 flex-1 flex items-center justify-between gap-2">
-                        <span class="text-xs sm:text-sm font-medium text-white/90 group-hover:text-pink-300 line-clamp-2 transition-colors">${game.name}</span>
+                        <span class="text-xs sm:text-sm font-medium text-white line-clamp-2 transition-colors">${game.name}</span>
                     </div>
                 `;
 
@@ -501,26 +720,28 @@
             if (!game.url) return;
 
             if (game.url.startsWith("http")) {
-                const win = window.open("about:blank", "_blank");
+                const win = openIntentionalGameTab();
                 if (win) {
                     win.document.open();
-                    win.document.write(`<!DOCTYPE html><html><head><title>${game.name}<\/title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:none;overflow:hidden;background:#000;}<\/style><\/head><body><iframe src="${game.url}" allowfullscreen><\/iframe><\/body><\/html>`);
+                    win.document.write(injectShieldIntoHtml(`<!DOCTYPE html><html><head><title>${game.name}<\/title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:none;overflow:hidden;background:#000;}<\/style><\/head><body><iframe src="${game.url}" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock" allowfullscreen><\/iframe><\/body><\/html>`));
                     win.document.close();
+                    attachSecurityShield(win.document);
                 } else {
                     showToast("Popup blocked! Please allow popups to open games.");
                 }
                 return;
             }
 
-            const newWindow = window.open("about:blank", "_blank");
+            const newWindow = openIntentionalGameTab();
             if (!newWindow) {
                 showToast("Popup blocked! Please allow popups to launch games in about:blank.");
                 return;
             }
 
             newWindow.document.open();
-            newWindow.document.write(`<!DOCTYPE html><html><head><title>Loading ${game.name}...<\/title><style>body{margin:0;background:#09090b;color:#f472b6;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;}<\/style><\/head><body><div>Loading ${game.name}...<\/div><\/body><\/html>`);
+            newWindow.document.write(injectShieldIntoHtml(`<!DOCTYPE html><html><head><title>Loading ${game.name}...<\/title><style>body{margin:0;background:#09090b;color:#ffffff;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;}<\/style><\/head><body><div>Loading ${game.name}...<\/div><\/body><\/html>`));
             newWindow.document.close();
+            attachSecurityShield(newWindow.document);
 
             const targetUrl = game.url
                 .replace("{COVER_URL}", coverBaseURL)
@@ -530,8 +751,9 @@
                 .then(res => res.text())
                 .then(html => {
                     newWindow.document.open();
-                    newWindow.document.write(html);
+                    newWindow.document.write(injectShieldIntoHtml(html));
                     newWindow.document.close();
+                    attachSecurityShield(newWindow.document);
                 })
                 .catch(err => {
                     newWindow.close();
@@ -544,7 +766,7 @@
             if (!toast) {
                 toast = document.createElement('div');
                 toast.id = 'app-toast';
-                toast.className = 'fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-950/90 border border-pink-500/40 text-xs sm:text-sm text-pink-200 shadow-lg backdrop-blur-md transition-opacity duration-300';
+                toast.className = 'fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-950/90 border border-pink-500/40 text-xs sm:text-sm text-white shadow-lg backdrop-blur-md transition-opacity duration-300';
                 document.body.appendChild(toast);
             }
             toast.textContent = message;
