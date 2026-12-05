@@ -89,8 +89,8 @@
                         <div class="text-sm sm:text-base font-extrabold text-white group-hover:text-pink-200 transition-colors">
                             Educationate
                         </div>
-                        <div class="text-[11px] text-white/50 truncate mt-0.5 font-mono">
-                            storage.googleapis.com/educationate
+                        <div class="text-[11px] text-white/50 mt-0.5">
+                            Primary Browse Engine
                         </div>
                     </div>
                 </button>
@@ -113,19 +113,11 @@
                         <div class="text-sm sm:text-base font-extrabold text-white group-hover:text-pink-200 transition-colors">
                             Bullpx
                         </div>
-                        <div class="text-[11px] text-white/50 truncate mt-0.5 font-mono">
-                            bullpxbklol.s3.dualstack.us-east-1.amazonaws.com
+                        <div class="text-[11px] text-white/50 mt-0.5">
+                            Alternative Browse Engine
                         </div>
                     </div>
                 </button>
-            </div>
-
-            <!-- Live Active Endpoint Preview -->
-            <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                <span class="text-white/55 font-medium shrink-0">Active Endpoint:</span>
-                <span id="activeBrowserUrlText" class="font-mono text-[11px] text-pink-300 truncate">
-                    https://storage.googleapis.com/educationate/index.html
-                </span>
             </div>
         </section>
 
@@ -210,8 +202,6 @@
         function renderBrowserSelection(browserId) {
             const preset = BROWSER_PRESETS[browserId] || BROWSER_PRESETS.educationate;
             selectedBrowserId = preset.id;
-
-            document.getElementById("activeBrowserUrlText").textContent = preset.url;
 
             document.querySelectorAll(".browser-option-card").forEach(card => {
                 const cardId = card.getAttribute("data-browser-id");
