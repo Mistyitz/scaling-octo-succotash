@@ -1,16 +1,39 @@
-// ... existing code ...
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const FIREBASE_CONFIG = {
-// ... existing code ...
+    apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
+    authDomain: "justice-58f2f.firebaseapp.com",
+    projectId: "justice-58f2f",
+    storageBucket: "justice-58f2f.firebasestorage.app",
+    messagingSenderId: "797966299171",
+    appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
+};
+
+const APP_ID = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
+const ADMIN_EMAILS = [
+    "bcarter9@students.wcpss.net",
+    "pointberry8@gmail.com",
+    "b633003649@gmail.com"
+].map(e => e.toLowerCase());
+
+const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
 let currentSession = null;
 const listeners = new Set();
 let unsubUserModBridge = null;
 
 function isAdminEmail(email) {
     return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
+}
+
+function notifyListeners() {
+    listeners.forEach(cb => {
+        try { cb(currentSession); } catch (e) {}
+    });
 }
 
 function renderEnforcedBanLockout(isBanned, reasonText) {
@@ -81,7 +104,19 @@ function subscribeLiveUserBan(uid, admin) {
         renderEnforcedBanLockout(banned, reason);
     }, () => {});
 }
-// ... existing code ...
+
+window.JusticeAuth = {
+    getUser: () => currentSession,
+    isSignedIn: () => Boolean(currentSession && currentSession.uid),
+    isAdmin: () => Boolean(currentSession && (currentSession.isAdmin || isAdminEmail(currentSession.email))),
+    onChange: (cb) => {
+        if (typeof cb !== "function") return () => {};
+        listeners.add(cb);
+        try { cb(currentSession); } catch (e) {}
+        return () => listeners.delete(cb);
+    }
+};
+
 // Receive live session & moderation updates synced directly from parent/opener index.html
 window.addEventListener("message", (event) => {
     if (event.data && event.data.type === "JUSTICE_SYNC_SESSION") {
@@ -101,13 +136,15 @@ window.addEventListener("message", (event) => {
 // Listen directly to Firebase Auth so standalone & about:blank pages also work automatically
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
-        // Fallback to saved session backup if Firebase auth is still initializing inside about:blank
         try {
             const raw = localStorage.getItem("justice_plus_session_backup");
             if (raw) {
                 const parsed = JSON.parse(raw);
                 if (parsed && parsed.uid) {
+                    currentSession = parsed;
                     subscribeLiveUserBan(parsed.uid, Boolean(parsed.isAdmin));
+                    notifyListeners();
+                    return;
                 }
             }
         } catch (e) {}
@@ -119,7 +156,27 @@ onAuthStateChanged(auth, async (user) => {
     const admin = isAdminEmail(user.email);
     subscribeLiveUserBan(user.uid, admin);
     let displayName = user.displayName || (user.email ? user.email.split("@")[0] : "Player");
-// ... existing code ...
+    let photoURL = user.photoURL || "";
+
+    try {
+        const snap = await getDoc(doc(db, "artifacts", APP_ID, "users", user.uid, "profile", "main"));
+        if (snap.exists()) {
+            const d = snap.data();
+            if (d.displayName) displayName = d.displayName;
+            if (d.photoURL) photoURL = d.photoURL;
+        }
+    } catch (e) {}
+
+    currentSession = {
+        uid: user.uid,
+        email: user.email || "",
+        displayName,
+        photoURL,
+        isAdmin: admin
+    };
+    notifyListeners();
+});
+
 // Request immediate session sync from parent or opener index.html if embedded or launched in about:blank
 try {
     if (window.parent && window.parent !== window) {
