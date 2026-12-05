@@ -1,1 +1,292 @@
-<h1>TEST</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JUSTICE+ Settings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        input, textarea {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(244, 114, 182, 0.25);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(244, 114, 182, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-black text-white min-h-screen w-full overflow-y-auto custom-scrollbar relative p-4 sm:p-8">
+
+    <!-- Ambient Glow Effects -->
+    <div class="pointer-events-none fixed -bottom-32 -left-32 w-[70vw] h-[70vw] max-w-[650px] max-h-[650px] rounded-full bg-orange-600/20 blur-[140px]"></div>
+    <div class="pointer-events-none fixed -top-32 -right-32 w-[60vw] h-[60vw] max-w-[550px] max-h-[550px] rounded-full bg-pink-600/15 blur-[130px]"></div>
+
+    <div class="relative z-10 max-w-2xl mx-auto space-y-6">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-pink-500/20">
+            <div>
+                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-pink-500/15 border border-pink-400/30 text-[10px] font-bold uppercase tracking-wider text-pink-300 mb-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-pink-400"></span>
+                    Preferences
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">JUSTICE+ Settings</h1>
+                <p class="text-xs text-white/60 mt-0.5">Customize your Browse engine and sync preferences across sessions.</p>
+            </div>
+            <span id="syncStatusPill" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-white/[0.06] border border-pink-500/25 text-pink-200 shrink-0">
+                Local Ready
+            </span>
+        </div>
+
+        <!-- Browser Engine Selector Card -->
+        <section class="rounded-3xl bg-white/[0.04] backdrop-blur-xl border border-pink-500/25 p-5 sm:p-6 space-y-4 shadow-[0_0_40px_rgba(244,114,182,0.12)]">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                        <svg class="w-4 h-4 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9" />
+                            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                        </svg>
+                        <span>Default Browse Engine</span>
+                    </h2>
+                    <p class="text-xs text-white/60 mt-0.5">Choose which web browser opens inside the <span class="text-pink-300 font-semibold">Browse</span> tab.</p>
+                </div>
+            </div>
+
+            <!-- Browser Options -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                <!-- Option 1: Educationate (Default) -->
+                <button
+                    type="button"
+                    data-browser-id="educationate"
+                    class="browser-option-card group text-left rounded-2xl p-4 border transition-all duration-200 bg-white/[0.03] border-white/10 hover:border-pink-400/45 flex flex-col justify-between gap-3"
+                >
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-pink-500/20 border border-pink-400/35 text-[10px] font-bold uppercase tracking-wider text-pink-200">
+                            Browser 1
+                        </span>
+                        <span class="active-indicator hidden px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[10px] font-bold text-emerald-300">
+                            ✓ Active
+                        </span>
+                    </div>
+                    <div>
+                        <div class="text-sm sm:text-base font-extrabold text-white group-hover:text-pink-200 transition-colors">
+                            Educationate
+                        </div>
+                        <div class="text-[11px] text-white/50 truncate mt-0.5 font-mono">
+                            storage.googleapis.com/educationate
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Option 2: Bullpx -->
+                <button
+                    type="button"
+                    data-browser-id="bullpx"
+                    class="browser-option-card group text-left rounded-2xl p-4 border transition-all duration-200 bg-white/[0.03] border-white/10 hover:border-pink-400/45 flex flex-col justify-between gap-3"
+                >
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/35 text-[10px] font-bold uppercase tracking-wider text-amber-200">
+                            Browser 2
+                        </span>
+                        <span class="active-indicator hidden px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[10px] font-bold text-emerald-300">
+                            ✓ Active
+                        </span>
+                    </div>
+                    <div>
+                        <div class="text-sm sm:text-base font-extrabold text-white group-hover:text-pink-200 transition-colors">
+                            Bullpx
+                        </div>
+                        <div class="text-[11px] text-white/50 truncate mt-0.5 font-mono">
+                            bullpxbklol.s3.dualstack.us-east-1.amazonaws.com
+                        </div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Live Active Endpoint Preview -->
+            <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <span class="text-white/55 font-medium shrink-0">Active Endpoint:</span>
+                <span id="activeBrowserUrlText" class="font-mono text-[11px] text-pink-300 truncate">
+                    https://storage.googleapis.com/educationate/index.html
+                </span>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Settings Toast Notification -->
+    <div id="settingsToast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-900/95 border border-pink-500/45 text-xs font-semibold text-pink-200 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const BROWSER_PRESETS = {
+            educationate: {
+                id: "educationate",
+                label: "Educationate",
+                url: "https://storage.googleapis.com/educationate/index.html"
+            },
+            bullpx: {
+                id: "bullpx",
+                label: "Bullpx",
+                url: "https://bullpxbklol.s3.dualstack.us-east-1.amazonaws.com/"
+            }
+        };
+
+        const STORAGE_KEY = "justice_selected_browser";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
+            authDomain: "justice-58f2f.firebaseapp.com",
+            projectId: "justice-58f2f",
+            storageBucket: "justice-58f2f.firebasestorage.app",
+            messagingSenderId: "797966299171",
+            appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
+        };
+
+        const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        let selectedBrowserId = localStorage.getItem(STORAGE_KEY) || "educationate";
+        if (!BROWSER_PRESETS[selectedBrowserId]) selectedBrowserId = "educationate";
+
+        function showToast(message) {
+            const toast = document.getElementById("settingsToast");
+            toast.textContent = message;
+            toast.style.opacity = "1";
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => {
+                toast.style.opacity = "0";
+            }, 2800);
+        }
+
+        function broadcastBrowserChange(preset) {
+            try {
+                localStorage.setItem(STORAGE_KEY, preset.id);
+            } catch (e) {}
+
+            // Notify parent window & any open Browse iframe immediately
+            const payload = {
+                type: "JUSTICE_BROWSER_CHANGED",
+                browserId: preset.id,
+                url: preset.url
+            };
+
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage(payload, "*");
+                    const parentFrames = window.parent.document.querySelectorAll("iframe");
+                    parentFrames.forEach(frame => {
+                        try {
+                            frame.contentWindow.postMessage(payload, "*");
+                        } catch (err) {}
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function renderBrowserSelection(browserId) {
+            const preset = BROWSER_PRESETS[browserId] || BROWSER_PRESETS.educationate;
+            selectedBrowserId = preset.id;
+
+            document.getElementById("activeBrowserUrlText").textContent = preset.url;
+
+            document.querySelectorAll(".browser-option-card").forEach(card => {
+                const cardId = card.getAttribute("data-browser-id");
+                const isSelected = cardId === preset.id;
+                const badge = card.querySelector(".active-indicator");
+
+                if (isSelected) {
+                    card.classList.add("bg-pink-500/15", "border-pink-400/60", "shadow-[0_0_25px_rgba(244,114,182,0.2)]");
+                    card.classList.remove("bg-white/[0.03]", "border-white/10");
+                    if (badge) badge.classList.remove("hidden");
+                } else {
+                    card.classList.remove("bg-pink-500/15", "border-pink-400/60", "shadow-[0_0_25px_rgba(244,114,182,0.2)]");
+                    card.classList.add("bg-white/[0.03]", "border-white/10");
+                    if (badge) badge.classList.add("hidden");
+                }
+            });
+        }
+
+        async function selectBrowser(browserId) {
+            const preset = BROWSER_PRESETS[browserId];
+            if (!preset) return;
+
+            renderBrowserSelection(preset.id);
+            broadcastBrowserChange(preset);
+            showToast(`Switched Browse engine to ${preset.label}`);
+
+            if (currentUser) {
+                const pill = document.getElementById("syncStatusPill");
+                pill.textContent = "Saving...";
+                try {
+                    await setDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "profile", "main"), {
+                        preferences: {
+                            browserId: preset.id,
+                            browserUrl: preset.url
+                        },
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                    pill.textContent = "Cloud Synced";
+                } catch (err) {
+                    pill.textContent = "Saved Locally";
+                }
+            }
+        }
+
+        document.querySelectorAll(".browser-option-card").forEach(card => {
+            card.addEventListener("click", () => {
+                const id = card.getAttribute("data-browser-id");
+                selectBrowser(id);
+            });
+        });
+
+        // Initial render from localStorage
+        renderBrowserSelection(selectedBrowserId);
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            const pill = document.getElementById("syncStatusPill");
+
+            if (!user) {
+                pill.textContent = "Local Storage";
+                return;
+            }
+
+            pill.textContent = "Cloud Synced";
+            try {
+                const snap = await getDoc(doc(db, "artifacts", appId, "users", user.uid, "profile", "main"));
+                if (snap.exists()) {
+                    const savedBrowserId = snap.data()?.preferences?.browserId;
+                    if (savedBrowserId && BROWSER_PRESETS[savedBrowserId]) {
+                        renderBrowserSelection(savedBrowserId);
+                        broadcastBrowserChange(BROWSER_PRESETS[savedBrowserId]);
+                    }
+                }
+            } catch (e) {}
+        });
+    </script>
+</body>
+</html>
