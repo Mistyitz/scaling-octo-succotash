@@ -1,1 +1,659 @@
-<h1>TEST</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JUSTICE+ Account</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        input, textarea {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(244, 114, 182, 0.3);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(244, 114, 182, 0.55);
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen w-full overflow-x-hidden overflow-y-auto custom-scrollbar relative flex items-center justify-center p-4 sm:p-6">
+
+    <!-- Ambient Glow Effects -->
+    <div class="pointer-events-none fixed -bottom-32 -left-32 w-[70vw] h-[70vw] max-w-[600px] max-h-[600px] rounded-full bg-pink-600/20 blur-[130px]"></div>
+    <div class="pointer-events-none fixed -top-32 -right-32 w-[60vw] h-[60vw] max-w-[500px] max-h-[500px] rounded-full bg-orange-500/15 blur-[120px]"></div>
+
+    <!-- Main Container -->
+    <div class="relative z-10 w-full max-w-md">
+
+        <!-- Loading State -->
+        <div id="loadingView" class="bg-white/[0.04] backdrop-blur-xl border border-pink-500/25 rounded-3xl p-8 text-center shadow-[0_0_40px_rgba(244,114,182,0.15)]">
+            <div class="w-9 h-9 mx-auto rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-4"></div>
+            <p class="text-sm text-white/80 font-medium">Connecting to JUSTICE+ Account...</p>
+        </div>
+
+        <!-- Status / Error Banner -->
+        <div id="alertBox" class="hidden mb-4 px-4 py-3 rounded-2xl border text-xs sm:text-sm font-medium backdrop-blur-md transition-all"></div>
+
+        <!-- VIEW 1: SIGN IN / CREATE ACCOUNT / SETUP PROMPT -->
+        <div id="authView" class="hidden bg-white/[0.04] backdrop-blur-xl border border-pink-500/25 rounded-3xl p-6 sm:p-8 shadow-[0_0_45px_rgba(244,114,182,0.15)]">
+            <!-- Header -->
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-pink-500/15 border border-pink-400/40 shadow-[0_0_20px_rgba(244,114,182,0.25)] mb-3">
+                    <svg class="w-6 h-6 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight text-white">JUSTICE+ Account</h1>
+                <p id="authSubtitle" class="text-xs sm:text-sm text-white/60 mt-1">Sign in to access your profile, apps, and saved progress</p>
+            </div>
+
+            <!-- Mode Switcher Tabs: Sign In | Set Up Account -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-black/50 border border-pink-500/20 mb-6">
+                <button type="button" id="tabSignIn" class="py-2 text-xs sm:text-sm font-semibold rounded-xl bg-pink-500/25 text-white border border-pink-400/40 shadow-sm transition-all">
+                    Sign In
+                </button>
+                <button type="button" id="tabSetUp" class="py-2 text-xs sm:text-sm font-semibold rounded-xl text-white/60 hover:text-white transition-all">
+                    Set Up Account
+                </button>
+            </div>
+
+            <!-- Email / Password Form -->
+            <form id="emailAuthForm" class="space-y-3.5">
+                <div id="setupNameField" class="hidden">
+                    <label for="displayNameInput" class="block text-xs font-medium text-white/80 mb-1.5">Display Name</label>
+                    <input
+                        type="text"
+                        id="displayNameInput"
+                        placeholder="Enter your username"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/40 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition-all"
+                    />
+                </div>
+
+                <div>
+                    <label for="emailInput" class="block text-xs font-medium text-white/80 mb-1.5">Email Address</label>
+                    <input
+                        type="email"
+                        id="emailInput"
+                        required
+                        placeholder="you@example.com"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/40 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition-all"
+                    />
+                </div>
+
+                <div>
+                    <label for="passwordInput" class="block text-xs font-medium text-white/80 mb-1.5">Password</label>
+                    <input
+                        type="password"
+                        id="passwordInput"
+                        required
+                        minlength="6"
+                        placeholder="••••••••"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/40 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition-all"
+                    />
+                </div>
+
+                <button
+                    type="submit"
+                    id="emailSubmitBtn"
+                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-semibold text-sm shadow-[0_0_20px_rgba(244,114,182,0.35)] transition-all active:scale-[0.99]"
+                >
+                    Sign In
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="relative my-5 flex items-center justify-center">
+                <div class="border-t border-white/10 w-full"></div>
+                <span class="px-3 text-[11px] uppercase tracking-wider text-white/40 bg-transparent">or continue with</span>
+                <div class="border-t border-white/10 w-full"></div>
+            </div>
+
+            <!-- Social OAuth Providers: Google & Apple -->
+            <div class="grid grid-cols-2 gap-3">
+                <!-- Google Sign-In -->
+                <button
+                    type="button"
+                    id="googleSignInBtn"
+                    class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-pink-400/40 text-xs sm:text-sm font-medium text-white transition-all active:scale-[0.98]"
+                >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24">
+                        <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                        <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+                        <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+                        <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+                    </svg>
+                    <span>Google</span>
+                </button>
+
+                <!-- Apple Sign-In -->
+                <button
+                    type="button"
+                    id="appleSignInBtn"
+                    class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-pink-400/40 text-xs sm:text-sm font-medium text-white transition-all active:scale-[0.98]"
+                >
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+                    </svg>
+                    <span>Apple</span>
+                </button>
+            </div>
+
+            <!-- Don't have an account helper CTA -->
+            <div class="mt-6 pt-4 border-t border-white/10 text-center">
+                <p id="switchPromptText" class="text-xs text-white/60">
+                    Don't have an account yet?
+                    <button type="button" id="quickSetupSwitchBtn" class="text-pink-400 hover:text-pink-300 font-semibold underline underline-offset-2 ml-1">
+                        Set up your account
+                    </button>
+                </p>
+            </div>
+        </div>
+
+        <!-- VIEW 2: FIRST-TIME ACCOUNT SETUP WIZARD -->
+        <div id="setupWizardView" class="hidden bg-white/[0.04] backdrop-blur-xl border border-pink-500/25 rounded-3xl p-6 sm:p-8 shadow-[0_0_45px_rgba(244,114,182,0.15)]">
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-300">
+                    Account Setup
+                </span>
+                <span id="setupAdminBadge" class="hidden text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300">
+                    ★ Admin
+                </span>
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Complete Your Profile</h2>
+            <p class="text-xs sm:text-sm text-white/60 mt-1 mb-5">
+                Set up your JUSTICE+ identity now. App connections and custom preferences can be configured here anytime.
+            </p>
+
+            <form id="completeSetupForm" class="space-y-4">
+                <div>
+                    <label for="setupUsername" class="block text-xs font-medium text-white/80 mb-1.5">Username</label>
+                    <input
+                        type="text"
+                        id="setupUsername"
+                        required
+                        placeholder="Choose a display name"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/40 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20"
+                    />
+                </div>
+
+                <!-- Placeholder Slot for Future Preferences & Connected Apps -->
+                <div class="rounded-2xl bg-black/40 border border-pink-500/20 p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-pink-300">Preferences & Connected Apps</span>
+                        <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/10 text-white/60">Coming Soon</span>
+                    </div>
+                    <p class="text-xs text-white/50 leading-relaxed">
+                        Your profile syncs across Play, Apps, Chat, Listen, Watch, and Browse once connected.
+                    </p>
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-semibold text-sm shadow-[0_0_20px_rgba(244,114,182,0.35)] transition-all"
+                >
+                    Finish Account Setup
+                </button>
+            </form>
+        </div>
+
+        <!-- VIEW 3: SIGNED-IN PROFILE DASHBOARD -->
+        <div id="profileView" class="hidden bg-white/[0.04] backdrop-blur-xl border border-pink-500/25 rounded-3xl p-6 sm:p-8 shadow-[0_0_45px_rgba(244,114,182,0.15)]">
+            <!-- Profile Header -->
+            <div class="flex items-center gap-4 pb-5 border-b border-white/10">
+                <div id="profileAvatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500/30 to-rose-500/20 border border-pink-400/40 flex items-center justify-center text-xl font-bold text-pink-200 shrink-0 overflow-hidden">
+                    J+
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 id="profileName" class="text-lg font-bold text-white truncate">User</h2>
+                        <span id="roleBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 border border-white/20 text-white/80">
+                            Member
+                        </span>
+                    </div>
+                    <p id="profileEmail" class="text-xs text-white/60 truncate mt-0.5">user@example.com</p>
+                    <p id="profileProvider" class="text-[11px] text-pink-300/80 mt-1">Signed in</p>
+                </div>
+            </div>
+
+            <!-- Admin Panel Preview (Only visible to the 3 admin emails) -->
+            <div id="adminCard" class="hidden mt-5 rounded-2xl bg-amber-500/10 border border-amber-400/35 p-4">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-300">★ Administrator Access</span>
+                    <span class="text-[10px] text-amber-200/70">Verified</span>
+                </div>
+                <p class="text-xs text-white/75 leading-relaxed">
+                    You have full admin privileges across JUSTICE+ applications and user management.
+                </p>
+            </div>
+
+            <!-- Preferences & Connected Apps Section -->
+            <div class="mt-5 rounded-2xl bg-black/40 border border-pink-500/20 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-pink-300">Account Status</span>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] text-emerald-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        Active
+                    </span>
+                </div>
+                <div class="text-xs text-white/60 flex items-center justify-between pt-1 border-t border-white/5">
+                    <span>User ID</span>
+                    <span id="profileUid" class="font-mono text-[11px] text-white/80 select-all">---</span>
+                </div>
+                <div class="pt-1">
+                    <button
+                        type="button"
+                        id="editSetupBtn"
+                        class="w-full py-2 px-3 rounded-xl bg-white/[0.06] hover:bg-pink-500/15 border border-pink-500/25 text-xs font-medium text-pink-200 transition-colors"
+                    >
+                        Edit Profile & Setup
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sign Out Action -->
+            <div class="mt-6">
+                <button
+                    type="button"
+                    id="signOutBtn"
+                    class="w-full py-2.5 px-4 rounded-xl bg-white/[0.06] hover:bg-rose-500/20 border border-white/15 hover:border-rose-400/40 text-xs sm:text-sm font-semibold text-white hover:text-rose-200 transition-all"
+                >
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & Account Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            updateProfile,
+            GoogleAuthProvider,
+            OAuthProvider,
+            signInWithPopup,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        // Authorized Admin Emails
+        const ADMIN_EMAILS = [
+            "bcarter9@students.wcpss.net",
+            "pointberry8@gmail.com",
+            "b633003649@gmail.com"
+        ].map(e => e.toLowerCase());
+
+        function isAdminEmail(email) {
+            return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
+        }
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
+            authDomain: "justice-58f2f.firebaseapp.com",
+            projectId: "justice-58f2f",
+            storageBucket: "justice-58f2f.firebasestorage.app",
+            messagingSenderId: "797966299171",
+            appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
+        };
+
+        const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // UI Elements
+        const loadingView = document.getElementById("loadingView");
+        const authView = document.getElementById("authView");
+        const setupWizardView = document.getElementById("setupWizardView");
+        const profileView = document.getElementById("profileView");
+        const alertBox = document.getElementById("alertBox");
+
+        const tabSignIn = document.getElementById("tabSignIn");
+        const tabSetUp = document.getElementById("tabSetUp");
+        const setupNameField = document.getElementById("setupNameField");
+        const displayNameInput = document.getElementById("displayNameInput");
+        const emailInput = document.getElementById("emailInput");
+        const passwordInput = document.getElementById("passwordInput");
+        const emailSubmitBtn = document.getElementById("emailSubmitBtn");
+        const authSubtitle = document.getElementById("authSubtitle");
+        const switchPromptText = document.getElementById("switchPromptText");
+
+        let isSetupMode = false;
+        let currentUser = null;
+        let currentProfileData = null;
+
+        function showAlert(message, type = "error") {
+            alertBox.textContent = message;
+            alertBox.classList.remove("hidden", "bg-rose-500/20", "border-rose-400/40", "text-rose-200", "bg-emerald-500/20", "border-emerald-400/40", "text-emerald-200");
+            if (type === "success") {
+                alertBox.classList.add("bg-emerald-500/20", "border-emerald-400/40", "text-emerald-200");
+            } else {
+                alertBox.classList.add("bg-rose-500/20", "border-rose-400/40", "text-rose-200");
+            }
+        }
+
+        function hideAlert() {
+            alertBox.classList.add("hidden");
+        }
+
+        function setView(viewName) {
+            loadingView.classList.add("hidden");
+            authView.classList.add("hidden");
+            setupWizardView.classList.add("hidden");
+            profileView.classList.add("hidden");
+
+            if (viewName === "loading") loadingView.classList.remove("hidden");
+            if (viewName === "auth") authView.classList.remove("hidden");
+            if (viewName === "setup") setupWizardView.classList.remove("hidden");
+            if (viewName === "profile") profileView.classList.remove("hidden");
+        }
+
+        function setAuthMode(setupMode) {
+            isSetupMode = setupMode;
+            hideAlert();
+
+            if (isSetupMode) {
+                tabSetUp.classList.add("bg-pink-500/25", "text-white", "border", "border-pink-400/40");
+                tabSetUp.classList.remove("text-white/60");
+                tabSignIn.classList.remove("bg-pink-500/25", "text-white", "border", "border-pink-400/40");
+                tabSignIn.classList.add("text-white/60");
+
+                setupNameField.classList.remove("hidden");
+                emailSubmitBtn.textContent = "Create & Set Up Account";
+                authSubtitle.textContent = "Create a new JUSTICE+ account to save your settings and connect apps";
+                switchPromptText.innerHTML = `Already have an account? <button type="button" id="inlineModeBtn" class="text-pink-400 hover:text-pink-300 font-semibold underline underline-offset-2 ml-1">Sign in</button>`;
+            } else {
+                tabSignIn.classList.add("bg-pink-500/25", "text-white", "border", "border-pink-400/40");
+                tabSignIn.classList.remove("text-white/60");
+                tabSetUp.classList.remove("bg-pink-500/25", "text-white", "border", "border-pink-400/40");
+                tabSetUp.classList.add("text-white/60");
+
+                setupNameField.classList.add("hidden");
+                emailSubmitBtn.textContent = "Sign In";
+                authSubtitle.textContent = "Sign in to access your profile, apps, and saved progress";
+                switchPromptText.innerHTML = `Don't have an account yet? <button type="button" id="inlineModeBtn" class="text-pink-400 hover:text-pink-300 font-semibold underline underline-offset-2 ml-1">Set up your account</button>`;
+            }
+
+            const inlineBtn = document.getElementById("inlineModeBtn");
+            if (inlineBtn) {
+                inlineBtn.addEventListener("click", () => setAuthMode(!isSetupMode));
+            }
+        }
+
+        tabSignIn.addEventListener("click", () => setAuthMode(false));
+        tabSetUp.addEventListener("click", () => setAuthMode(true));
+        document.getElementById("quickSetupSwitchBtn").addEventListener("click", () => setAuthMode(true));
+
+        function getUserProfileDocRef(uid) {
+            return doc(db, "artifacts", appId, "users", uid, "profile", "main");
+        }
+
+        async function syncUserProfile(user, forceWizard = false) {
+            const adminStatus = isAdminEmail(user.email);
+            const profileRef = getUserProfileDocRef(user.uid);
+            let snap = null;
+
+            try {
+                snap = await getDoc(profileRef);
+            } catch (e) {
+                console.warn("Firestore read fallback:", e);
+            }
+
+            const existing = snap && snap.exists() ? snap.data() : null;
+
+            const mergedProfile = {
+                uid: user.uid,
+                email: user.email || "",
+                displayName: (existing && existing.displayName) || user.displayName || (user.email ? user.email.split("@")[0] : "Player"),
+                photoURL: user.photoURL || (existing && existing.photoURL) || "",
+                role: adminStatus ? "admin" : "user",
+                isAdmin: adminStatus,
+                setupComplete: existing ? Boolean(existing.setupComplete) : false,
+                preferences: (existing && existing.preferences) || {},
+                connectedApps: (existing && existing.connectedApps) || {},
+                updatedAt: serverTimestamp()
+            };
+
+            try {
+                await setDoc(profileRef, mergedProfile, { merge: true });
+            } catch (e) {
+                console.warn("Firestore write fallback:", e);
+            }
+
+            currentProfileData = mergedProfile;
+
+            try {
+                window.parent.postMessage({
+                    type: "JUSTICE_AUTH_STATE",
+                    signedIn: true,
+                    user: {
+                        uid: mergedProfile.uid,
+                        email: mergedProfile.email,
+                        displayName: mergedProfile.displayName,
+                        role: mergedProfile.role,
+                        isAdmin: mergedProfile.isAdmin,
+                        setupComplete: mergedProfile.setupComplete
+                    }
+                }, "*");
+            } catch (e) {}
+
+            if (!mergedProfile.setupComplete || forceWizard) {
+                openSetupWizard(mergedProfile);
+            } else {
+                renderProfileDashboard(user, mergedProfile);
+            }
+        }
+
+        function openSetupWizard(profile) {
+            document.getElementById("setupUsername").value = profile.displayName || "";
+            const adminBadge = document.getElementById("setupAdminBadge");
+            if (profile.isAdmin) {
+                adminBadge.classList.remove("hidden");
+            } else {
+                adminBadge.classList.add("hidden");
+            }
+            setView("setup");
+        }
+
+        function renderProfileDashboard(user, profile) {
+            document.getElementById("profileName").textContent = profile.displayName || "JUSTICE+ User";
+            document.getElementById("profileEmail").textContent = profile.email || "No email linked";
+            document.getElementById("profileUid").textContent = user.uid;
+
+            const providerId = user.providerData?.[0]?.providerId || "password";
+            const providerLabel = providerId.includes("google")
+                ? "Connected via Google"
+                : providerId.includes("apple")
+                    ? "Connected via Apple"
+                    : "Connected via Email & Password";
+            document.getElementById("profileProvider").textContent = providerLabel;
+
+            const avatarEl = document.getElementById("profileAvatar");
+            if (profile.photoURL) {
+                avatarEl.innerHTML = `<img src="${profile.photoURL}" alt="Avatar" class="w-full h-full object-cover" />`;
+            } else {
+                const initials = (profile.displayName || "J+").slice(0, 2).toUpperCase();
+                avatarEl.textContent = initials;
+            }
+
+            const roleBadge = document.getElementById("roleBadge");
+            const adminCard = document.getElementById("adminCard");
+
+            if (profile.isAdmin) {
+                roleBadge.textContent = "★ Admin";
+                roleBadge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300";
+                adminCard.classList.remove("hidden");
+            } else {
+                roleBadge.textContent = "Member";
+                roleBadge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-200";
+                adminCard.classList.add("hidden");
+            }
+
+            setView("profile");
+        }
+
+        document.getElementById("emailAuthForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            hideAlert();
+
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            const desiredName = displayNameInput.value.trim();
+
+            emailSubmitBtn.disabled = true;
+            emailSubmitBtn.textContent = isSetupMode ? "Creating account..." : "Signing in...";
+
+            try {
+                if (isSetupMode) {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    if (desiredName) {
+                        await updateProfile(cred.user, { displayName: desiredName });
+                    }
+                    showAlert("Account created! Complete your setup below.", "success");
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                }
+            } catch (err) {
+                showAlert(formatFirebaseError(err));
+            } finally {
+                emailSubmitBtn.disabled = false;
+                emailSubmitBtn.textContent = isSetupMode ? "Create & Set Up Account" : "Sign In";
+            }
+        });
+
+        document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+            hideAlert();
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+            } catch (err) {
+                showAlert(formatFirebaseError(err));
+            }
+        });
+
+        document.getElementById("appleSignInBtn").addEventListener("click", async () => {
+            hideAlert();
+            try {
+                const provider = new OAuthProvider("apple.com");
+                provider.addScope("email");
+                provider.addScope("name");
+                await signInWithPopup(auth, provider);
+            } catch (err) {
+                showAlert(formatFirebaseError(err));
+            }
+        });
+
+        document.getElementById("completeSetupForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            hideAlert();
+
+            const newUsername = document.getElementById("setupUsername").value.trim() || "Player";
+            const adminStatus = isAdminEmail(currentUser.email);
+
+            try {
+                await updateProfile(currentUser, { displayName: newUsername });
+                const profileRef = getUserProfileDocRef(currentUser.uid);
+
+                const updatedData = {
+                    ...(currentProfileData || {}),
+                    uid: currentUser.uid,
+                    email: currentUser.email || "",
+                    displayName: newUsername,
+                    role: adminStatus ? "admin" : "user",
+                    isAdmin: adminStatus,
+                    setupComplete: true,
+                    updatedAt: serverTimestamp()
+                };
+
+                await setDoc(profileRef, updatedData, { merge: true });
+                currentProfileData = updatedData;
+                showAlert("Account setup saved!", "success");
+                renderProfileDashboard(currentUser, updatedData);
+            } catch (err) {
+                showAlert(formatFirebaseError(err));
+            }
+        });
+
+        document.getElementById("editSetupBtn").addEventListener("click", () => {
+            if (currentProfileData) {
+                hideAlert();
+                openSetupWizard(currentProfileData);
+            }
+        });
+
+        document.getElementById("signOutBtn").addEventListener("click", async () => {
+            hideAlert();
+            try {
+                await signOut(auth);
+                try {
+                    window.parent.postMessage({ type: "JUSTICE_AUTH_STATE", signedIn: false, user: null }, "*");
+                } catch (e) {}
+            } catch (err) {
+                showAlert(formatFirebaseError(err));
+            }
+        });
+
+        function formatFirebaseError(err) {
+            const code = err?.code || "";
+            if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+                return "Invalid email or password. Need an account? Switch to 'Set Up Account'.";
+            }
+            if (code === "auth/email-already-in-use") {
+                return "An account with this email already exists. Try signing in instead.";
+            }
+            if (code === "auth/weak-password") {
+                return "Password must be at least 6 characters long.";
+            }
+            if (code === "auth/popup-closed-by-user") {
+                return "Sign-in popup was closed before completing.";
+            }
+            if (code === "auth/operation-not-allowed") {
+                return "This sign-in method is not enabled in Firebase Authentication yet.";
+            }
+            return err?.message || "Authentication error occurred.";
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            if (user) {
+                await syncUserProfile(user);
+            } else {
+                currentProfileData = null;
+                try {
+                    window.parent.postMessage({ type: "JUSTICE_AUTH_STATE", signedIn: false, user: null }, "*");
+                } catch (e) {}
+                setView("auth");
+            }
+        });
+    </script>
+</body>
+</html>
