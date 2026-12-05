@@ -590,7 +590,7 @@
                                         ${isBanned ? `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-200">BANNED</span>` : ""}
                                     </div>
                                     <div class="text-xs text-white/60 truncate mt-0.5">${escapeHtml(u.email || "No email")}</div>
-                                    <div class="text-[10px] font-mono text-white/40 truncate mt-0.5">UID: ${escapeHtml(u.uid)}</div>
+                                    <div class="text-[10px] font-mono text-white/40 truncate mt-0.5">UID: ${escapeHtml(u.uid)} • Chip: ${u.chipUpdatedAtMs ? new Date(u.chipUpdatedAtMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Synced"}</div>
                                     ${isBanned && u.banReason ? `<div class="text-[11px] text-rose-300 mt-1">Reason: ${escapeHtml(u.banReason)}</div>` : ""}
                                 </div>
                             </div>
