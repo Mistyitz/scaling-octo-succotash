@@ -437,8 +437,12 @@
                 role: adminStatus ? "admin" : "user",
                 isAdmin: adminStatus,
                 setupComplete: existing ? Boolean(existing.setupComplete) : false,
+                banned: existing ? Boolean(existing.banned) : false,
+                banReason: (existing && existing.banReason) || "",
+                disabledApps: (existing && existing.disabledApps) || {},
                 preferences: (existing && existing.preferences) || {},
                 connectedApps: (existing && existing.connectedApps) || {},
+                lastLoginMs: Date.now(),
                 updatedAt: serverTimestamp()
             };
 
