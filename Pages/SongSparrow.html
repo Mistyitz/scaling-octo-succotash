@@ -166,12 +166,17 @@
         <!-- LEFT SIDEBAR (Matching screenshot layout & typography) -->
         <aside id="sidebar" style="background-color: var(--bg-sidebar); border-color: var(--border-subtle);" class="w-60 lg:w-64 flex-shrink-0 flex flex-col justify-between border-r hidden md:flex">
             <div class="flex-1 flex flex-col overflow-hidden px-4 pt-6 pb-3 gap-6">
-                <!-- Brand Script Wordmark: "music" -->
-                <a href="#" onclick="navigate('home'); return false;" class="px-2 w-fit group">
-                    <span class="font-script text-2xl tracking-wide transition-colors" style="color: var(--text-primary);">
-                        music
+                <!-- Brand Script Wordmark: "music" + Cloud Sync Status -->
+                <div class="flex items-center justify-between px-2">
+                    <a href="#" onclick="navigate('home'); return false;" class="w-fit group">
+                        <span class="font-script text-2xl tracking-wide transition-colors" style="color: var(--text-primary);">
+                            music
+                        </span>
+                    </a>
+                    <span id="cloud-sync-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/5 border border-white/10" style="color: var(--text-secondary);" title="Firebase Cloud Sync">
+                        <i class="fa-solid fa-cloud text-[9px] mr-1"></i>Syncing...
                     </span>
-                </a>
+                </div>
 
                 <!-- Primary Navigation Links -->
                 <nav class="flex flex-col gap-1">
@@ -673,6 +678,7 @@
             history: [{ type: 'home', id: null }],
             historyIndex: 0,
             likedIds: new Set(),
+            savedLikedTracks: {},
             playlists: [],
             seedTrack: null,
             recommendations: {
@@ -723,19 +729,24 @@
         /* ==========================================================================
            THEME TOGGLE (Bottom-Left Moon Button)
            ========================================================================== */
-        function toggleTheme() {
-            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        function applyThemeVisuals(themeName) {
+            state.theme = themeName === 'light' ? 'light' : 'dark';
             const htmlEl = document.documentElement;
             const icon = document.getElementById('theme-toggle-icon');
             if (state.theme === 'light') {
                 htmlEl.classList.add('light-theme');
-                icon.className = 'fa-regular fa-sun text-sm';
-                showToast('Light theme enabled');
+                if (icon) icon.className = 'fa-regular fa-sun text-sm';
             } else {
                 htmlEl.classList.remove('light-theme');
-                icon.className = 'fa-regular fa-moon text-sm';
-                showToast('Dark theme enabled');
+                if (icon) icon.className = 'fa-regular fa-moon text-sm';
             }
+        }
+
+        function toggleTheme() {
+            const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
+            applyThemeVisuals(nextTheme);
+            showToast(nextTheme === 'light' ? 'Light theme enabled' : 'Dark theme enabled');
+            scheduleFirebasePrefsSave();
         }
 
         /* ==========================================================================
@@ -1502,7 +1513,6 @@
                 }
             };
 
-            // If this track was imported locally from a folder/ZIP, its blob URL is immediately ready
             if (track.isLocalFile && track.localBlobUrl) {
                 addUnique(track.localBlobUrl);
                 return candidates;
@@ -1679,6 +1689,7 @@
             const isFirstEverSong = !state.seedTrack;
             if (isFirstEverSong) {
                 state.seedTrack = track;
+                scheduleFirebasePrefsSave();
             }
 
             if (contextQueue && Array.isArray(contextQueue) && contextQueue.length > 0) {
@@ -1817,23 +1828,32 @@
             playTrack(state.queue[prevIdx]);
         }
 
+        function updateShuffleRepeatUI() {
+            const shufBtn = document.getElementById('btn-shuffle');
+            if (shufBtn) shufBtn.style.color = state.shuffle ? 'var(--accent)' : 'var(--text-secondary)';
+            const repBtn = document.getElementById('btn-repeat');
+            if (repBtn) {
+                repBtn.style.color = state.repeat !== 'off' ? 'var(--accent)' : 'var(--text-secondary)';
+                repBtn.innerHTML = state.repeat === 'one'
+                    ? '<i class="fa-solid fa-repeat"></i><span class="text-[9px] font-black ml-0.5">1</span>'
+                    : '<i class="fa-solid fa-repeat"></i>';
+            }
+        }
+
         function toggleShuffle() {
             state.shuffle = !state.shuffle;
-            const btn = document.getElementById('btn-shuffle');
-            btn.style.color = state.shuffle ? 'var(--accent)' : 'var(--text-secondary)';
+            updateShuffleRepeatUI();
             showToast(state.shuffle ? 'Shuffle on' : 'Shuffle off');
+            scheduleFirebasePrefsSave();
         }
 
         function toggleRepeat() {
             const modes = ['off', 'all', 'one'];
             const next = modes[(modes.indexOf(state.repeat) + 1) % modes.length];
             state.repeat = next;
-            const btn = document.getElementById('btn-repeat');
-            btn.style.color = next !== 'off' ? 'var(--accent)' : 'var(--text-secondary)';
-            btn.innerHTML = next === 'one'
-                ? '<i class="fa-solid fa-repeat"></i><span class="text-[9px] font-black ml-0.5">1</span>'
-                : '<i class="fa-solid fa-repeat"></i>';
+            updateShuffleRepeatUI();
             showToast(next === 'off' ? 'Repeat off' : next === 'all' ? 'Repeat all' : 'Repeat one');
+            scheduleFirebasePrefsSave();
         }
 
         function toggleMute() {
@@ -1845,6 +1865,7 @@
                 } catch (e) {}
             }
             updateVolumeUI();
+            scheduleFirebasePrefsSave();
         }
 
         function updateVolumeUI() {
@@ -1933,6 +1954,7 @@
                 } catch (err) {}
             }
             updateVolumeUI();
+            scheduleFirebasePrefsSave();
         });
 
         function updatePlayerUI() {
@@ -2206,6 +2228,7 @@
             state.seedTrack = null;
             state.recommendations = { isLoading: false, sections: [] };
             showToast('Taste profile reset — play any song to build new recommendations');
+            scheduleFirebasePrefsSave();
             if (state.currentView.type === 'home') renderCurrentView();
         }
 
@@ -2214,6 +2237,7 @@
             const add = (t) => {
                 if (t && t.id && !map.has(t.id)) map.set(t.id, t);
             };
+            Object.values(state.savedLikedTracks || {}).forEach(add);
             if (state.seedTrack) add(state.seedTrack);
             if (state.currentTrack) add(state.currentTrack);
             state.queue.forEach(add);
@@ -2613,7 +2637,7 @@
             if (playlistId === 'liked') {
                 const allTracks = getAllKnownTracks();
                 const tracks = Array.from(state.likedIds)
-                    .map(id => allTracks.find(t => t.id === id))
+                    .map(id => allTracks.find(t => t.id === id) || state.savedLikedTracks[id])
                     .filter(Boolean);
                 return {
                     id: 'liked',
@@ -2878,14 +2902,17 @@
 
             if (state.likedIds.has(trackId)) {
                 state.likedIds.delete(trackId);
+                delete state.savedLikedTracks[trackId];
                 showToast('Removed from Favourites');
             } else {
                 state.likedIds.add(trackId);
+                state.savedLikedTracks[trackId] = sanitizeTrackForCloud(track);
                 showToast('Added to Favourites');
             }
             updatePlayerUI();
             renderSidebarPlaylists();
             renderCurrentView();
+            scheduleFirebasePrefsSave();
         }
 
         function toggleLikeCurrent() {
@@ -2925,6 +2952,7 @@
             renderSidebarPlaylists();
             openPlaylist(newPl.id);
             showToast(`Created "${name}"`);
+            scheduleFirebasePrefsSave();
         }
 
         function openPlaylistContextMenu(event, trackId) {
@@ -3042,6 +3070,7 @@
 
             if (addedCount > 0) {
                 showToast(`Added ${addedCount} ${addedCount === 1 ? 'song' : 'songs'} by ${artistName} to "${pl.name}"`);
+                scheduleFirebasePrefsSave();
             } else {
                 showToast(`All ${artistName} songs are already in "${pl.name}"`);
             }
@@ -3067,6 +3096,7 @@
             renderSidebarPlaylists();
             openPlaylist(newPl.id);
             showToast(`Created playlist with ${artistTracks.length} songs by ${artistName}`);
+            scheduleFirebasePrefsSave();
         }
 
         function closePlaylistContextMenu() {
@@ -3086,6 +3116,7 @@
                     renderCurrentView();
                 }
                 showToast(`Added to ${pl.name}`);
+                scheduleFirebasePrefsSave();
             } else {
                 showToast(`Already in ${pl.name}`);
             }
@@ -3498,6 +3529,7 @@
                 renderSidebarPlaylists();
                 openPlaylist(newPl.id);
                 showToast(`Imported "${playlistName}" with ${importedTracks.length} songs!`);
+                scheduleFirebasePrefsSave();
             } catch (err) {
                 if (currentImportId !== importOperationId) return;
                 console.error('Folder import error:', err);
@@ -3598,6 +3630,7 @@
                 renderSidebarPlaylists();
                 openPlaylist(newPl.id);
                 showToast(`Imported "${playlistName}" with ${importedTracks.length} songs!`);
+                scheduleFirebasePrefsSave();
             } catch (err) {
                 if (currentImportId !== importOperationId) return;
                 console.error('ZIP import error:', err);
@@ -3863,8 +3896,121 @@
         }
 
         /* ==========================================================================
-           10. UTILITIES & INITIALIZATION
+           10. CLOUD PREFERENCES SERIALIZATION & INITIALIZATION
            ========================================================================== */
+        function sanitizeTrackForCloud(t) {
+            if (!t || !t.id) return null;
+            return {
+                id: String(t.id),
+                spotifyId: t.spotifyId || null,
+                title: String(t.title || 'Untitled Track'),
+                artist: String(t.artist || 'Unknown Artist'),
+                album: String(t.album || 'Single'),
+                duration: Number(t.duration) || 180,
+                genre: String(t.genre || 'Spotify'),
+                cover: String(t.cover || FALLBACK_ARTWORK),
+                color: String(t.color || 'rgba(244, 114, 182, 0.22)'),
+                isFullLength: Boolean(t.isFullLength),
+                freq: Number(t.freq) || 293.66
+            };
+        }
+
+        let firebaseSaveDebounce = null;
+        function scheduleFirebasePrefsSave() {
+            clearTimeout(firebaseSaveDebounce);
+            firebaseSaveDebounce = setTimeout(() => {
+                if (typeof window.__saveSongSparrowToFirestore === 'function') {
+                    window.__saveSongSparrowToFirestore();
+                }
+            }, 600);
+        }
+
+        window.__getSongSparrowPrefsPayload = function() {
+            const cleanLikedMap = {};
+            state.likedIds.forEach(id => {
+                const tr = state.savedLikedTracks[id] || findTrackAnywhere(id);
+                const clean = sanitizeTrackForCloud(tr);
+                if (clean) cleanLikedMap[id] = clean;
+            });
+
+            const cleanPlaylists = state.playlists.map(pl => ({
+                id: String(pl.id),
+                name: String(pl.name || 'Playlist'),
+                description: String(pl.description || ''),
+                tracks: (pl.tracks || [])
+                    .filter(t => !t.isLocalFile)
+                    .map(sanitizeTrackForCloud)
+                    .filter(Boolean)
+            }));
+
+            return {
+                theme: state.theme,
+                volume: state.volume,
+                isMuted: state.isMuted,
+                shuffle: state.shuffle,
+                repeat: state.repeat,
+                likedIds: Array.from(state.likedIds),
+                savedLikedTracks: cleanLikedMap,
+                playlists: cleanPlaylists,
+                seedTrack: sanitizeTrackForCloud(state.seedTrack),
+                updatedAtMs: Date.now()
+            };
+        };
+
+        window.__applySongSparrowPrefsPayload = function(prefs) {
+            if (!prefs || typeof prefs !== 'object') return;
+
+            if (prefs.theme) applyThemeVisuals(prefs.theme);
+
+            if (typeof prefs.volume === 'number') {
+                state.volume = Math.max(0, Math.min(1, prefs.volume));
+                audioEl.volume = state.volume;
+            }
+            if (typeof prefs.isMuted === 'boolean') {
+                state.isMuted = prefs.isMuted;
+                audioEl.muted = state.isMuted;
+            }
+            updateVolumeUI();
+
+            if (typeof prefs.shuffle === 'boolean') state.shuffle = prefs.shuffle;
+            if (['off', 'all', 'one'].includes(prefs.repeat)) state.repeat = prefs.repeat;
+            updateShuffleRepeatUI();
+
+            if (prefs.savedLikedTracks && typeof prefs.savedLikedTracks === 'object') {
+                state.savedLikedTracks = { ...prefs.savedLikedTracks };
+            }
+            if (Array.isArray(prefs.likedIds)) {
+                state.likedIds = new Set(prefs.likedIds);
+            }
+
+            if (Array.isArray(prefs.playlists)) {
+                const localOnlyPlaylists = state.playlists.filter(p => p.tracks && p.tracks.some(t => t.isLocalFile));
+                const cloudIds = new Set(prefs.playlists.map(p => p.id));
+                const mergedPlaylists = prefs.playlists.map(p => ({
+                    id: p.id,
+                    name: p.name || 'Playlist',
+                    description: p.description || '',
+                    tracks: Array.isArray(p.tracks) ? p.tracks : []
+                }));
+                localOnlyPlaylists.forEach(lp => {
+                    if (!cloudIds.has(lp.id)) mergedPlaylists.push(lp);
+                });
+                state.playlists = mergedPlaylists;
+            }
+
+            if (prefs.seedTrack && prefs.seedTrack.id) {
+                const prevSeedId = state.seedTrack?.id;
+                state.seedTrack = prefs.seedTrack;
+                if (prevSeedId !== prefs.seedTrack.id || state.recommendations.sections.length === 0) {
+                    generateRecommendationsFromSeed(prefs.seedTrack);
+                }
+            }
+
+            updatePlayerUI();
+            renderSidebarPlaylists();
+            renderCurrentView();
+        };
+
         function formatTime(sec) {
             const s = Math.max(0, Math.floor(sec || 0));
             const mins = Math.floor(s / 60);
@@ -3903,10 +4049,102 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             updateVolumeUI();
+            updateShuffleRepeatUI();
             renderSidebarPlaylists();
             updateHistoryButtons();
             updateNavHighlight();
             renderCurrentView();
+        });
+    </script>
+
+    <!-- Firebase Persistence Sync (Connects to justice-58f2f Firestore) -->
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
+            authDomain: "justice-58f2f.firebaseapp.com",
+            projectId: "justice-58f2f",
+            storageBucket: "justice-58f2f.firebasestorage.app",
+            messagingSenderId: "797966299171",
+            appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
+        };
+
+        const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let activeUid = null;
+        let hasLoadedCloudPrefs = false;
+        const syncBadge = document.getElementById("cloud-sync-badge");
+
+        function setSyncBadge(status, label) {
+            if (!syncBadge) return;
+            if (status === "saved") {
+                syncBadge.innerHTML = `<i class="fa-solid fa-cloud-check text-[9px] mr-1 text-emerald-400"></i>${label || "Saved"}`;
+                syncBadge.style.color = "#6ee7b7";
+            } else if (status === "saving") {
+                syncBadge.innerHTML = `<i class="fa-solid fa-rotate fa-spin text-[9px] mr-1" style="color: var(--accent);"></i>${label || "Saving..."}`;
+                syncBadge.style.color = "var(--accent)";
+            } else if (status === "offline") {
+                syncBadge.innerHTML = `<i class="fa-solid fa-cloud text-[9px] mr-1"></i>${label || "Guest"}`;
+                syncBadge.style.color = "var(--text-secondary)";
+            } else {
+                syncBadge.innerHTML = `<i class="fa-solid fa-circle-exclamation text-[9px] mr-1 text-amber-400"></i>${label || "Sync Error"}`;
+                syncBadge.style.color = "#fcd34d";
+            }
+        }
+
+        function getSongSparrowDocRef(uid) {
+            return doc(db, "artifacts", appId, "users", uid, "apps", "songsparrow");
+        }
+
+        window.__saveSongSparrowToFirestore = async function() {
+            if (!activeUid || !hasLoadedCloudPrefs) return;
+            if (typeof window.__getSongSparrowPrefsPayload !== "function") return;
+
+            setSyncBadge("saving", "Saving...");
+            try {
+                const payload = window.__getSongSparrowPrefsPayload();
+                await setDoc(getSongSparrowDocRef(activeUid), {
+                    ...payload,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                setSyncBadge("saved", "Saved");
+            } catch (err) {
+                console.error("SongSparrow Firestore save error:", err);
+                setSyncBadge("error", "Sync Error");
+            }
+        };
+
+        async function loadSongSparrowFromFirestore(uid) {
+            setSyncBadge("saving", "Loading...");
+            try {
+                const snap = await getDoc(getSongSparrowDocRef(uid));
+                if (snap.exists() && typeof window.__applySongSparrowPrefsPayload === "function") {
+                    window.__applySongSparrowPrefsPayload(snap.data());
+                }
+                hasLoadedCloudPrefs = true;
+                setSyncBadge("saved", "Synced");
+            } catch (err) {
+                console.error("SongSparrow Firestore load error:", err);
+                hasLoadedCloudPrefs = true;
+                setSyncBadge("error", "Sync Error");
+            }
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                activeUid = user.uid;
+                await loadSongSparrowFromFirestore(user.uid);
+            } else {
+                activeUid = null;
+                hasLoadedCloudPrefs = false;
+                setSyncBadge("offline", "Not Signed In");
+            }
         });
     </script>
 </body>
