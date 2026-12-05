@@ -178,19 +178,22 @@
 
             <h2 class="text-xl sm:text-2xl font-bold text-white">Complete Your Profile</h2>
             <p class="text-xs sm:text-sm text-white/60 mt-1 mb-5">
-                Set up your JUSTICE+ identity now. App connections and custom preferences can be configured here anytime.
+                Choose your permanent JUSTICE+ username. Usernames cannot be changed once your account is set up.
             </p>
 
             <form id="completeSetupForm" class="space-y-4">
                 <div>
-                    <label for="setupUsername" class="block text-xs font-medium text-white/80 mb-1.5">Username</label>
+                    <label for="setupUsername" class="block text-xs font-medium text-white/80 mb-1.5">Permanent Username</label>
                     <input
                         type="text"
                         id="setupUsername"
                         required
-                        placeholder="Choose a display name"
+                        placeholder="Choose a permanent username"
                         class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/40 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20"
                     />
+                    <p id="usernameLockedNotice" class="hidden text-[11px] text-amber-300/90 mt-1.5">
+                        Your username is permanently locked and cannot be edited.
+                    </p>
                 </div>
 
                 <!-- Placeholder Slot for Future Preferences & Connected Apps -->
@@ -256,14 +259,9 @@
                     <span>User ID</span>
                     <span id="profileUid" class="font-mono text-[11px] text-white/80 select-all">---</span>
                 </div>
-                <div class="pt-1">
-                    <button
-                        type="button"
-                        id="editSetupBtn"
-                        class="w-full py-2 px-3 rounded-xl bg-white/[0.06] hover:bg-pink-500/15 border border-pink-500/25 text-xs font-medium text-pink-200 transition-colors"
-                    >
-                        Edit Profile & Setup
-                    </button>
+                <div class="text-xs text-white/60 flex items-center justify-between pt-1 border-t border-white/5">
+                    <span>Username Status</span>
+                    <span class="text-[11px] text-amber-300 font-medium">Permanently Locked</span>
                 </div>
             </div>
 
@@ -299,121 +297,30 @@
             doc,
             getDoc,
             setDoc,
+            deleteDoc,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-        // Authorized Admin Emails
-        const ADMIN_EMAILS = [
-            "bcarter9@students.wcpss.net",
-            "pointberry8@gmail.com",
-            "b633003649@gmail.com"
-        ].map(e => e.toLowerCase());
-
-        function isAdminEmail(email) {
-            return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
-        }
-
-        // Firebase Configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
-            authDomain: "justice-58f2f.firebaseapp.com",
-            projectId: "justice-58f2f",
-            storageBucket: "justice-58f2f.firebasestorage.app",
-            messagingSenderId: "797966299171",
-            appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
-        };
-
-        const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        // UI Elements
-        const loadingView = document.getElementById("loadingView");
-        const authView = document.getElementById("authView");
-        const setupWizardView = document.getElementById("setupWizardView");
-        const profileView = document.getElementById("profileView");
-        const alertBox = document.getElementById("alertBox");
-
-        const tabSignIn = document.getElementById("tabSignIn");
-        const tabSetUp = document.getElementById("tabSetUp");
-        const setupNameField = document.getElementById("setupNameField");
-        const displayNameInput = document.getElementById("displayNameInput");
-        const emailInput = document.getElementById("emailInput");
-        const passwordInput = document.getElementById("passwordInput");
-        const emailSubmitBtn = document.getElementById("emailSubmitBtn");
-        const authSubtitle = document.getElementById("authSubtitle");
-        const switchPromptText = document.getElementById("switchPromptText");
-
-        let isSetupMode = false;
-        let currentUser = null;
-        let currentProfileData = null;
-
-        function showAlert(message, type = "error") {
-            alertBox.textContent = message;
-            alertBox.classList.remove("hidden", "bg-rose-500/20", "border-rose-400/40", "text-rose-200", "bg-emerald-500/20", "border-emerald-400/40", "text-emerald-200");
-            if (type === "success") {
-                alertBox.classList.add("bg-emerald-500/20", "border-emerald-400/40", "text-emerald-200");
-            } else {
-                alertBox.classList.add("bg-rose-500/20", "border-rose-400/40", "text-rose-200");
-            }
-        }
-
-        function hideAlert() {
-            alertBox.classList.add("hidden");
-        }
-
-        function setView(viewName) {
-            loadingView.classList.add("hidden");
-            authView.classList.add("hidden");
-            setupWizardView.classList.add("hidden");
-            profileView.classList.add("hidden");
-
-            if (viewName === "loading") loadingView.classList.remove("hidden");
-            if (viewName === "auth") authView.classList.remove("hidden");
-            if (viewName === "setup") setupWizardView.classList.remove("hidden");
-            if (viewName === "profile") profileView.classList.remove("hidden");
-        }
-
-        function setAuthMode(setupMode) {
-            isSetupMode = setupMode;
-            hideAlert();
-
-            if (isSetupMode) {
-                tabSetUp.classList.add("bg-pink-500/25", "text-white", "border", "border-pink-400/40");
-                tabSetUp.classList.remove("text-white/60");
-                tabSignIn.classList.remove("bg-pink-500/25", "text-white", "border", "border-pink-400/40");
-                tabSignIn.classList.add("text-white/60");
-
-                setupNameField.classList.remove("hidden");
-                emailSubmitBtn.textContent = "Create & Set Up Account";
-                authSubtitle.textContent = "Create a new JUSTICE+ account to save your settings and connect apps";
-                switchPromptText.innerHTML = `Already have an account? <button type="button" id="inlineModeBtn" class="text-pink-400 hover:text-pink-300 font-semibold underline underline-offset-2 ml-1">Sign in</button>`;
-            } else {
-                tabSignIn.classList.add("bg-pink-500/25", "text-white", "border", "border-pink-400/40");
-                tabSignIn.classList.remove("text-white/60");
-                tabSetUp.classList.remove("bg-pink-500/25", "text-white", "border", "border-pink-400/40");
-                tabSetUp.classList.add("text-white/60");
-
-                setupNameField.classList.add("hidden");
-                emailSubmitBtn.textContent = "Sign In";
-                authSubtitle.textContent = "Sign in to access your profile, apps, and saved progress";
-                switchPromptText.innerHTML = `Don't have an account yet? <button type="button" id="inlineModeBtn" class="text-pink-400 hover:text-pink-300 font-semibold underline underline-offset-2 ml-1">Set up your account</button>`;
-            }
-
-            const inlineBtn = document.getElementById("inlineModeBtn");
-            if (inlineBtn) {
-                inlineBtn.addEventListener("click", () => setAuthMode(!isSetupMode));
-            }
-        }
-
-        tabSignIn.addEventListener("click", () => setAuthMode(false));
-        tabSetUp.addEventListener("click", () => setAuthMode(true));
-        document.getElementById("quickSetupSwitchBtn").addEventListener("click", () => setAuthMode(true));
-
+// ... existing code ... -->
         function getUserProfileDocRef(uid) {
             return doc(db, "artifacts", appId, "users", uid, "profile", "main");
+        }
+
+        function getUserDirectoryChipRef(uid) {
+            return doc(db, "artifacts", appId, "public", "data", "users_directory", uid);
+        }
+
+        // Removes the user's previous chip in users_directory and writes a newly updated chip for ModBoard
+        async function replaceUserDirectoryChip(uid, chipData) {
+            const chipRef = getUserDirectoryChipRef(uid);
+            try {
+                await deleteDoc(chipRef);
+            } catch (e) {}
+            await setDoc(chipRef, {
+                ...chipData,
+                chipId: `chip_${uid}_${Date.now()}`,
+                chipUpdatedAtMs: Date.now(),
+                updatedAt: serverTimestamp()
+            });
         }
 
         async function syncUserProfile(user, forceWizard = false) {
@@ -428,15 +335,22 @@
             }
 
             const existing = snap && snap.exists() ? snap.data() : null;
+            const isSetupAlreadyDone = existing ? Boolean(existing.setupComplete) : false;
+
+            // Lock username permanently once setupComplete is true
+            const permanentUsername = isSetupAlreadyDone && existing?.displayName
+                ? existing.displayName
+                : (existing?.displayName || user.displayName || (user.email ? user.email.split("@")[0] : "Player"));
 
             const mergedProfile = {
                 uid: user.uid,
                 email: user.email || "",
-                displayName: (existing && existing.displayName) || user.displayName || (user.email ? user.email.split("@")[0] : "Player"),
+                displayName: permanentUsername,
+                usernameLocked: isSetupAlreadyDone,
                 photoURL: user.photoURL || (existing && existing.photoURL) || "",
                 role: adminStatus ? "admin" : "user",
                 isAdmin: adminStatus,
-                setupComplete: existing ? Boolean(existing.setupComplete) : false,
+                setupComplete: isSetupAlreadyDone,
                 banned: existing ? Boolean(existing.banned) : false,
                 banReason: (existing && existing.banReason) || "",
                 disabledApps: (existing && existing.disabledApps) || {},
@@ -448,6 +362,7 @@
 
             try {
                 await setDoc(profileRef, mergedProfile, { merge: true });
+                await replaceUserDirectoryChip(user.uid, mergedProfile);
             } catch (e) {
                 console.warn("Firestore write fallback:", e);
             }
@@ -477,7 +392,20 @@
         }
 
         function openSetupWizard(profile) {
-            document.getElementById("setupUsername").value = profile.displayName || "";
+            const usernameEl = document.getElementById("setupUsername");
+            const lockedNotice = document.getElementById("usernameLockedNotice");
+            usernameEl.value = profile.displayName || "";
+
+            if (profile.setupComplete || profile.usernameLocked) {
+                usernameEl.disabled = true;
+                usernameEl.classList.add("opacity-60", "cursor-not-allowed");
+                lockedNotice?.classList.remove("hidden");
+            } else {
+                usernameEl.disabled = false;
+                usernameEl.classList.remove("opacity-60", "cursor-not-allowed");
+                lockedNotice?.classList.add("hidden");
+            }
+
             const adminBadge = document.getElementById("setupAdminBadge");
             if (profile.isAdmin) {
                 adminBadge.classList.remove("hidden");
@@ -486,70 +414,112 @@
             }
             setView("setup");
         }
+// ... existing code ... -->
+        document.getElementById("completeSetupForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            hideAlert();
 
-        function renderProfileDashboard(user, profile) {
-            document.getElementById("profileName").textContent = profile.displayName || "JUSTICE+ User";
-            document.getElementById("profileEmail").textContent = profile.email || "No email linked";
-            document.getElementById("profileUid").textContent = user.uid;
+            const alreadyLocked = Boolean(currentProfileData?.setupComplete || currentProfileData?.usernameLocked);
+            const finalUsername = alreadyLocked && currentProfileData?.displayName
+                ? currentProfileData.displayName
+                : (document.getElementById("setupUsername").value.trim() || "Player");
+            const adminStatus = isAdminEmail(currentUser.email);
 
-            const providerId = user.providerData?.[0]?.providerId || "password";
-            const providerLabel = providerId.includes("google")
-                ? "Connected via Google"
-                : providerId.includes("apple")
-                    ? "Connected via Apple"
-                    : "Connected via Email & Password";
-            document.getElementById("profileProvider").textContent = providerLabel;
+            try {
+                if (!alreadyLocked) {
+                    await updateProfile(currentUser, { displayName: finalUsername });
+                }
+                const profileRef = getUserProfileDocRef(currentUser.uid);
 
-            const avatarEl = document.getElementById("profileAvatar");
-            if (profile.photoURL) {
-                avatarEl.innerHTML = `<img src="${profile.photoURL}" alt="Avatar" class="w-full h-full object-cover" />`;
-            } else {
-                const initials = (profile.displayName || "J+").slice(0, 2).toUpperCase();
-                avatarEl.textContent = initials;
+                const updatedData = {
+                    ...(currentProfileData || {}),
+                    uid: currentUser.uid,
+                    email: currentUser.email || "",
+                    displayName: finalUsername,
+                    usernameLocked: true,
+                    role: adminStatus ? "admin" : "user",
+                    isAdmin: adminStatus,
+                    setupComplete: true,
+                    lastLoginMs: Date.now(),
+                    updatedAt: serverTimestamp()
+                };
+
+                await setDoc(profileRef, updatedData, { merge: true });
+                await replaceUserDirectoryChip(currentUser.uid, updatedData);
+                currentProfileData = updatedData;
+                showAlert("Account setup saved! Your username is now locked.", "success");
+                renderProfileDashboard(currentUser, updatedData);
+            } catch (err) {
+                showAlert(formatFirebaseError(err));
             }
+        });
 
-            const roleBadge = document.getElementById("roleBadge");
-            const adminCard = document.getElementById("adminCard");
-
-            if (profile.isAdmin) {
-                roleBadge.textContent = "★ Admin";
-                roleBadge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300";
-                adminCard.classList.remove("hidden");
-            } else {
-                roleBadge.textContent = "Member";
-                roleBadge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-200";
-                adminCard.classList.add("hidden");
+        document.getElementById("signOutBtn").addEventListener("click", async () => {
+            hideAlert();
+            try {
+                await signOut(auth);
+                currentUser = null;
+                currentProfileData = null;
+                setView("auth");
+            } catch (err) {
+                showAlert(formatFirebaseError(err));
             }
+        });
 
-            setView("profile");
+        let authMode = "signin";
+        const tabSignIn = document.getElementById("tabSignIn");
+        const tabSetUp = document.getElementById("tabSetUp");
+        const setupNameField = document.getElementById("setupNameField");
+        const emailSubmitBtn = document.getElementById("emailSubmitBtn");
+        const switchPromptText = document.getElementById("switchPromptText");
+
+        function switchAuthMode(mode) {
+            authMode = mode;
+            hideAlert();
+            if (mode === "setup") {
+                tabSetUp.classList.add("bg-pink-500/25", "text-white", "border", "border-pink-400/40", "shadow-sm");
+                tabSetUp.classList.remove("text-white/60");
+                tabSignIn.classList.remove("bg-pink-500/25", "text-white", "border", "border-pink-400/40", "shadow-sm");
+                tabSignIn.classList.add("text-white/60");
+                setupNameField.classList.remove("hidden");
+                emailSubmitBtn.textContent = "Create Account";
+                switchPromptText.innerHTML = `Already have an account? <button type="button" id="quickSignInSwitchBtn" class="text-pink-400 hover:text-pink-300 font-semibold underline underline-offset-2 ml-1">Sign in</button>`;
+                document.getElementById("quickSignInSwitchBtn")?.addEventListener("click", () => switchAuthMode("signin"));
+            } else {
+                tabSignIn.classList.add("bg-pink-500/25", "text-white", "border", "border-pink-400/40", "shadow-sm");
+                tabSignIn.classList.remove("text-white/60");
+                tabSetUp.classList.remove("bg-pink-500/25", "text-white", "border", "border-pink-400/40", "shadow-sm");
+                tabSetUp.classList.add("text-white/60");
+                setupNameField.classList.add("hidden");
+                emailSubmitBtn.textContent = "Sign In";
+                switchPromptText.innerHTML = `Don't have an account yet? <button type="button" id="quickSetupSwitchBtn" class="text-pink-400 hover:text-pink-300 font-semibold underline underline-offset-2 ml-1">Set up your account</button>`;
+                document.getElementById("quickSetupSwitchBtn")?.addEventListener("click", () => switchAuthMode("setup"));
+            }
         }
+
+        tabSignIn.addEventListener("click", () => switchAuthMode("signin"));
+        tabSetUp.addEventListener("click", () => switchAuthMode("setup"));
+        document.getElementById("quickSetupSwitchBtn").addEventListener("click", () => switchAuthMode("setup"));
 
         document.getElementById("emailAuthForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             hideAlert();
-
-            const email = emailInput.value.trim();
-            const password = passwordInput.value;
-            const desiredName = displayNameInput.value.trim();
-
-            emailSubmitBtn.disabled = true;
-            emailSubmitBtn.textContent = isSetupMode ? "Creating account..." : "Signing in...";
+            const email = document.getElementById("emailInput").value.trim();
+            const password = document.getElementById("passwordInput").value;
+            const displayName = document.getElementById("displayNameInput").value.trim();
 
             try {
-                if (isSetupMode) {
+                if (authMode === "setup") {
                     const cred = await createUserWithEmailAndPassword(auth, email, password);
-                    if (desiredName) {
-                        await updateProfile(cred.user, { displayName: desiredName });
+                    if (displayName) {
+                        await updateProfile(cred.user, { displayName });
                     }
-                    showAlert("Account created! Complete your setup below.", "success");
                 } else {
                     await signInWithEmailAndPassword(auth, email, password);
                 }
             } catch (err) {
                 showAlert(formatFirebaseError(err));
-            } finally {
-                emailSubmitBtn.disabled = false;
-                emailSubmitBtn.textContent = isSetupMode ? "Create & Set Up Account" : "Sign In";
             }
         });
 
@@ -567,96 +537,129 @@
             hideAlert();
             try {
                 const provider = new OAuthProvider("apple.com");
-                provider.addScope("email");
-                provider.addScope("name");
                 await signInWithPopup(auth, provider);
             } catch (err) {
                 showAlert(formatFirebaseError(err));
             }
         });
 
-        document.getElementById("completeSetupForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            if (!currentUser) return;
-            hideAlert();
+        function renderProfileDashboard(user, profile) {
+            const avatarEl = document.getElementById("profileAvatar");
+            const nameEl = document.getElementById("profileName");
+            const emailEl = document.getElementById("profileEmail");
+            const providerEl = document.getElementById("profileProvider");
+            const roleBadge = document.getElementById("roleBadge");
+            const adminCard = document.getElementById("adminCard");
+            const uidEl = document.getElementById("profileUid");
 
-            const newUsername = document.getElementById("setupUsername").value.trim() || "Player";
-            const adminStatus = isAdminEmail(currentUser.email);
+            const displayName = profile.displayName || user.displayName || "User";
+            nameEl.textContent = displayName;
+            emailEl.textContent = profile.email || user.email || "";
+            uidEl.textContent = user.uid;
 
-            try {
-                await updateProfile(currentUser, { displayName: newUsername });
-                const profileRef = getUserProfileDocRef(currentUser.uid);
+            const providerId = user.providerData?.[0]?.providerId || "password";
+            providerEl.textContent = providerId.includes("google")
+                ? "Connected via Google"
+                : providerId.includes("apple")
+                    ? "Connected via Apple"
+                    : "Connected via Email";
 
-                const updatedData = {
-                    ...(currentProfileData || {}),
-                    uid: currentUser.uid,
-                    email: currentUser.email || "",
-                    displayName: newUsername,
-                    role: adminStatus ? "admin" : "user",
-                    isAdmin: adminStatus,
-                    setupComplete: true,
-                    updatedAt: serverTimestamp()
-                };
-
-                await setDoc(profileRef, updatedData, { merge: true });
-                currentProfileData = updatedData;
-                showAlert("Account setup saved!", "success");
-                renderProfileDashboard(currentUser, updatedData);
-            } catch (err) {
-                showAlert(formatFirebaseError(err));
+            if (profile.photoURL || user.photoURL) {
+                avatarEl.innerHTML = `<img src="${profile.photoURL || user.photoURL}" alt="" class="w-full h-full object-cover" />`;
+            } else {
+                avatarEl.textContent = displayName.slice(0, 2).toUpperCase();
             }
-        });
 
-        document.getElementById("editSetupBtn").addEventListener("click", () => {
-            if (currentProfileData) {
-                hideAlert();
-                openSetupWizard(currentProfileData);
+            if (profile.isAdmin) {
+                roleBadge.textContent = "★ Admin";
+                roleBadge.className = "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300";
+                adminCard.classList.remove("hidden");
+            } else {
+                roleBadge.textContent = "Member";
+                roleBadge.className = "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 border border-white/20 text-white/80";
+                adminCard.classList.add("hidden");
             }
-        });
 
-        document.getElementById("signOutBtn").addEventListener("click", async () => {
-            hideAlert();
-            try {
-                await signOut(auth);
-                try {
-                    window.parent.postMessage({ type: "JUSTICE_AUTH_STATE", signedIn: false, user: null }, "*");
-                } catch (e) {}
-            } catch (err) {
-                showAlert(formatFirebaseError(err));
-            }
-        });
+            setView("profile");
+        }
+
+        function setView(viewName) {
+            document.getElementById("loadingView").classList.add("hidden");
+            document.getElementById("authView").classList.add("hidden");
+            document.getElementById("setupWizardView").classList.add("hidden");
+            document.getElementById("profileView").classList.add("hidden");
+
+            if (viewName === "auth") document.getElementById("authView").classList.remove("hidden");
+            else if (viewName === "setup") document.getElementById("setupWizardView").classList.remove("hidden");
+            else if (viewName === "profile") document.getElementById("profileView").classList.remove("hidden");
+            else document.getElementById("loadingView").classList.remove("hidden");
+        }
+
+        function showAlert(msg, type = "error") {
+            const box = document.getElementById("alertBox");
+            box.textContent = msg;
+            box.className = type === "success"
+                ? "mb-4 px-4 py-3 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 text-xs sm:text-sm font-medium backdrop-blur-md"
+                : "mb-4 px-4 py-3 rounded-2xl border border-rose-400/40 bg-rose-500/15 text-rose-200 text-xs sm:text-sm font-medium backdrop-blur-md";
+            box.classList.remove("hidden");
+        }
+
+        function hideAlert() {
+            document.getElementById("alertBox").classList.add("hidden");
+        }
 
         function formatFirebaseError(err) {
             const code = err?.code || "";
             if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
-                return "Invalid email or password. Need an account? Switch to 'Set Up Account'.";
+                return "Invalid email or password.";
             }
             if (code === "auth/email-already-in-use") {
-                return "An account with this email already exists. Try signing in instead.";
+                return "An account with this email already exists. Please sign in instead.";
             }
             if (code === "auth/weak-password") {
-                return "Password must be at least 6 characters long.";
+                return "Password must be at least 6 characters.";
             }
             if (code === "auth/popup-closed-by-user") {
-                return "Sign-in popup was closed before completing.";
+                return "Sign-in window was closed before completing authentication.";
             }
-            if (code === "auth/operation-not-allowed") {
-                return "This sign-in method is not enabled in Firebase Authentication yet.";
-            }
-            return err?.message || "Authentication error occurred.";
+            return err?.message || "An authentication error occurred.";
         }
+
+        const ADMIN_EMAILS = [
+            "bcarter9@students.wcpss.net",
+            "pointberry8@gmail.com",
+            "b633003649@gmail.com"
+        ].map(e => e.toLowerCase());
+
+        function isAdminEmail(email) {
+            return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
+        }
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
+            authDomain: "justice-58f2f.firebaseapp.com",
+            projectId: "justice-58f2f",
+            storageBucket: "justice-58f2f.firebasestorage.app",
+            messagingSenderId: "797966299171",
+            appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
+        };
+
+        const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        let currentProfileData = null;
 
         onAuthStateChanged(auth, async (user) => {
             currentUser = user;
-            if (user) {
-                await syncUserProfile(user);
-            } else {
+            if (!user) {
                 currentProfileData = null;
-                try {
-                    window.parent.postMessage({ type: "JUSTICE_AUTH_STATE", signedIn: false, user: null }, "*");
-                } catch (e) {}
                 setView("auth");
+                return;
             }
+            await syncUserProfile(user, false);
         });
     </script>
 </body>
