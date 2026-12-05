@@ -1,1 +1,718 @@
-<h1>TEST</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JUSTICE+ ModBoard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        input, textarea {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(251, 191, 36, 0.25);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(251, 191, 36, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-black text-white h-screen w-full overflow-hidden flex flex-col relative">
+
+    <!-- Ambient Glows -->
+    <div class="pointer-events-none fixed -bottom-32 -left-32 w-[70vw] h-[70vw] max-w-[650px] max-h-[650px] rounded-full bg-amber-500/15 blur-[140px]"></div>
+    <div class="pointer-events-none fixed -top-32 -right-32 w-[60vw] h-[60vw] max-w-[550px] max-h-[550px] rounded-full bg-pink-600/15 blur-[130px]"></div>
+
+    <!-- Unauthorized Fallback -->
+    <div id="unauthorizedScreen" class="hidden relative z-20 w-full h-full flex flex-col items-center justify-center p-6 text-center">
+        <div class="max-w-md rounded-3xl bg-white/[0.04] border border-rose-500/35 p-8 space-y-3">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-300 font-black text-xl">!</div>
+            <h1 class="text-xl font-extrabold text-white">Restricted Admin Area</h1>
+            <p class="text-xs sm:text-sm text-white/65">ModBoard is restricted strictly to authorized JUSTICE+ administrators.</p>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="relative z-20 w-full h-full flex flex-col items-center justify-center p-6 text-center">
+        <div class="w-9 h-9 rounded-full border-2 border-amber-400/30 border-t-amber-300 animate-spin mb-3"></div>
+        <p class="text-xs sm:text-sm text-white/75 font-medium">Verifying Administrator Credentials...</p>
+    </div>
+
+    <!-- Main Admin Console -->
+    <div id="adminConsole" class="hidden relative z-10 flex-1 flex flex-col h-full overflow-hidden">
+
+        <!-- Sticky Top Header -->
+        <header class="px-4 sm:px-6 py-3.5 bg-black/60 backdrop-blur-xl border-b border-amber-400/25 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.2)]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="M9 12l2 2 4-4" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-black tracking-tight text-white">JUSTICE+ ModBoard</h1>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-300">★ Admin</span>
+                    </div>
+                    <p id="adminIdentityLabel" class="text-[11px] text-white/55">Connected to justice-58f2f</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex items-center gap-1.5 bg-white/[0.04] p-1 rounded-2xl border border-white/10 overflow-x-auto">
+                <button type="button" data-tab="users" class="mod-tab-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/25 text-amber-200 border border-amber-400/45 transition-all">
+                    Users & Bans (<span id="tabUserCount">0</span>)
+                </button>
+                <button type="button" data-tab="universal" class="mod-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-white/65 hover:text-white border border-transparent transition-all">
+                    Universal Locks & Updates
+                </button>
+                <button type="button" data-tab="chat" class="mod-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-white/65 hover:text-white border border-transparent transition-all">
+                    Chat Moderation (<span id="tabMsgCount">0</span>)
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Workspace -->
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6">
+
+            <!-- TAB 1: USERS, BANS & PER-USER APP PRIVILEGES -->
+            <section id="tab-users" class="mod-tab-panel space-y-5 max-w-6xl mx-auto">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white">User Directory & Privileges</h2>
+                        <p class="text-xs text-white/55">Ban or unban members, or revoke individual sidebar apps (Play, Apps, Chat, Listen, Watch, Browse).</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input
+                            type="text"
+                            id="userSearchInput"
+                            placeholder="Search by name, email, or UID..."
+                            class="w-full sm:w-72 px-3.5 py-2 text-xs rounded-xl bg-white/[0.06] border border-amber-400/25 text-white placeholder-white/45 focus:outline-none focus:border-amber-400"
+                        />
+                        <button type="button" id="refreshUsersBtn" class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-amber-500/20 border border-white/15 text-xs font-semibold text-amber-200 transition-colors shrink-0">
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Users List -->
+                <div id="usersListContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="col-span-full py-16 text-center text-xs text-white/60">Loading registered users...</div>
+                </div>
+            </section>
+
+            <!-- TAB 2: UNIVERSAL APP LOCKS & LOGIN UPDATE LOG -->
+            <section id="tab-universal" class="mod-tab-panel hidden space-y-6 max-w-5xl mx-auto">
+                
+                <!-- Card A: Broadcast Update Log on Login -->
+                <div class="rounded-3xl bg-white/[0.04] border border-pink-500/30 p-5 sm:p-6 space-y-4 shadow-[0_0_35px_rgba(244,114,182,0.1)]">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                                <span>Login Update Log Flash</span>
+                                <span id="updateStatusPill" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-white/10 text-white/60">OFF</span>
+                            </h2>
+                            <p class="text-xs text-white/55 mt-0.5">When enabled, every user who logs in will immediately be flashed with your update notes modal.</p>
+                        </div>
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer bg-black/50 px-3.5 py-2 rounded-2xl border border-pink-500/25">
+                            <input type="checkbox" id="toggleUpdateLogEnabled" class="w-4 h-4 accent-pink-500 rounded">
+                            <span class="text-xs font-bold text-pink-200">Flash on Login</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-white/70 mb-1">Badge Tag</label>
+                            <input type="text" id="updateVersionTagInput" placeholder="v2.5 NEW" class="w-full px-3 py-2 text-xs rounded-xl bg-black/60 border border-white/15 text-white focus:outline-none focus:border-pink-400">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-white/70 mb-1">Update Headline</label>
+                            <input type="text" id="updateTitleInput" placeholder="New Games, ModBoard & Cloud Sync!" class="w-full px-3 py-2 text-xs rounded-xl bg-black/60 border border-white/15 text-white focus:outline-none focus:border-pink-400">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-white/70 mb-1">Changelog / Patch Notes</label>
+                        <textarea id="updateBodyInput" rows="4" placeholder="• Added new games to Play&#10;• Added Cloud Sync to SongSparrow&#10;• Performance improvements" class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-black/60 border border-white/15 text-white focus:outline-none focus:border-pink-400"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                        <button type="button" id="saveUpdateLogBtn" class="px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-xs font-bold text-white transition-colors">
+                            Save Changes
+                        </button>
+                        <button type="button" id="publishNewUpdateLogBtn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-xs font-bold text-white shadow-[0_0_20px_rgba(244,114,182,0.35)] transition-all">
+                            Publish & Flash to All Users Now
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card B: Universal App Restrictions (Site-Wide Lockdown) -->
+                <div class="rounded-3xl bg-white/[0.04] border border-amber-400/30 p-5 sm:p-6 space-y-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white">Universal App Privileges (Site-Wide)</h2>
+                        <p class="text-xs text-white/55 mt-0.5">Disable any sidebar section for <span class="text-amber-300 font-semibold">all non-admin users</span> simultaneously (useful during maintenance or events).</p>
+                    </div>
+
+                    <div id="universalAppsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Card C: Instant Live Toast Announcement -->
+                <div class="rounded-3xl bg-white/[0.04] border border-white/15 p-5 sm:p-6 space-y-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-white">Instant Live Alert Banner</h2>
+                        <p class="text-xs text-white/55">Send an immediate pop-up notification toast to everyone currently online.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="liveAlertInput" placeholder="e.g., Server restart in 5 minutes!" class="flex-1 px-3.5 py-2 text-xs rounded-xl bg-black/60 border border-white/15 text-white focus:outline-none focus:border-amber-400">
+                        <button type="button" id="sendLiveAlertBtn" class="px-5 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/50 text-xs font-bold text-amber-200 transition-colors shrink-0">
+                            Broadcast Toast
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: LIVE CHAT MODERATION -->
+            <section id="tab-chat" class="mod-tab-panel hidden space-y-4 max-w-5xl mx-auto">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white">Chat Moderation</h2>
+                        <p class="text-xs text-white/55">Inspect messages across all channels, delete individual messages, or wipe a channel.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="chatChannelFilter" class="px-3 py-2 rounded-xl bg-zinc-900 border border-white/15 text-xs text-white focus:outline-none">
+                            <option value="all">All Channels</option>
+                            <option value="general">#general</option>
+                            <option value="games">#games</option>
+                            <option value="music">#music</option>
+                            <option value="off-topic">#off-topic</option>
+                        </select>
+                        <button type="button" id="purgeChannelBtn" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-xs font-bold text-rose-200 transition-colors">
+                            Wipe Filtered Messages
+                        </button>
+                    </div>
+                </div>
+
+                <div id="modChatList" class="space-y-2.5">
+                    <div class="py-16 text-center text-xs text-white/60">Loading chat stream...</div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Ban Reason Modal -->
+    <div id="banModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-3xl bg-zinc-950 border border-rose-500/40 p-6 space-y-4 shadow-2xl">
+            <h3 id="banModalTitle" class="text-base font-extrabold text-white">Ban User</h3>
+            <p class="text-xs text-white/65">Enter a reason shown to this user when their account is locked:</p>
+            <input type="text" id="banReasonInput" placeholder="Violation of community guidelines" class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-white/[0.06] border border-rose-500/30 text-white focus:outline-none focus:border-rose-400">
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="cancelBanModalBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white/65 hover:text-white">Cancel</button>
+                <button type="button" id="confirmBanModalBtn" class="px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-xs font-bold text-white">Confirm Ban</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="modToast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-900/95 border border-amber-400/45 text-xs font-semibold text-amber-200 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            collectionGroup,
+            doc,
+            getDocs,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const ADMIN_EMAILS = [
+            "bcarter9@students.wcpss.net",
+            "pointberry8@gmail.com",
+            "b633003649@gmail.com"
+        ].map(e => e.toLowerCase());
+
+        function isAdminEmail(email) {
+            return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
+        }
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
+            authDomain: "justice-58f2f.firebaseapp.com",
+            projectId: "justice-58f2f",
+            storageBucket: "justice-58f2f.firebasestorage.app",
+            messagingSenderId: "797966299171",
+            appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
+        };
+
+        const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const APP_KEYS = [
+            { key: "play", label: "Play (Games)" },
+            { key: "apps", label: "Apps" },
+            { key: "chat", label: "Chat" },
+            { key: "listen", label: "Listen (Music)" },
+            { key: "watch", label: "Watch" },
+            { key: "browse", label: "Browse" }
+        ];
+
+        let allUsers = [];
+        let allChatMessages = [];
+        let globalModData = { disabledApps: {}, updateLog: {} };
+        let pendingBanTarget = null;
+
+        function showToast(msg) {
+            const el = document.getElementById("modToast");
+            el.textContent = msg;
+            el.classList.remove("opacity-0");
+            el.classList.add("opacity-100");
+            clearTimeout(el._t);
+            el._t = setTimeout(() => {
+                el.classList.remove("opacity-100");
+                el.classList.add("opacity-0");
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        // Tab Switching
+        document.querySelectorAll(".mod-tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const target = btn.getAttribute("data-tab");
+                document.querySelectorAll(".mod-tab-btn").forEach(b => {
+                    b.classList.remove("active", "bg-amber-500/25", "text-amber-200", "border-amber-400/45");
+                    b.classList.add("text-white/65", "border-transparent");
+                });
+                btn.classList.add("active", "bg-amber-500/25", "text-amber-200", "border-amber-400/45");
+                btn.classList.remove("text-white/65", "border-transparent");
+
+                document.querySelectorAll(".mod-tab-panel").forEach(p => p.classList.add("hidden"));
+                document.getElementById(`tab-${target}`)?.classList.remove("hidden");
+            });
+        });
+
+        // Load All Users from Firestore
+        async function loadAllUsers() {
+            const container = document.getElementById("usersListContainer");
+            try {
+                const snap = await getDocs(collectionGroup(db, "profile"));
+                const users = [];
+                snap.forEach(docSnap => {
+                    if (docSnap.id === "main" && docSnap.ref.path.includes(`artifacts/${appId}/users/`)) {
+                        const data = docSnap.data();
+                        const pathParts = docSnap.ref.path.split("/");
+                        const uidFromPath = pathParts[3] || data.uid;
+                        users.push({ uid: uidFromPath, ...data });
+                    }
+                });
+                users.sort((a, b) => (b.lastLoginMs || 0) - (a.lastLoginMs || 0));
+                allUsers = users;
+                document.getElementById("tabUserCount").textContent = allUsers.length;
+                renderUsersList();
+            } catch (err) {
+                console.error("Error loading users:", err);
+                container.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-rose-300">Failed to load users: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function renderUsersList() {
+            const container = document.getElementById("usersListContainer");
+            const query = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
+
+            const filtered = allUsers.filter(u => {
+                if (!query) return true;
+                return (
+                    (u.displayName || "").toLowerCase().includes(query) ||
+                    (u.email || "").toLowerCase().includes(query) ||
+                    (u.uid || "").toLowerCase().includes(query)
+                );
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-white/50">No matching users found.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(u => {
+                const targetIsAdmin = isAdminEmail(u.email) || Boolean(u.isAdmin);
+                const isBanned = Boolean(u.banned);
+                const disabledApps = u.disabledApps || {};
+
+                return `
+                    <div class="rounded-2xl bg-white/[0.04] border ${isBanned ? "border-rose-500/45 bg-rose-950/15" : "border-white/10"} p-4 space-y-3.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-sm font-bold text-white truncate">${escapeHtml(u.displayName || "Unnamed User")}</span>
+                                    ${targetIsAdmin ? `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300">★ Admin</span>` : ""}
+                                    ${isBanned ? `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-200">BANNED</span>` : ""}
+                                </div>
+                                <div class="text-xs text-white/60 truncate mt-0.5">${escapeHtml(u.email || "No email")}</div>
+                                <div class="text-[10px] font-mono text-white/40 truncate mt-0.5">UID: ${escapeHtml(u.uid)}</div>
+                                ${isBanned && u.banReason ? `<div class="text-[11px] text-rose-300 mt-1">Reason: ${escapeHtml(u.banReason)}</div>` : ""}
+                            </div>
+
+                            ${!targetIsAdmin ? `
+                                <button
+                                    type="button"
+                                    onclick="window.handleBanButtonClick('${escapeHtml(u.uid)}')"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-colors ${
+                                        isBanned
+                                            ? "bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200"
+                                            : "bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/45 text-rose-200"
+                                    }"
+                                >
+                                    ${isBanned ? "Unban User" : "Ban User"}
+                                </button>
+                            ` : `<span class="text-[10px] text-amber-300/70 font-semibold shrink-0">Protected</span>`}
+                        </div>
+
+                        ${!targetIsAdmin ? `
+                            <div class="pt-2.5 border-t border-white/10 space-y-2">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-white/50">App Privileges (Click to Toggle Access)</div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${APP_KEYS.map(appItem => {
+                                        const revoked = Boolean(disabledApps[appItem.key]);
+                                        return `
+                                            <button
+                                                type="button"
+                                                onclick="window.toggleUserAppPrivilege('${escapeHtml(u.uid)}', '${appItem.key}')"
+                                                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
+                                                    revoked
+                                                        ? "bg-rose-500/15 border-rose-400/40 text-rose-300 line-through opacity-80"
+                                                        : "bg-emerald-500/15 border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/25"
+                                                }"
+                                                title="${revoked ? "Click to restore access" : "Click to revoke access"}"
+                                            >
+                                                ${revoked ? "✕" : "✓"} ${appItem.label.split(" ")[0]}
+                                            </button>
+                                        `;
+                                    }).join("")}
+                                </div>
+                            </div>
+                        ` : ""}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.toggleUserAppPrivilege = async function(uid, appKey) {
+            const userObj = allUsers.find(u => u.uid === uid);
+            if (!userObj) return;
+            const currentDisabled = { ...(userObj.disabledApps || {}) };
+            currentDisabled[appKey] = !currentDisabled[appKey];
+
+            try {
+                await setDoc(doc(db, "artifacts", appId, "users", uid, "profile", "main"), {
+                    disabledApps: currentDisabled,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                userObj.disabledApps = currentDisabled;
+                renderUsersList();
+                showToast(`${currentDisabled[appKey] ? "Revoked" : "Restored"} ${appKey.toUpperCase()} for ${userObj.displayName || "user"}`);
+            } catch (err) {
+                showToast("Error updating privilege: " + err.message);
+            }
+        };
+
+        window.handleBanButtonClick = async function(uid) {
+            const userObj = allUsers.find(u => u.uid === uid);
+            if (!userObj) return;
+
+            if (userObj.banned) {
+                // Unban immediately
+                try {
+                    await setDoc(doc(db, "artifacts", appId, "users", uid, "profile", "main"), {
+                        banned: false,
+                        banReason: "",
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                    userObj.banned = false;
+                    userObj.banReason = "";
+                    renderUsersList();
+                    showToast(`Unbanned ${userObj.displayName || userObj.email}`);
+                } catch (err) {
+                    showToast("Unban failed: " + err.message);
+                }
+            } else {
+                pendingBanTarget = userObj;
+                document.getElementById("banModalTitle").textContent = `Ban ${userObj.displayName || userObj.email}`;
+                document.getElementById("banReasonInput").value = "";
+                document.getElementById("banModal").classList.remove("hidden");
+                document.getElementById("banReasonInput").focus();
+            }
+        };
+
+        document.getElementById("cancelBanModalBtn").addEventListener("click", () => {
+            pendingBanTarget = null;
+            document.getElementById("banModal").classList.add("hidden");
+        });
+
+        document.getElementById("confirmBanModalBtn").addEventListener("click", async () => {
+            if (!pendingBanTarget) return;
+            const reason = document.getElementById("banReasonInput").value.trim() || "Suspended by administrator.";
+            const target = pendingBanTarget;
+            pendingBanTarget = null;
+            document.getElementById("banModal").classList.add("hidden");
+
+            try {
+                await setDoc(doc(db, "artifacts", appId, "users", target.uid, "profile", "main"), {
+                    banned: true,
+                    banReason: reason,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                target.banned = true;
+                target.banReason = reason;
+                renderUsersList();
+                showToast(`Banned ${target.displayName || target.email}`);
+            } catch (err) {
+                showToast("Ban failed: " + err.message);
+            }
+        });
+
+        // Universal Moderation & Login Update Log Sync
+        function subscribeGlobalModeration() {
+            const globalRef = doc(db, "artifacts", appId, "public", "data", "system", "moderation");
+            onSnapshot(globalRef, (snap) => {
+                globalModData = snap.exists() ? snap.data() : { disabledApps: {}, updateLog: {} };
+                renderUniversalAppsGrid();
+                populateUpdateLogForm();
+            });
+        }
+
+        function renderUniversalAppsGrid() {
+            const grid = document.getElementById("universalAppsGrid");
+            const disabled = globalModData.disabledApps || {};
+
+            grid.innerHTML = APP_KEYS.map(item => {
+                const isLocked = Boolean(disabled[item.key]);
+                return `
+                    <button
+                        type="button"
+                        onclick="window.toggleUniversalAppLock('${item.key}')"
+                        class="p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 ${
+                            isLocked
+                                ? "bg-rose-500/15 border-rose-400/45 text-rose-200"
+                                : "bg-black/50 border-white/15 hover:border-amber-400/40 text-white"
+                        }"
+                    >
+                        <div>
+                            <div class="text-xs font-bold">${item.label}</div>
+                            <div class="text-[10px] mt-0.5 ${isLocked ? "text-rose-300 font-semibold" : "text-emerald-300"}">
+                                ${isLocked ? "LOCKED FOR USERS" : "Active for Everyone"}
+                            </div>
+                        </div>
+                        <span class="text-xs font-black px-2 py-1 rounded-lg ${isLocked ? "bg-rose-500/30" : "bg-white/10"}">
+                            ${isLocked ? "OFF" : "ON"}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        window.toggleUniversalAppLock = async function(appKey) {
+            const nextDisabled = { ...(globalModData.disabledApps || {}) };
+            nextDisabled[appKey] = !nextDisabled[appKey];
+            try {
+                await setDoc(doc(db, "artifacts", appId, "public", "data", "system", "moderation"), {
+                    disabledApps: nextDisabled,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                showToast(`${appKey.toUpperCase()} is now ${nextDisabled[appKey] ? "LOCKED universally" : "UNLOCKED"}`);
+            } catch (err) {
+                showToast("Failed to update universal lock: " + err.message);
+            }
+        };
+
+        function populateUpdateLogForm() {
+            const log = globalModData.updateLog || {};
+            const enabledCheckbox = document.getElementById("toggleUpdateLogEnabled");
+            const pill = document.getElementById("updateStatusPill");
+            enabledCheckbox.checked = Boolean(log.enabled);
+
+            if (log.enabled) {
+                pill.textContent = "ACTIVE ON LOGIN";
+                pill.className = "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300";
+            } else {
+                pill.textContent = "OFF";
+                pill.className = "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-white/10 text-white/60";
+            }
+
+            if (document.activeElement?.id !== "updateVersionTagInput") {
+                document.getElementById("updateVersionTagInput").value = log.versionTag || "UPDATE";
+            }
+            if (document.activeElement?.id !== "updateTitleInput") {
+                document.getElementById("updateTitleInput").value = log.title || "";
+            }
+            if (document.activeElement?.id !== "updateBodyInput") {
+                document.getElementById("updateBodyInput").value = log.body || "";
+            }
+        }
+
+        async function saveUpdateLogSettings(bumpVersionId = false) {
+            const enabled = document.getElementById("toggleUpdateLogEnabled").checked;
+            const versionTag = document.getElementById("updateVersionTagInput").value.trim() || "UPDATE";
+            const title = document.getElementById("updateTitleInput").value.trim() || "What's New on JUSTICE+";
+            const body = document.getElementById("updateBodyInput").value.trim();
+            const existingVersionId = globalModData.updateLog?.versionId || "v1";
+
+            try {
+                await setDoc(doc(db, "artifacts", appId, "public", "data", "system", "moderation"), {
+                    updateLog: {
+                        enabled: bumpVersionId ? true : enabled,
+                        versionTag,
+                        title,
+                        body,
+                        versionId: bumpVersionId ? `upd_${Date.now()}` : existingVersionId,
+                        updatedAtMs: Date.now()
+                    },
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                showToast(bumpVersionId ? "Published! Everyone will see this Update Log on login." : "Update Log settings saved.");
+            } catch (err) {
+                showToast("Error saving Update Log: " + err.message);
+            }
+        }
+
+        document.getElementById("saveUpdateLogBtn").addEventListener("click", () => saveUpdateLogSettings(false));
+        document.getElementById("publishNewUpdateLogBtn").addEventListener("click", () => saveUpdateLogSettings(true));
+        document.getElementById("toggleUpdateLogEnabled").addEventListener("change", () => saveUpdateLogSettings(false));
+
+        document.getElementById("sendLiveAlertBtn").addEventListener("click", async () => {
+            const input = document.getElementById("liveAlertInput");
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = "";
+            try {
+                await setDoc(doc(db, "artifacts", appId, "public", "data", "system", "moderation"), {
+                    liveAlert: {
+                        id: "alert_" + Date.now(),
+                        text,
+                        sentAtMs: Date.now()
+                    }
+                }, { merge: true });
+                showToast("Live broadcast sent!");
+            } catch (err) {
+                showToast("Broadcast error: " + err.message);
+            }
+        });
+
+        // Chat Moderation Stream
+        function subscribeChatModeration() {
+            const chatRef = collection(db, "artifacts", appId, "public", "data", "chat_messages");
+            onSnapshot(chatRef, (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                allChatMessages = list;
+                document.getElementById("tabMsgCount").textContent = allChatMessages.length;
+                renderModChatList();
+            });
+        }
+
+        function renderModChatList() {
+            const container = document.getElementById("modChatList");
+            const channelFilter = document.getElementById("chatChannelFilter").value;
+            const filtered = allChatMessages.filter(m => channelFilter === "all" || (m.channel || "general") === channelFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="py-12 text-center text-xs text-white/50">No messages in this channel.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.slice(0, 100).map(m => `
+                <div class="flex items-start justify-between gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/10">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 flex-wrap text-xs">
+                            <span class="px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 font-bold text-[10px]">#${escapeHtml(m.channel || "general")}</span>
+                            <span class="font-bold text-white">${escapeHtml(m.displayName || "User")}</span>
+                            <span class="text-[10px] text-white/45">${escapeHtml(m.email || "")}</span>
+                        </div>
+                        <p class="text-xs text-white/85 mt-1 break-words">${escapeHtml(m.text)}</p>
+                    </div>
+                    <button type="button" onclick="window.deleteChatMessageAdmin('${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-[11px] font-bold text-rose-200 shrink-0">
+                        Delete
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        window.deleteChatMessageAdmin = async function(msgId) {
+            try {
+                await deleteDoc(doc(db, "artifacts", appId, "public", "data", "chat_messages", msgId));
+                showToast("Message deleted");
+            } catch (err) {
+                showToast("Delete failed: " + err.message);
+            }
+        };
+
+        document.getElementById("purgeChannelBtn").addEventListener("click", async () => {
+            const channelFilter = document.getElementById("chatChannelFilter").value;
+            const targets = allChatMessages.filter(m => channelFilter === "all" || (m.channel || "general") === channelFilter);
+            if (targets.length === 0) return;
+            showToast(`Deleting ${targets.length} messages...`);
+            for (const m of targets) {
+                try {
+                    await deleteDoc(doc(db, "artifacts", appId, "public", "data", "chat_messages", m.id));
+                } catch (e) {}
+            }
+            showToast(`Cleared ${targets.length} messages`);
+        });
+
+        document.getElementById("chatChannelFilter").addEventListener("change", renderModChatList);
+        document.getElementById("userSearchInput").addEventListener("input", renderUsersList);
+        document.getElementById("refreshUsersBtn").addEventListener("click", loadAllUsers);
+
+        // Auth Verification Gate
+        onAuthStateChanged(auth, async (user) => {
+            document.getElementById("loadingScreen").classList.add("hidden");
+            if (!user || !isAdminEmail(user.email)) {
+                document.getElementById("adminConsole").classList.add("hidden");
+                document.getElementById("unauthorizedScreen").classList.remove("hidden");
+                return;
+            }
+
+            document.getElementById("unauthorizedScreen").classList.add("hidden");
+            document.getElementById("adminConsole").classList.remove("hidden");
+            document.getElementById("adminIdentityLabel").textContent = `Signed in as ${user.email} • Live Firestore Control`;
+
+            loadAllUsers();
+            subscribeGlobalModeration();
+            subscribeChatModeration();
+        });
+    </script>
+</body>
+</html>
