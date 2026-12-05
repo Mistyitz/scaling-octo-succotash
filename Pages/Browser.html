@@ -46,5 +46,48 @@
         style="width: 100%; height: 100%; border: none;"
         allowfullscreen>
     </iframe>
+
+    <script>
+        (function () {
+            const BROWSER_URLS = {
+                educationate: "https://storage.googleapis.com/educationate/index.html",
+                bullpx: "https://bullpxbklol.s3.dualstack.us-east-1.amazonaws.com/"
+            };
+            const STORAGE_KEY = "justice_selected_browser";
+            const frame = document.getElementById("browserFrame");
+
+            function applyBrowserById(browserId) {
+                const targetUrl = BROWSER_URLS[browserId] || BROWSER_URLS.educationate;
+                if (frame && frame.src !== targetUrl) {
+                    frame.src = targetUrl;
+                }
+            }
+
+            // Apply saved preference immediately on load
+            try {
+                const savedId = localStorage.getItem(STORAGE_KEY);
+                if (savedId && BROWSER_URLS[savedId]) {
+                    applyBrowserById(savedId);
+                }
+            } catch (e) {}
+
+            // Listen for live updates from Settings (both via storage event & postMessage)
+            window.addEventListener("storage", function (e) {
+                if (e.key === STORAGE_KEY && e.newValue) {
+                    applyBrowserById(e.newValue);
+                }
+            });
+
+            window.addEventListener("message", function (event) {
+                if (event.data && event.data.type === "JUSTICE_BROWSER_CHANGED") {
+                    if (event.data.url && frame && frame.src !== event.data.url) {
+                        frame.src = event.data.url;
+                    } else if (event.data.browserId) {
+                        applyBrowserById(event.data.browserId);
+                    }
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
