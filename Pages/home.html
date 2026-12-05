@@ -116,6 +116,9 @@
                 </svg>
             </button>
 
+            <!-- DYNAMIC CUSTOM APPS CONTAINER -->
+            <div id="customSidebarAppsContainer" class="flex flex-col items-center gap-1.5 sm:gap-2 w-full"></div>
+
             <!-- ADMIN ONLY: MODBOARD -->
             <button id="navModBoardBtn" data-section="modboard" title="ModBoard (Admin)" aria-label="ModBoard" class="nav-btn hidden group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35">
                 <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -149,14 +152,63 @@
     <main class="relative z-10 pl-10 sm:pl-11 h-screen w-full overflow-hidden">
         
         <!-- HOME SECTION -->
-        <section id="section-home" class="page-section w-full h-full flex items-center justify-center p-6">
-            <div class="text-center max-w-3xl mx-auto">
-                <h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.2)]">
-                    JUSTICE+
-                </h1>
-                <p class="mt-4 sm:mt-5 text-base sm:text-xl md:text-2xl font-light tracking-wide text-white min-h-[2rem]">
-                    <span id="typewriter-text"></span><span class="typewriter-cursor" aria-hidden="true"></span>
-                </p>
+        <section id="section-home" class="page-section w-full h-full overflow-y-auto custom-scrollbar flex flex-col items-center justify-start sm:justify-center p-5 sm:p-8">
+            <div class="w-full max-w-4xl mx-auto my-auto space-y-6 sm:space-y-8 text-center">
+                <!-- Hero Title & Typewriter -->
+                <div>
+                    <h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.2)]">
+                        JUSTICE+
+                    </h1>
+                    <p class="mt-3 sm:mt-4 text-base sm:text-xl md:text-2xl font-light tracking-wide text-white min-h-[2rem]">
+                        <span id="typewriter-text"></span><span class="typewriter-cursor" aria-hidden="true"></span>
+                    </p>
+                </div>
+
+                <!-- Most Clicked Games (Max 3, Preview-Only / Cannot Open from Homepage) -->
+                <div class="rounded-3xl bg-white/[0.04] backdrop-blur-xl border border-pink-500/25 p-4 sm:p-5 text-left shadow-[0_0_35px_rgba(244,114,182,0.12)]">
+                    <div class="flex items-center justify-between gap-2 mb-3.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.85)]"></span>
+                            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">Most Clicked Games</h2>
+                        </div>
+                        <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-white/60">
+                            Preview Only • Open via Play Tab
+                        </span>
+                    </div>
+                    <div id="topClickedGamesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="col-span-full py-5 text-center text-xs text-white/55">Loading top played games...</div>
+                    </div>
+                </div>
+
+                <!-- How to Use JUSTICE+ Instructions -->
+                <div class="rounded-3xl bg-white/[0.04] backdrop-blur-xl border border-white/10 p-4 sm:p-5 text-left">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="px-2 py-0.5 rounded-md bg-pink-500/20 border border-pink-400/35 text-[10px] font-bold uppercase tracking-wider text-pink-200">Guide</span>
+                        <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">How to Use JUSTICE+</h2>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-white/75">
+                        <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 space-y-1">
+                            <div class="font-bold text-pink-300">1. Sign In</div>
+                            <p class="leading-relaxed text-white/65">Click the <span class="text-white font-semibold">Account</span> icon at the bottom-left to sign in and unlock all tabs.</p>
+                        </div>
+                        <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 space-y-1">
+                            <div class="font-bold text-pink-300">2. Launch Games</div>
+                            <p class="leading-relaxed text-white/65">Open the <span class="text-white font-semibold">Play</span> controller tab on the sidebar and click any game to launch it in a cloaked <code class="text-pink-200">about:blank</code> tab.</p>
+                        </div>
+                        <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 space-y-1">
+                            <div class="font-bold text-pink-300">3. Explore & Customize</div>
+                            <p class="leading-relaxed text-white/65">Use <span class="text-white font-semibold">Chat</span>, <span class="text-white font-semibold">Listen</span>, <span class="text-white font-semibold">Browse</span>, or switch your browser engine inside <span class="text-white font-semibold">Settings</span>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- School Policy & Responsibility Notice -->
+                <div class="rounded-2xl bg-amber-500/10 border border-amber-400/35 px-4 py-3 text-left flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-lg bg-amber-500/20 border border-amber-400/45 flex items-center justify-center text-amber-300 font-black text-xs shrink-0 mt-0.5">!</span>
+                    <p class="text-[11px] sm:text-xs text-amber-100/90 leading-relaxed">
+                        <span class="font-bold text-amber-300 uppercase tracking-wide">Notice:</span> Using these games and tools is entirely your own decision and may go against school rules. Please look into your school's device and games policy before using this site.
+                    </p>
+                </div>
             </div>
         </section>
 
@@ -212,6 +264,7 @@
         <section id="section-watch" data-github-path="Pages/Watch.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
         <section id="section-browse" data-github-path="Pages/Browser.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
         <section id="section-modboard" data-github-path="Pages/ModBoard.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
+        <div id="customAppSectionsContainer" class="w-full h-full contents"></div>
     </main>
 
     <!-- Broadcast Update Log Modal (Shown to users when enabled in ModBoard) -->
@@ -280,7 +333,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { getFirestore, doc, collection, setDoc, increment, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
@@ -303,7 +356,50 @@
 
         let unsubUserDoc = null;
         let unsubGlobalDoc = null;
+        let unsubGameStats = null;
         let lastBroadcastToastId = null;
+
+        // Track game clicks in Firestore so the homepage displays the top 3 most-clicked games
+        window.recordJusticeGameClick = function(fileName, displayName) {
+            if (!fileName) return;
+            const docKey = String(fileName).replace(/[\/.#$\[\]]+/g, "_");
+            const statRef = doc(fbDb, "artifacts", appId, "public", "data", "game_stats", docKey);
+            setDoc(statRef, {
+                fileName,
+                displayName: displayName || fileName.replace(/\.html$/i, "").replace(/[-_]+/g, " "),
+                clicks: increment(1),
+                lastClickedAtMs: Date.now(),
+                updatedAt: serverTimestamp()
+            }, { merge: true }).catch(() => {});
+        };
+
+        function attachTopGamesListener() {
+            if (unsubGameStats) unsubGameStats();
+            const statsCol = collection(fbDb, "artifacts", appId, "public", "data", "game_stats");
+            unsubGameStats = onSnapshot(statsCol, (snap) => {
+                const list = [];
+                snap.forEach(d => {
+                    const data = d.data() || {};
+                    if (data.displayName || data.fileName) {
+                        list.push({
+                            fileName: data.fileName || d.id,
+                            displayName: data.displayName || (data.fileName || d.id).replace(/\.html$/i, "").replace(/[-_]+/g, " "),
+                            clicks: Number(data.clicks) || 0
+                        });
+                    }
+                });
+                list.sort((a, b) => b.clicks - a.clicks);
+                if (typeof window.renderHomeTopGames === "function") {
+                    window.renderHomeTopGames(list.slice(0, 3));
+                }
+            }, () => {
+                if (typeof window.renderHomeTopGames === "function") {
+                    window.renderHomeTopGames([]);
+                }
+            });
+        }
+
+        attachTopGamesListener();
 
         document.getElementById("bannedSignOutBtn")?.addEventListener("click", async () => {
             try { await signOut(fbAuth); } catch (e) {}
@@ -404,29 +500,31 @@
 
             try {
                 const rawHtml = await fetchGitHubFileRaw(repoPath);
-
-                const iframe = document.createElement('iframe');
+                const iframe = document.createElement("iframe");
                 iframe.className = "w-full h-full border-0 bg-transparent";
                 iframe.setAttribute("allowfullscreen", "true");
                 iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals");
-                iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera");
-
                 sectionEl.innerHTML = "";
                 sectionEl.appendChild(iframe);
 
-                const doc = iframe.contentDocument || iframe.contentWindow.document;
-                doc.open();
-                doc.write(injectShieldIntoHtml(rawHtml));
-                doc.close();
-                attachSecurityShield(doc);
-
+                const iDoc = iframe.contentDocument || iframe.contentWindow.document;
+                iDoc.open();
+                iDoc.write(injectShieldIntoHtml(rawHtml));
+                iDoc.close();
+                attachSecurityShield(iDoc);
                 loadedRemoteSections.add(sectionKey);
+                setTimeout(() => {
+                    broadcastSessionToFrames();
+                    if (typeof window.syncChildWindowsModerationState === "function") {
+                        window.syncChildWindowsModerationState();
+                    }
+                }, 120);
             } catch (err) {
                 sectionEl.innerHTML = `
                     <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                        <p class="text-sm text-white font-medium mb-1">Failed to load ${repoPath}</p>
-                        <p class="text-xs text-white/80 max-w-md mb-4">${err.message}</p>
-                        <button type="button" onclick="reloadGitHubSection('${sectionKey}')" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-white transition-colors">
+                        <p class="text-sm text-rose-300 font-semibold mb-1">Failed to load ${escapeGameHtml(repoPath)}</p>
+                        <p class="text-xs text-white/60 mb-3">${escapeGameHtml(err.message)}</p>
+                        <button type="button" onclick="loadedRemoteSections.delete('${sectionKey}'); loadGitHubPageSection('${sectionKey}', document.getElementById('section-${sectionKey}'));" class="px-4 py-1.5 rounded-xl bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/40 text-xs font-semibold text-pink-200">
                             Retry
                         </button>
                     </div>
@@ -434,52 +532,116 @@
             }
         }
 
-        window.reloadGitHubSection = function(sectionKey) {
-            loadedRemoteSections.delete(sectionKey);
-            const secEl = document.getElementById(`section-${sectionKey}`);
-            if (secEl) loadGitHubPageSection(sectionKey, secEl);
-        };
-
-        // --- Sidebar Navigation Logic ---
-        const buttons = document.querySelectorAll('.nav-btn');
-        const sections = document.querySelectorAll('.page-section');
-        const overlayModal = document.getElementById('overlayModal');
-        const overlayTitle = document.getElementById('overlayTitle');
-        const overlayBody = document.getElementById('overlayBody');
-        const overlayCloseBtn = document.getElementById('overlayCloseBtn');
-        const overlayReloadBtn = document.getElementById('overlayReloadBtn');
-
-        const OVERLAY_CONFIG = {
-            account: { title: "Account", repoPath: "Pages/account.html" },
-            settings: { title: "Settings", repoPath: "Pages/Settings.html" }
-        };
-
         const ADMIN_EMAILS = [
             "bcarter9@students.wcpss.net",
             "pointberry8@gmail.com",
             "b633003649@gmail.com"
-        ];
+        ].map(e => e.toLowerCase());
+
+        function isCurrentUserAdmin() {
+            const u = window.justiceCurrentUser;
+            if (!u || !u.email) return false;
+            return ADMIN_EMAILS.includes(u.email.trim().toLowerCase());
+        }
+
+        function isUserSignedIn() {
+            return Boolean(window.justiceCurrentUser && window.justiceCurrentUser.uid);
+        }
+
+        const OVERLAY_CONFIG = {
+            account: { title: "JUSTICE+ Account", repoPath: "Pages/account.html" },
+            settings: { title: "JUSTICE+ Settings", repoPath: "Pages/Settings.html" }
+        };
+
+        const overlayModal = document.getElementById("overlayModal");
+        const overlayTitle = document.getElementById("overlayTitle");
+        const overlayBody = document.getElementById("overlayBody");
+        const overlayCloseBtn = document.getElementById("overlayCloseBtn");
+        const overlayReloadBtn = document.getElementById("overlayReloadBtn");
 
         let activeOverlayKey = null;
         let pendingSectionAfterAuth = null;
         let gamesLoaded = false;
 
-        function isUserSignedIn() {
-            return Boolean(window.justiceCurrentUser);
-        }
+        const BASE_CONTROLLABLE_SECTIONS = ["play", "apps", "chat", "listen", "watch", "browse"];
 
-        function isCurrentUserAdmin() {
-            const email = window.justiceCurrentUser?.email;
-            return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
-        }
+        function renderCustomAppsNavigation() {
+            const navHost = document.getElementById("customSidebarAppsContainer");
+            const secHost = document.getElementById("customAppSectionsContainer");
+            if (!navHost || !secHost) return;
 
-        const CONTROLLABLE_SECTIONS = ["play", "apps", "chat", "listen", "watch", "browse"];
+            const admin = isCurrentUserAdmin();
+            const customApps = Array.isArray(window.justiceGlobalSettings?.customApps)
+                ? window.justiceGlobalSettings.customApps
+                : [];
+
+            const visibleApps = customApps.filter(ca => ca && ca.id && (ca.visibility !== "admin" || admin));
+            const activeBtn = document.querySelector(".nav-btn.active[data-section]");
+            const activeSecKey = activeBtn ? activeBtn.getAttribute("data-section") : "home";
+
+            navHost.innerHTML = visibleApps.map(ca => {
+                const isActive = activeSecKey === ca.id;
+                return `
+                    <button
+                        type="button"
+                        data-section="${escapeGameHtml(ca.id)}"
+                        title="${escapeGameHtml(ca.name)}${ca.visibility === "admin" ? " (Admin Only)" : ""}"
+                        aria-label="${escapeGameHtml(ca.name)}"
+                        class="nav-btn custom-app-nav-btn ${isActive ? "active bg-pink-500/15 ring-1 ring-pink-400/50 shadow-[0_0_12px_rgba(244,114,182,0.25)]" : ""} group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 hover:bg-pink-500/10"
+                    >
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-400 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            ${ca.logoSvg || `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>`}
+                        </svg>
+                    </button>
+                `;
+            }).join("");
+
+            // Ensure sections exist & update code if edited
+            const validIds = new Set(visibleApps.map(a => a.id));
+            Array.from(secHost.querySelectorAll(".custom-app-section")).forEach(sec => {
+                const secId = sec.id.replace(/^section-/, "");
+                if (!validIds.has(secId)) {
+                    sec.remove();
+                    if (activeSecKey === secId) navigateToPrimarySection("home");
+                }
+            });
+
+            visibleApps.forEach(ca => {
+                let secEl = document.getElementById(`section-${ca.id}`);
+                if (!secEl) {
+                    secEl = document.createElement("section");
+                    secEl.id = `section-${ca.id}`;
+                    secEl.className = "page-section custom-app-section hidden w-full h-full overflow-hidden";
+                    secHost.appendChild(secEl);
+                }
+                if (secEl.getAttribute("data-rendered-code") !== (ca.code || "")) {
+                    secEl.setAttribute("data-rendered-code", ca.code || "");
+                    secEl.innerHTML = "";
+                    const iframe = document.createElement("iframe");
+                    iframe.className = "w-full h-full border-0 bg-transparent";
+                    iframe.setAttribute("allowfullscreen", "true");
+                    iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals");
+                    secEl.appendChild(iframe);
+                    const iDoc = iframe.contentDocument || iframe.contentWindow.document;
+                    iDoc.open();
+                    iDoc.write(injectShieldIntoHtml(ca.code || ""));
+                    iDoc.close();
+                    attachSecurityShield(iDoc);
+                }
+            });
+
+            navHost.querySelectorAll(".custom-app-nav-btn").forEach(btn => {
+                btn.addEventListener("click", () => handleSidebarNavClick(btn));
+            });
+        }
 
         window.applyJusticeModerationState = function() {
             const user = window.justiceCurrentUser;
             const admin = isCurrentUserAdmin();
             const userDoc = window.justiceUserDocData || {};
             const globalCfg = window.justiceGlobalSettings || {};
+
+            renderCustomAppsNavigation();
 
             // 1. Show or hide the Admin-Only ModBoard sidebar button
             const modBtn = document.getElementById("navModBoardBtn");
@@ -528,8 +690,10 @@
             // 3. Enforce Universal & Per-User App Privileges (Admins bypass locks)
             const currentActiveBtn = document.querySelector(".nav-btn.active[data-section]");
             const currentSec = currentActiveBtn ? currentActiveBtn.getAttribute("data-section") : "home";
+            const customIds = (globalCfg.customApps || []).map(a => a.id);
+            const allControllable = [...BASE_CONTROLLABLE_SECTIONS, ...customIds];
 
-            CONTROLLABLE_SECTIONS.forEach(secKey => {
+            allControllable.forEach(secKey => {
                 const isLocked = !admin && (Boolean(globalDisabled[secKey]) || Boolean(userDisabled[secKey]));
                 const navBtn = document.querySelector(`.nav-btn[data-section="${secKey}"]`);
                 if (navBtn) {
@@ -544,7 +708,7 @@
                 if (isLocked && currentSec === secKey) {
                     navigateToPrimarySection("home");
                     if (typeof showToast === "function") {
-                        showToast(`Access to ${secKey.toUpperCase()} has been restricted.`);
+                        showToast(`Access to this app has been restricted.`);
                     }
                 }
             });
@@ -737,7 +901,7 @@
 
         // --- Primary Section & Overlay Navigation ---
         function setActiveNavButton(sectionKey) {
-            buttons.forEach(btn => {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
                 const isMatch = btn.getAttribute("data-section") === sectionKey;
                 btn.classList.toggle("active", isMatch);
                 if (isMatch) {
@@ -750,7 +914,7 @@
 
         function navigateToPrimarySection(sectionKey) {
             closeOverlayPage();
-            sections.forEach(sec => {
+            document.querySelectorAll('.page-section').forEach(sec => {
                 sec.classList.toggle("hidden", sec.id !== `section-${sectionKey}`);
             });
             setActiveNavButton(sectionKey);
@@ -805,35 +969,37 @@
             overlayBody.innerHTML = "";
         }
 
-        buttons.forEach(btn => {
-            btn.addEventListener("click", () => {
-                const secKey = btn.getAttribute("data-section");
-                if (!secKey) return;
+        function handleSidebarNavClick(btn) {
+            const secKey = btn.getAttribute("data-section");
+            if (!secKey) return;
 
-                if (OVERLAY_CONFIG[secKey]) {
-                    openOverlayPage(secKey);
-                    return;
-                }
+            if (OVERLAY_CONFIG[secKey]) {
+                openOverlayPage(secKey);
+                return;
+            }
 
-                if (btn.getAttribute("data-locked") === "true" && !isCurrentUserAdmin()) {
-                    showToast(`Access to ${secKey.toUpperCase()} is currently restricted.`);
-                    return;
-                }
+            if (btn.getAttribute("data-locked") === "true" && !isCurrentUserAdmin()) {
+                showToast(`Access to this app is currently restricted.`);
+                return;
+            }
 
-                if (secKey !== "home" && !isUserSignedIn()) {
-                    pendingSectionAfterAuth = secKey;
-                    showToast("Sign in to your JUSTICE+ account to continue.");
-                    openOverlayPage("account");
-                    return;
-                }
+            if (secKey !== "home" && !isUserSignedIn()) {
+                pendingSectionAfterAuth = secKey;
+                showToast("Sign in to your JUSTICE+ account to continue.");
+                openOverlayPage("account");
+                return;
+            }
 
-                if (secKey === "modboard" && !isCurrentUserAdmin()) {
-                    showToast("ModBoard is restricted to administrators.");
-                    return;
-                }
+            if (secKey === "modboard" && !isCurrentUserAdmin()) {
+                showToast("ModBoard is restricted to administrators.");
+                return;
+            }
 
-                navigateToPrimarySection(secKey);
-            });
+            navigateToPrimarySection(secKey);
+        }
+
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+            btn.addEventListener("click", () => handleSidebarNavClick(btn));
         });
 
         window.addEventListener('message', (event) => {
@@ -875,6 +1041,7 @@
         // --- Games Catalog Loader ---
         let allGitHubGames = [];
         let isFetchingGames = false;
+        let latestTopClickedGames = [];
 
         function escapeGameHtml(str) {
             return String(str || "")
@@ -883,6 +1050,50 @@
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;");
         }
+
+        // Renders at most 3 most-clicked games on the Homepage (strictly non-clickable / preview only)
+        window.renderHomeTopGames = function(topList) {
+            if (Array.isArray(topList)) {
+                latestTopClickedGames = topList.slice(0, 3);
+            }
+            const container = document.getElementById("topClickedGamesGrid");
+            if (!container) return;
+
+            let displayList = latestTopClickedGames.slice(0, 3);
+            if (displayList.length === 0 && allGitHubGames.length > 0) {
+                displayList = allGitHubGames.slice(0, 3).map(g => ({
+                    fileName: g.fileName,
+                    displayName: g.displayName,
+                    clicks: 0
+                }));
+            }
+
+            if (displayList.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-5 text-center text-xs text-white/55">Play any game in the Play tab to see the top 3 most-clicked games here!</div>`;
+                return;
+            }
+
+            const rankBadges = ["#1 MOST PLAYED", "#2 POPULAR", "#3 TRENDING"];
+            container.innerHTML = displayList.slice(0, 3).map((game, idx) => `
+                <div
+                    aria-disabled="true"
+                    class="rounded-2xl bg-black/45 border border-pink-500/20 p-3.5 flex items-center justify-between gap-3 cursor-default select-none pointer-events-none"
+                >
+                    <div class="min-w-0">
+                        <span class="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-pink-500/15 border border-pink-400/30 text-pink-200 mb-1">
+                            ${rankBadges[idx] || `#${idx + 1}`}
+                        </span>
+                        <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeGameHtml(game.displayName)}</div>
+                        <div class="text-[10px] text-white/50 mt-0.5">
+                            ${game.clicks > 0 ? `${game.clicks.toLocaleString()} ${game.clicks === 1 ? "play" : "plays"}` : "Featured"} • Open in Play tab
+                        </div>
+                    </div>
+                    <div class="w-8 h-8 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-white/40 text-xs shrink-0" title="Cannot open from homepage">
+                        🔒
+                    </div>
+                </div>
+            `).join("");
+        };
 
         function renderGamesGrid(filterText = "") {
             const grid = document.getElementById("gamesGrid");
@@ -924,6 +1135,9 @@
                     const fileName = card.getAttribute("data-game-file");
                     const title = card.getAttribute("data-game-title");
                     if (!fileName) return;
+                    if (typeof window.recordJusticeGameClick === "function") {
+                        window.recordJusticeGameClick(fileName, title);
+                    }
                     showToast(`Launching ${title}...`);
                     try {
                         const gameHtml = await fetchGitHubFileRaw(`Games/${encodeURIComponent(fileName)}`);
