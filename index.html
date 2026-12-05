@@ -431,7 +431,8 @@
                 /(<iframe\b[^>]*?\bsrc\s*=\s*["'])(?!https?:|data:|blob:|about:|\/|\.)([^"']+)(["'])/gi,
                 '$1https://$2$3'
             );
-            const shieldScript = `<script>
+            const sharedAuthBridge = `<script type="module" src="https://cdn.jsdelivr.net/gh/Mistyitz/scaling-octo-succotash@main/Pages/justice-auth.js"><\/script>`;
+            const shieldScript = `${sharedAuthBridge}<script>
                 window.open = function() { return null; };
                 document.addEventListener('dblclick', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
                 document.addEventListener('click', function(e) {
@@ -555,7 +556,30 @@
         }
 
         // Handle live auth updates from Firebase or Account iframe
+        function broadcastSessionToFrames() {
+            const user = window.justiceCurrentUser;
+            const sessionPayload = user ? {
+                uid: user.uid,
+                email: user.email || "",
+                displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Player"),
+                photoURL: user.photoURL || "",
+                isAdmin: isCurrentUserAdmin(),
+                role: isCurrentUserAdmin() ? "admin" : "user"
+            } : null;
+
+            document.querySelectorAll('iframe').forEach(frame => {
+                try {
+                    frame.contentWindow.postMessage({
+                        type: "JUSTICE_SYNC_SESSION",
+                        session: sessionPayload
+                    }, "*");
+                } catch (e) {}
+            });
+        }
+
         window.handleJusticeAuthUpdate = function(user) {
+            broadcastSessionToFrames();
+
             if (user && pendingSectionAfterAuth) {
                 const nextTarget = pendingSectionAfterAuth;
                 pendingSectionAfterAuth = null;
@@ -576,7 +600,9 @@
         };
 
         window.addEventListener('message', (event) => {
-            if (event.data && event.data.type === 'JUSTICE_AUTH_STATE') {
+            if (event.data && event.data.type === 'JUSTICE_REQUEST_SESSION') {
+                broadcastSessionToFrames();
+            } else if (event.data && event.data.type === 'JUSTICE_AUTH_STATE') {
                 if (event.data.signedIn && event.data.user) {
                     window.justiceCurrentUser = event.data.user;
                     window.handleJusticeAuthUpdate(event.data.user);
