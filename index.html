@@ -184,9 +184,9 @@
                             autocomplete="off"
                             class="w-full pl-9 pr-8 py-1.5 text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/60 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition-all"
                         />
-                        <button id="clearSearchBtn" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-xs">✕</button>
+                        <button type="button" id="clearSearchBtn" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-xs">✕</button>
                     </div>
-                    <button id="refreshGamesBtn" title="Reload from GitHub" class="p-1.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/15 border border-pink-500/25 text-white transition-colors">
+                    <button type="button" id="refreshGamesBtn" title="Reload from GitHub" class="p-1.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/15 border border-pink-500/25 text-white transition-colors">
                         <svg class="w-4 h-4 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="23 4 23 10 17 10"></polyline>
                             <polyline points="1 20 1 14 7 14"></polyline>
@@ -278,9 +278,9 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const ADMIN_EMAILS = [
             "bcarter9@students.wcpss.net",
@@ -290,6 +290,15 @@
 
         function isAdminEmail(email) {
             return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
         }
 
         const firebaseConfig = {
@@ -302,7 +311,7 @@
         };
 
         const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
-        const fbApp = initializeApp(firebaseConfig);
+        const fbApp = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
         const fbAuth = getAuth(fbApp);
         const fbDb = getFirestore(fbApp);
 
@@ -312,6 +321,10 @@
         let unsubUserMod = null;
         let activeSection = "home";
         let allFetchedGames = [];
+        let isFetchingGames = false;
+        let currentSessionPayload = null;
+        window.justiceCurrentUser = null;
+        window.justiceAuthReady = false;
 
         // Typewriter Effect on Home
         const phrases = [
@@ -328,7 +341,7 @@
             if (!target) return;
             const currentPhrase = phrases[phraseIdx];
             if (isDeleting) {
-                charIdx--;
+                charIdx = Math.max(0, charIdx - 1);
                 target.textContent = currentPhrase.slice(0, charIdx);
                 if (charIdx <= 0) {
                     isDeleting = false;
@@ -338,7 +351,7 @@
                 }
                 setTimeout(runTypewriter, 28);
             } else {
-                charIdx++;
+                charIdx = Math.min(currentPhrase.length, charIdx + 1);
                 target.textContent = currentPhrase.slice(0, charIdx);
                 if (charIdx >= currentPhrase.length) {
                     isDeleting = true;
@@ -358,13 +371,55 @@
         const overlayTitle = document.getElementById("overlayTitle");
         let currentOverlaySection = null;
 
+        function broadcastSessionToFrames() {
+            document.querySelectorAll("iframe").forEach(frame => {
+                try {
+                    frame.contentWindow?.postMessage({
+                        type: "JUSTICE_SYNC_SESSION",
+                        session: currentSessionPayload
+                    }, "*");
+                } catch (e) {}
+            });
+        }
+
+        window.addEventListener("message", (event) => {
+            if (!event.data || typeof event.data !== "object") return;
+            if (event.data.type === "JUSTICE_REQUEST_SESSION") {
+                try {
+                    event.source?.postMessage({
+                        type: "JUSTICE_SYNC_SESSION",
+                        session: currentSessionPayload
+                    }, "*");
+                } catch (e) {}
+            } else if (event.data.type === "JUSTICE_AUTH_STATE") {
+                if (event.data.signedIn && event.data.user) {
+                    currentSessionPayload = event.data.user;
+                    broadcastSessionToFrames();
+                }
+            }
+        });
+
         function setActiveNavButton(sectionName) {
             navButtons.forEach(btn => {
                 const sec = btn.getAttribute("data-section");
+                const isModBtn = sec === "modboard";
                 if (sec === sectionName) {
-                    btn.classList.add("active", "bg-pink-500/15", "ring-1", "ring-pink-400/50", "shadow-[0_0_12px_rgba(244,114,182,0.25)]");
+                    if (isModBtn) {
+                        btn.classList.add("active", "bg-amber-500/25", "ring-1", "ring-amber-400/60", "shadow-[0_0_12px_rgba(251,191,36,0.25)]");
+                    } else {
+                        btn.classList.add("active", "bg-pink-500/15", "ring-1", "ring-pink-400/50", "shadow-[0_0_12px_rgba(244,114,182,0.25)]");
+                    }
                 } else {
-                    btn.classList.remove("active", "bg-pink-500/15", "ring-1", "ring-pink-400/50", "shadow-[0_0_12px_rgba(244,114,182,0.25)]");
+                    btn.classList.remove(
+                        "active",
+                        "bg-pink-500/15",
+                        "ring-1",
+                        "ring-pink-400/50",
+                        "shadow-[0_0_12px_rgba(244,114,182,0.25)]",
+                        "bg-amber-500/25",
+                        "ring-amber-400/60",
+                        "shadow-[0_0_12px_rgba(251,191,36,0.25)]"
+                    );
                 }
             });
         }
@@ -379,6 +434,14 @@
             iframe.className = "w-full h-full border-none bg-black";
             iframe.setAttribute("allowfullscreen", "true");
             iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen");
+            iframe.addEventListener("load", () => {
+                try {
+                    iframe.contentWindow?.postMessage({
+                        type: "JUSTICE_SYNC_SESSION",
+                        session: currentSessionPayload
+                    }, "*");
+                } catch (e) {}
+            });
             sectionEl.appendChild(iframe);
             sectionEl.dataset.loaded = "true";
         }
@@ -391,14 +454,23 @@
                 const iframe = document.createElement("iframe");
                 iframe.src = sectionName === "account" ? "Pages/account.html" : "Pages/settings.html";
                 iframe.className = "w-full h-full border-none bg-zinc-950";
+                iframe.addEventListener("load", () => {
+                    try {
+                        iframe.contentWindow?.postMessage({
+                            type: "JUSTICE_SYNC_SESSION",
+                            session: currentSessionPayload
+                        }, "*");
+                    } catch (e) {}
+                });
                 overlayBody.appendChild(iframe);
                 overlayModal.classList.remove("hidden");
                 return;
             }
 
             const user = window.justiceCurrentUser;
-            const userIsAdmin = user && isAdminEmail(user.email);
+            const userIsAdmin = Boolean(user && isAdminEmail(user.email));
             if (sectionName === "modboard" && !userIsAdmin) {
+                showSystemToast("ModBoard is restricted to administrators.");
                 return;
             }
 
@@ -425,7 +497,7 @@
                 }
             });
 
-            if (sectionName === "play" && allFetchedGames.length === 0) {
+            if (sectionName === "play" && allFetchedGames.length === 0 && !isFetchingGames) {
                 fetchGamesFromGitHub();
             }
         }
@@ -437,23 +509,47 @@
             });
         });
 
-        document.getElementById("overlayCloseBtn").addEventListener("click", () => {
+        function closeOverlayModal() {
             overlayModal.classList.add("hidden");
             overlayBody.innerHTML = "";
             currentOverlaySection = null;
+        }
+
+        document.getElementById("overlayCloseBtn").addEventListener("click", closeOverlayModal);
+
+        overlayModal.addEventListener("click", (e) => {
+            if (e.target === overlayModal) {
+                closeOverlayModal();
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !overlayModal.classList.contains("hidden")) {
+                closeOverlayModal();
+            }
         });
 
         document.getElementById("overlayReloadBtn").addEventListener("click", () => {
             const iframe = overlayBody.querySelector("iframe");
-            if (iframe) iframe.src = iframe.src;
+            if (iframe) {
+                const currentSrc = iframe.getAttribute("src");
+                if (currentSrc) iframe.setAttribute("src", currentSrc);
+            }
         });
 
         // Games Loader (Play Section)
         async function fetchGamesFromGitHub() {
+            if (isFetchingGames) return;
+            isFetchingGames = true;
+
             const statusEl = document.getElementById("gamesStatusMessage");
             const gridEl = document.getElementById("gamesGrid");
             const countBadge = document.getElementById("gamesCountBadge");
 
+            statusEl.innerHTML = `
+                <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
+                <p class="text-sm text-white">Fetching games from GitHub...</p>
+            `;
             statusEl.classList.remove("hidden");
             gridEl.classList.add("hidden");
             countBadge.textContent = "Loading...";
@@ -463,17 +559,21 @@
                 if (!res.ok) throw new Error(`GitHub API returned ${res.status}`);
                 const items = await res.json();
                 allFetchedGames = (Array.isArray(items) ? items : [])
-                    .filter(item => item.type === "file" && item.name.endsWith(".html"))
+                    .filter(item => item && item.type === "file" && typeof item.name === "string" && item.name.toLowerCase().endsWith(".html"))
                     .map(item => ({
                         name: item.name.replace(/\.html$/i, "").replace(/[-_]+/g, " "),
                         fileName: item.name,
-                        path: `Games/${item.name}`
+                        path: `Games/${encodeURIComponent(item.name)}`
                     }));
 
-                renderGamesGrid(allFetchedGames);
+                const q = (document.getElementById("gameSearchInput")?.value || "").trim().toLowerCase();
+                const filtered = q ? allFetchedGames.filter(g => g.name.toLowerCase().includes(q)) : allFetchedGames;
+                renderGamesGrid(filtered);
             } catch (err) {
-                statusEl.innerHTML = `<p class="text-xs sm:text-sm text-rose-300 font-medium">Unable to load games list (${err.message})</p>`;
+                statusEl.innerHTML = `<p class="text-xs sm:text-sm text-rose-300 font-medium">Unable to load games list (${escapeHtml(err.message)})</p>`;
                 countBadge.textContent = "0 games";
+            } finally {
+                isFetchingGames = false;
             }
         }
 
@@ -502,11 +602,18 @@
                     <div class="w-9 h-9 rounded-xl bg-pink-500/20 border border-pink-400/35 flex items-center justify-center text-pink-300 font-bold text-xs group-hover:scale-105 transition-transform">
                         ▶
                     </div>
-                    <div class="text-xs sm:text-sm font-bold text-white line-clamp-2">${game.name}</div>
+                    <div class="text-xs sm:text-sm font-bold text-white line-clamp-2">${escapeHtml(game.name)}</div>
                 `;
                 card.addEventListener("click", () => {
+                    currentOverlaySection = "game";
                     overlayTitle.textContent = game.name;
-                    overlayBody.innerHTML = `<iframe src="${game.path}" class="w-full h-full border-none bg-black" allowfullscreen></iframe>`;
+                    overlayBody.innerHTML = "";
+                    const iframe = document.createElement("iframe");
+                    iframe.src = game.path;
+                    iframe.className = "w-full h-full border-none bg-black";
+                    iframe.setAttribute("allowfullscreen", "true");
+                    iframe.setAttribute("allow", "autoplay; fullscreen; gamepad");
+                    overlayBody.appendChild(iframe);
                     overlayModal.classList.remove("hidden");
                 });
                 gridEl.appendChild(card);
@@ -542,11 +649,14 @@
 
         function applyPrivilegeRestrictions() {
             const user = window.justiceCurrentUser;
-            const userIsAdmin = user && isAdminEmail(user.email);
+            const userIsAdmin = Boolean(user && isAdminEmail(user.email));
             const modBtn = document.getElementById("navModBoardBtn");
 
             if (modBtn) {
                 modBtn.classList.toggle("hidden", !userIsAdmin);
+                if (!userIsAdmin && activeSection === "modboard") {
+                    openSection("home");
+                }
             }
 
             const appSections = ["play", "apps", "chat", "listen", "watch", "browse"];
@@ -576,34 +686,47 @@
             const modRef = doc(fbDb, "artifacts", appId, "public", "data", "system", "moderation");
             let lastSeenAlertId = null;
 
-            unsubGlobalMod = onSnapshot(modRef, (snap) => {
-                globalModState = snap.exists() ? snap.data() : { disabledApps: {}, updateLog: {} };
-                applyPrivilegeRestrictions();
+            unsubGlobalMod = onSnapshot(
+                modRef,
+                (snap) => {
+                    globalModState = snap.exists() ? snap.data() : { disabledApps: {}, updateLog: {} };
+                    applyPrivilegeRestrictions();
 
-                const log = globalModState.updateLog;
-                if (log && log.enabled && log.versionId) {
-                    const seenKey = `justice_seen_upd_${log.versionId}`;
-                    if (!localStorage.getItem(seenKey)) {
-                        document.getElementById("updateLogVersionBadge").textContent = log.versionTag || "UPDATE";
-                        document.getElementById("updateLogTitle").textContent = log.title || "What's New on JUSTICE+";
-                        document.getElementById("updateLogBody").textContent = log.body || "";
-                        document.getElementById("updateLogModal").classList.remove("hidden");
-                        document.getElementById("dismissUpdateLogBtn").onclick = () => {
-                            localStorage.setItem(seenKey, "1");
-                            document.getElementById("updateLogModal").classList.add("hidden");
-                        };
-                    }
-                }
+                    const log = globalModState.updateLog;
+                    if (log && log.enabled && log.versionId) {
+                        const seenKey = `justice_seen_upd_${log.versionId}`;
+                        let alreadySeen = false;
+                        try {
+                            alreadySeen = Boolean(localStorage.getItem(seenKey));
+                        } catch (e) {}
 
-                const alertObj = globalModState.liveAlert;
-                if (alertObj && alertObj.id && alertObj.id !== lastSeenAlertId) {
-                    const isFresh = (Date.now() - (alertObj.sentAtMs || 0)) < 15000;
-                    lastSeenAlertId = alertObj.id;
-                    if (isFresh && alertObj.text) {
-                        showSystemToast(`📢 ${alertObj.text}`);
+                        if (!alreadySeen) {
+                            document.getElementById("updateLogVersionBadge").textContent = log.versionTag || "UPDATE";
+                            document.getElementById("updateLogTitle").textContent = log.title || "What's New on JUSTICE+";
+                            document.getElementById("updateLogBody").textContent = log.body || "";
+                            document.getElementById("updateLogModal").classList.remove("hidden");
+                            document.getElementById("dismissUpdateLogBtn").onclick = () => {
+                                try {
+                                    localStorage.setItem(seenKey, "1");
+                                } catch (e) {}
+                                document.getElementById("updateLogModal").classList.add("hidden");
+                            };
+                        }
                     }
+
+                    const alertObj = globalModState.liveAlert;
+                    if (alertObj && alertObj.id && alertObj.id !== lastSeenAlertId) {
+                        const isFresh = (Date.now() - (alertObj.sentAtMs || 0)) < 15000;
+                        lastSeenAlertId = alertObj.id;
+                        if (isFresh && alertObj.text) {
+                            showSystemToast(`📢 ${alertObj.text}`);
+                        }
+                    }
+                },
+                (err) => {
+                    console.warn("Global moderation listener paused:", err.message);
                 }
-            });
+            );
         }
 
         function attachUserModListener(uid) {
@@ -617,41 +740,63 @@
                 return;
             }
             const userRef = doc(fbDb, "artifacts", appId, "users", uid, "profile", "main");
-            unsubUserMod = onSnapshot(userRef, (snap) => {
-                const data = snap.exists() ? snap.data() : {};
-                userModState = {
-                    banned: Boolean(data.banned),
-                    banReason: data.banReason || "",
-                    disabledApps: data.disabledApps || {}
-                };
-                applyPrivilegeRestrictions();
-            });
+            unsubUserMod = onSnapshot(
+                userRef,
+                (snap) => {
+                    const data = snap.exists() ? snap.data() : {};
+                    userModState = {
+                        banned: Boolean(data.banned),
+                        banReason: data.banReason || "",
+                        disabledApps: data.disabledApps || {}
+                    };
+                    applyPrivilegeRestrictions();
+                },
+                (err) => {
+                    console.warn("User moderation listener paused:", err.message);
+                }
+            );
         }
 
         document.getElementById("bannedSignOutBtn").addEventListener("click", async () => {
             try {
                 await signOut(fbAuth);
-            } catch (e) {}
+            } catch (e) {
+                console.warn("Sign out error:", e);
+            }
         });
 
         onAuthStateChanged(fbAuth, async (user) => {
             window.justiceAuthReady = true;
             window.justiceCurrentUser = user || null;
+
             if (user) {
                 const emailLower = (user.email || "").trim().toLowerCase();
                 const isAdmin = ADMIN_EMAILS.includes(emailLower);
                 const profileRef = doc(fbDb, "artifacts", appId, "users", user.uid, "profile", "main");
                 const chipRef = doc(fbDb, "artifacts", appId, "public", "data", "users_directory", user.uid);
 
+                let existing = {};
                 try {
                     const profSnap = await getDoc(profileRef);
-                    const existing = profSnap.exists() ? profSnap.data() : {};
-                    const lockedDisplayName = (existing.setupComplete && existing.displayName)
-                        ? existing.displayName
-                        : (existing.displayName || user.displayName || (user.email ? user.email.split("@")[0] : "Player"));
+                    if (profSnap.exists()) existing = profSnap.data() || {};
+                } catch (e) {}
 
-                    // Delete previous directory chip and replace with a newly updated chip on every login
-                    try { await deleteDoc(chipRef); } catch (e) {}
+                const lockedDisplayName = (existing.setupComplete && existing.displayName)
+                    ? existing.displayName
+                    : (existing.displayName || user.displayName || (user.email ? user.email.split("@")[0] : "Player"));
+
+                currentSessionPayload = {
+                    uid: user.uid,
+                    email: user.email || "",
+                    displayName: lockedDisplayName,
+                    photoURL: user.photoURL || existing.photoURL || "",
+                    isAdmin,
+                    role: isAdmin ? "admin" : "user",
+                    preferences: existing.preferences || {},
+                    connectedApps: existing.connectedApps || {}
+                };
+
+                try {
                     await setDoc(chipRef, {
                         uid: user.uid,
                         email: user.email || "",
@@ -668,9 +813,13 @@
                         chipUpdatedAtMs: Date.now(),
                         lastLoginMs: Date.now(),
                         updatedAt: serverTimestamp()
-                    });
+                    }, { merge: true });
                 } catch (e) {}
+            } else {
+                currentSessionPayload = null;
             }
+
+            broadcastSessionToFrames();
             attachGlobalModListener();
             attachUserModListener(user ? user.uid : null);
             applyPrivilegeRestrictions();
