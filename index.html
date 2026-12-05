@@ -232,6 +232,34 @@
         </div>
     </div>
 
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
+            authDomain: "justice-58f2f.firebaseapp.com",
+            projectId: "justice-58f2f",
+            storageBucket: "justice-58f2f.firebasestorage.app",
+            messagingSenderId: "797966299171",
+            appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
+        };
+
+        const fbApp = initializeApp(firebaseConfig);
+        const fbAuth = getAuth(fbApp);
+
+        window.justiceAuthReady = false;
+        window.justiceCurrentUser = null;
+
+        onAuthStateChanged(fbAuth, (user) => {
+            window.justiceAuthReady = true;
+            window.justiceCurrentUser = user || null;
+            if (typeof window.handleJusticeAuthUpdate === "function") {
+                window.handleJusticeAuthUpdate(user || null);
+            }
+        });
+    </script>
+
     <script>
         // --- GitHub Repository Base Configuration ---
         const GITHUB_RAW_BASE = "https://raw.githubusercontent.com/Mistyitz/scaling-octo-succotash/main/";
@@ -315,8 +343,24 @@
             settings: { title: "Settings", repoPath: "Pages/Settings.html" }
         };
 
+        const ADMIN_EMAILS = [
+            "bcarter9@students.wcpss.net",
+            "pointberry8@gmail.com",
+            "b633003649@gmail.com"
+        ];
+
         let activeOverlayKey = null;
+        let pendingSectionAfterAuth = null;
         let gamesLoaded = false;
+
+        function isUserSignedIn() {
+            return Boolean(window.justiceCurrentUser);
+        }
+
+        function isCurrentUserAdmin() {
+            const email = window.justiceCurrentUser?.email;
+            return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
+        }
 
         // --- Security Shield, Protocol Fixer & Controlled Game Tab Opener ---
         const nativeWindowOpen = window.open.bind(window);
@@ -449,9 +493,15 @@
 
                 const doc = iframe.contentDocument || iframe.contentWindow.document;
                 doc.open();
-                doc.write(injectShieldIntoHtml(rawHtml));
-                doc.close();
-                attachSecurityShield(doc);
+                // Account & Settings need popup auth (Google/Apple Sign-In), so only apply double-click/link shield, not window.open block
+                if (key === 'account' || key === 'settings') {
+                    doc.write(rawHtml);
+                    doc.close();
+                } else {
+                    doc.write(injectShieldIntoHtml(rawHtml));
+                    doc.close();
+                    attachSecurityShield(doc);
+                }
             } catch (err) {
                 overlayBody.innerHTML = `
                     <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
@@ -469,6 +519,7 @@
             overlayModal.classList.add('hidden');
             overlayBody.innerHTML = "";
             activeOverlayKey = null;
+            pendingSectionAfterAuth = null;
 
             buttons.forEach(b => {
                 if (OVERLAY_CONFIG[b.getAttribute('data-section')]) {
@@ -477,6 +528,64 @@
                 }
             });
         }
+
+        function navigateToPrimarySection(target) {
+            const btn = document.querySelector(`.nav-btn[data-section="${target}"]`);
+            if (!btn) return;
+
+            buttons.forEach(b => {
+                b.classList.remove('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+                b.classList.add('hover:bg-pink-500/10');
+            });
+
+            btn.classList.add('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+            btn.classList.remove('hover:bg-pink-500/10');
+
+            sections.forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`section-${target}`);
+            if (activeSec) {
+                activeSec.classList.remove('hidden');
+
+                if (target === 'play' && !gamesLoaded) {
+                    loadGamesFromGitHub();
+                } else if (activeSec.hasAttribute('data-github-path') && !loadedRemoteSections.has(target)) {
+                    loadGitHubPageSection(target, activeSec);
+                }
+            }
+        }
+
+        // Handle live auth updates from Firebase or Account iframe
+        window.handleJusticeAuthUpdate = function(user) {
+            if (user && pendingSectionAfterAuth) {
+                const nextTarget = pendingSectionAfterAuth;
+                pendingSectionAfterAuth = null;
+                closeOverlayPage();
+                if (OVERLAY_CONFIG[nextTarget]) {
+                    openOverlayPage(nextTarget);
+                } else {
+                    navigateToPrimarySection(nextTarget);
+                }
+            } else if (!user) {
+                // If user signs out while viewing a protected app, return to Home
+                const currentActiveBtn = document.querySelector('.nav-btn.active[data-section]');
+                const currentSection = currentActiveBtn ? currentActiveBtn.getAttribute('data-section') : 'home';
+                if (currentSection !== 'home' && currentSection !== 'account') {
+                    navigateToPrimarySection('home');
+                }
+            }
+        };
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'JUSTICE_AUTH_STATE') {
+                if (event.data.signedIn && event.data.user) {
+                    window.justiceCurrentUser = event.data.user;
+                    window.handleJusticeAuthUpdate(event.data.user);
+                } else {
+                    window.justiceCurrentUser = null;
+                    window.handleJusticeAuthUpdate(null);
+                }
+            }
+        });
 
         overlayCloseBtn.addEventListener('click', closeOverlayPage);
         overlayReloadBtn.addEventListener('click', () => {
@@ -493,6 +602,14 @@
             btn.addEventListener('click', () => {
                 const target = btn.getAttribute('data-section');
 
+                // Always allow Home and Account without requiring sign-in
+                if (target !== 'home' && target !== 'account' && !isUserSignedIn()) {
+                    pendingSectionAfterAuth = target;
+                    showToast("Sign in or set up your account to open this application.");
+                    openOverlayPage('account');
+                    return;
+                }
+
                 // If Account or Settings is clicked, toggle it as an iframe overlay over the current open page
                 if (OVERLAY_CONFIG[target]) {
                     if (activeOverlayKey === target) {
@@ -506,25 +623,7 @@
                 // Close any open overlay when switching primary pages
                 if (activeOverlayKey) closeOverlayPage();
 
-                buttons.forEach(b => {
-                    b.classList.remove('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
-                    b.classList.add('hover:bg-pink-500/10');
-                });
-
-                btn.classList.add('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
-                btn.classList.remove('hover:bg-pink-500/10');
-
-                sections.forEach(sec => sec.classList.add('hidden'));
-                const activeSec = document.getElementById(`section-${target}`);
-                if (activeSec) {
-                    activeSec.classList.remove('hidden');
-
-                    if (target === 'play' && !gamesLoaded) {
-                        loadGamesFromGitHub();
-                    } else if (activeSec.hasAttribute('data-github-path') && !loadedRemoteSections.has(target)) {
-                        loadGitHubPageSection(target, activeSec);
-                    }
-                }
+                navigateToPrimarySection(target);
             });
         });
 
