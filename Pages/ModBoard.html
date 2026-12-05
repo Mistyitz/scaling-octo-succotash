@@ -897,22 +897,114 @@
         document.getElementById("userSearchInput").addEventListener("input", renderUsersList);
         document.getElementById("refreshUsersBtn").addEventListener("click", subscribeAllUsers);
 
-        // Auth Verification Gate
-        onAuthStateChanged(auth, async (user) => {
+        let consoleBooted = false;
+        let authCheckFallbackTimer = null;
+
+        function activateAdminConsole(emailLabel) {
+            clearTimeout(authCheckFallbackTimer);
             document.getElementById("loadingScreen").classList.add("hidden");
-            if (!user || !isAdminEmail(user.email)) {
-                document.getElementById("adminConsole").classList.add("hidden");
-                document.getElementById("unauthorizedScreen").classList.remove("hidden");
+            document.getElementById("unauthorizedScreen").classList.add("hidden");
+            document.getElementById("adminConsole").classList.remove("hidden");
+            document.getElementById("adminIdentityLabel").textContent = `Signed in as ${emailLabel} • Live Firestore Control`;
+
+            if (!consoleBooted) {
+                consoleBooted = true;
+                subscribeAllUsers();
+                subscribeGlobalModeration();
+                subscribeChatModeration();
+            }
+        }
+
+        function showUnauthorizedState() {
+            consoleBooted = false;
+            document.getElementById("loadingScreen").classList.add("hidden");
+            document.getElementById("adminConsole").classList.add("hidden");
+            document.getElementById("unauthorizedScreen").classList.remove("hidden");
+        }
+
+        function evaluateAdminAccess(candidateUser) {
+            // 1. Check direct user argument or live Firebase auth.currentUser
+            const liveUser = candidateUser || auth.currentUser;
+            if (liveUser && isAdminEmail(liveUser.email)) {
+                activateAdminConsole(liveUser.email);
+                return true;
+            }
+
+            // 2. Check parent window's live session (when embedded inside index.html)
+            try {
+                const parentUser = window.parent?.justiceCurrentUser;
+                if (parentUser && isAdminEmail(parentUser.email)) {
+                    activateAdminConsole(parentUser.email);
+                    return true;
+                }
+            } catch (e) {}
+
+            // 3. Check shared JusticeAuth bridge if loaded
+            if (window.JusticeAuth?.isAdmin?.()) {
+                const bridgedUser = window.JusticeAuth.getUser();
+                activateAdminConsole(bridgedUser?.email || "Administrator");
+                return true;
+            }
+
+            // 4. Check saved 365-day session cookie / backup in localStorage
+            try {
+                const rawBackup = localStorage.getItem("justice_plus_session_backup");
+                if (rawBackup) {
+                    const parsed = JSON.parse(rawBackup);
+                    if (parsed && isAdminEmail(parsed.email)) {
+                        activateAdminConsole(parsed.email);
+                        return true;
+                    }
+                }
+            } catch (e) {}
+
+            return false;
+        }
+
+        // Listen for live session broadcasts from parent index.html
+        window.addEventListener("message", (event) => {
+            if (event.data && event.data.type === "JUSTICE_SYNC_SESSION") {
+                if (event.data.session && isAdminEmail(event.data.session.email)) {
+                    activateAdminConsole(event.data.session.email);
+                } else if (!event.data.session && !auth.currentUser) {
+                    showUnauthorizedState();
+                }
+            }
+        });
+
+        // Re-verify immediately whenever the browser tab or iframe regains focus/visibility
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) {
+                evaluateAdminAccess(auth.currentUser);
+            }
+        });
+        window.addEventListener("focus", () => {
+            evaluateAdminAccess(auth.currentUser);
+        });
+
+        // Request an immediate session sync from parent index.html
+        try {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "JUSTICE_REQUEST_SESSION" }, "*");
+            }
+        } catch (e) {}
+
+        // Perform an immediate synchronous check before waiting on async Firebase auth
+        const immediatelyVerified = evaluateAdminAccess(null);
+
+        // Auth Verification Gate
+        onAuthStateChanged(auth, (user) => {
+            if (evaluateAdminAccess(user)) {
                 return;
             }
 
-            document.getElementById("unauthorizedScreen").classList.add("hidden");
-            document.getElementById("adminConsole").classList.remove("hidden");
-            document.getElementById("adminIdentityLabel").textContent = `Signed in as ${user.email} • Live Firestore Control`;
-
-            subscribeAllUsers();
-            subscribeGlobalModeration();
-            subscribeChatModeration();
+            // Give Firebase & parent frame a brief window to finish restoring persisted auth before locking out
+            clearTimeout(authCheckFallbackTimer);
+            authCheckFallbackTimer = setTimeout(() => {
+                if (!evaluateAdminAccess(auth.currentUser)) {
+                    showUnauthorizedState();
+                }
+            }, 1500);
         });
     </script>
 </body>
