@@ -115,6 +115,14 @@
                     <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
                 </svg>
             </button>
+
+            <!-- ADMIN ONLY: MODBOARD -->
+            <button id="navModBoardBtn" data-section="modboard" title="ModBoard (Admin)" aria-label="ModBoard" class="nav-btn hidden group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="M9 12l2 2 4-4" />
+                </svg>
+            </button>
         </div>
 
         <!-- Lower Account & Settings Group -->
@@ -203,7 +211,44 @@
         <section id="section-listen" data-github-path="Pages/SongSparrow.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
         <section id="section-watch" data-github-path="Pages/Watch.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
         <section id="section-browse" data-github-path="Pages/Browser.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
+        <section id="section-modboard" data-github-path="Pages/ModBoard.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
     </main>
+
+    <!-- Broadcast Update Log Modal (Shown to users when enabled in ModBoard) -->
+    <div id="updateLogModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-3xl bg-zinc-950/95 border border-pink-500/35 shadow-[0_0_50px_rgba(244,114,182,0.28)] overflow-hidden">
+            <div class="px-6 py-4 bg-gradient-to-r from-pink-500/20 to-amber-500/15 border-b border-pink-500/25 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2.5 py-0.5 rounded-full bg-pink-500/25 border border-pink-400/50 text-[10px] font-bold uppercase tracking-wider text-pink-200" id="updateLogVersionBadge">UPDATE</span>
+                    <h3 id="updateLogTitle" class="text-base sm:text-lg font-extrabold text-white">What's New on JUSTICE+</h3>
+                </div>
+            </div>
+            <div class="p-6 space-y-4">
+                <div id="updateLogBody" class="text-xs sm:text-sm text-white/85 leading-relaxed whitespace-pre-wrap max-h-64 overflow-y-auto custom-scrollbar"></div>
+                <div class="pt-2 flex justify-end">
+                    <button id="dismissUpdateLogBtn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-xs sm:text-sm font-bold text-white shadow-[0_0_20px_rgba(244,114,182,0.35)] transition-all">
+                        Got It
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banned Account Lockout Screen -->
+    <div id="bannedLockoutScreen" class="hidden fixed inset-0 z-[70] bg-black/95 backdrop-blur-xl flex items-center justify-center p-6">
+        <div class="w-full max-w-md rounded-3xl bg-rose-950/30 border border-rose-500/40 p-8 text-center shadow-[0_0_50px_rgba(244,63,94,0.25)] space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-300 text-2xl font-black">
+                !
+            </div>
+            <h2 class="text-2xl font-black text-white">Account Suspended</h2>
+            <p id="bannedReasonText" class="text-xs sm:text-sm text-rose-200/85 leading-relaxed">
+                Your access to JUSTICE+ has been restricted by an administrator.
+            </p>
+            <button id="bannedSignOutBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/40 text-xs sm:text-sm font-semibold text-white transition-all">
+                Sign Out
+            </button>
+        </div>
+    </div>
 
     <!-- Overlay Iframe Modal for Account & Settings (covers current open page) -->
     <div id="overlayModal" class="hidden fixed inset-0 z-40 pl-10 sm:pl-11 bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
@@ -234,7 +279,8 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
@@ -245,15 +291,67 @@
             appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
         };
 
+        const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
         const fbApp = initializeApp(firebaseConfig);
         const fbAuth = getAuth(fbApp);
+        const fbDb = getFirestore(fbApp);
 
         window.justiceAuthReady = false;
         window.justiceCurrentUser = null;
+        window.justiceUserDocData = null;
+        window.justiceGlobalSettings = null;
+
+        let unsubUserDoc = null;
+        let unsubGlobalDoc = null;
+        let lastBroadcastToastId = null;
+
+        document.getElementById("bannedSignOutBtn")?.addEventListener("click", async () => {
+            try { await signOut(fbAuth); } catch (e) {}
+            document.getElementById("bannedLockoutScreen")?.classList.add("hidden");
+        });
+
+        function attachGlobalModListener() {
+            if (unsubGlobalDoc) unsubGlobalDoc();
+            const globalRef = doc(fbDb, "artifacts", appId, "public", "data", "system", "moderation");
+            unsubGlobalDoc = onSnapshot(globalRef, (snap) => {
+                window.justiceGlobalSettings = snap.exists() ? snap.data() : {};
+                if (typeof window.applyJusticeModerationState === "function") {
+                    window.applyJusticeModerationState();
+                }
+                const alertObj = window.justiceGlobalSettings?.liveAlert;
+                if (alertObj && alertObj.id && alertObj.id !== lastBroadcastToastId && alertObj.text) {
+                    const isFirstLoad = lastBroadcastToastId === null;
+                    lastBroadcastToastId = alertObj.id;
+                    if (!isFirstLoad && typeof showToast === "function") {
+                        showToast("📢 " + alertObj.text);
+                    }
+                }
+            }, () => {});
+        }
+
+        function attachUserModListener(uid) {
+            if (unsubUserDoc) unsubUserDoc();
+            if (!uid) {
+                window.justiceUserDocData = null;
+                if (typeof window.applyJusticeModerationState === "function") {
+                    window.applyJusticeModerationState();
+                }
+                return;
+            }
+            const userRef = doc(fbDb, "artifacts", appId, "users", uid, "profile", "main");
+            unsubUserDoc = onSnapshot(userRef, (snap) => {
+                window.justiceUserDocData = snap.exists() ? snap.data() : {};
+                if (typeof window.applyJusticeModerationState === "function") {
+                    window.applyJusticeModerationState();
+                }
+            }, () => {});
+        }
 
         onAuthStateChanged(fbAuth, (user) => {
             window.justiceAuthReady = true;
             window.justiceCurrentUser = user || null;
+            attachGlobalModListener();
+            attachUserModListener(user ? user.uid : null);
             if (typeof window.handleJusticeAuthUpdate === "function") {
                 window.handleJusticeAuthUpdate(user || null);
             }
@@ -361,6 +459,89 @@
             const email = window.justiceCurrentUser?.email;
             return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
         }
+
+        const CONTROLLABLE_SECTIONS = ["play", "apps", "chat", "listen", "watch", "browse"];
+
+        window.applyJusticeModerationState = function() {
+            const user = window.justiceCurrentUser;
+            const admin = isCurrentUserAdmin();
+            const userDoc = window.justiceUserDocData || {};
+            const globalCfg = window.justiceGlobalSettings || {};
+
+            // 1. Show or hide the Admin-Only ModBoard sidebar button
+            const modBtn = document.getElementById("navModBoardBtn");
+            if (modBtn) {
+                if (user && admin) {
+                    modBtn.classList.remove("hidden");
+                } else {
+                    modBtn.classList.add("hidden");
+                    const activeBtn = document.querySelector(".nav-btn.active[data-section]");
+                    if (activeBtn && activeBtn.getAttribute("data-section") === "modboard") {
+                        navigateToPrimarySection("home");
+                    }
+                }
+            }
+
+            // 2. Enforce Ban Lockout (Admins cannot be locked out)
+            const banScreen = document.getElementById("bannedLockoutScreen");
+            if (user && !admin && userDoc.banned === true) {
+                const reasonEl = document.getElementById("bannedReasonText");
+                if (reasonEl) {
+                    reasonEl.textContent = userDoc.banReason
+                        ? `Reason: ${userDoc.banReason}`
+                        : "Your access to JUSTICE+ has been suspended by an administrator.";
+                }
+                banScreen?.classList.remove("hidden");
+                return;
+            } else {
+                banScreen?.classList.add("hidden");
+            }
+
+            // 3. Enforce Universal & Per-User App Privileges (Admins bypass locks)
+            const globalDisabled = globalCfg.disabledApps || {};
+            const userDisabled = userDoc.disabledApps || {};
+            const currentActiveBtn = document.querySelector(".nav-btn.active[data-section]");
+            const currentSec = currentActiveBtn ? currentActiveBtn.getAttribute("data-section") : "home";
+
+            CONTROLLABLE_SECTIONS.forEach(secKey => {
+                const btn = document.querySelector(`.nav-btn[data-section="${secKey}"]`);
+                if (!btn) return;
+                const isLocked = !admin && Boolean(globalDisabled[secKey] || userDisabled[secKey]);
+                if (isLocked) {
+                    btn.classList.add("hidden");
+                    if (currentSec === secKey) {
+                        navigateToPrimarySection("home");
+                        showToast(`Access to ${secKey.toUpperCase()} has been restricted.`);
+                    }
+                } else {
+                    btn.classList.remove("hidden");
+                }
+            });
+
+            // 4. Flash Update Log Modal on Login if Enabled by Admin
+            const updateLog = globalCfg.updateLog;
+            const updateModal = document.getElementById("updateLogModal");
+            if (user && updateLog && updateLog.enabled && updateLog.body) {
+                const versionKey = String(updateLog.versionId || updateLog.updatedAtMs || "v1");
+                const seenStorageKey = `justice_seen_update_${user.uid}_${versionKey}`;
+                if (!localStorage.getItem(seenStorageKey)) {
+                    document.getElementById("updateLogVersionBadge").textContent = updateLog.versionTag || "UPDATE";
+                    document.getElementById("updateLogTitle").textContent = updateLog.title || "What's New on JUSTICE+";
+                    document.getElementById("updateLogBody").textContent = updateLog.body;
+                    updateModal?.classList.remove("hidden");
+
+                    const dismissBtn = document.getElementById("dismissUpdateLogBtn");
+                    if (dismissBtn) {
+                        dismissBtn.onclick = () => {
+                            localStorage.setItem(seenStorageKey, "1");
+                            updateModal?.classList.add("hidden");
+                        };
+                    }
+                }
+            } else {
+                updateModal?.classList.add("hidden");
+            }
+        };
 
         // --- Security Shield, Protocol Fixer & Controlled Game Tab Opener ---
         const nativeWindowOpen = window.open.bind(window);
@@ -579,6 +760,9 @@
 
         window.handleJusticeAuthUpdate = function(user) {
             broadcastSessionToFrames();
+            if (typeof window.applyJusticeModerationState === "function") {
+                window.applyJusticeModerationState();
+            }
 
             if (user && pendingSectionAfterAuth) {
                 const nextTarget = pendingSectionAfterAuth;
@@ -627,6 +811,12 @@
         buttons.forEach(btn => {
             btn.addEventListener('click', () => {
                 const target = btn.getAttribute('data-section');
+
+                // Protect ModBoard strictly for admins
+                if (target === 'modboard' && !isCurrentUserAdmin()) {
+                    showToast("Admin access required.");
+                    return;
+                }
 
                 // Always allow Home and Account without requiring sign-in
                 if (target !== 'home' && target !== 'account' && !isUserSignedIn()) {
