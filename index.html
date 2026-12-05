@@ -28,10 +28,18 @@
             display: inline-block;
             width: 2px;
             height: 1.15em;
-            background-color: #f472b6;
+            background-color: #ffffff;
             margin-left: 4px;
             vertical-align: -0.18em;
             animation: blinkCursor 0.85s infinite;
+        }
+        * {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        input, textarea {
+            -webkit-user-select: text;
+            user-select: text;
         }
     </style>
 </head>
@@ -107,6 +115,14 @@
                     <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
                 </svg>
             </button>
+
+            <!-- ADMIN ONLY: MODBOARD -->
+            <button id="navModBoardBtn" data-section="modboard" title="ModBoard (Admin)" aria-label="ModBoard" class="nav-btn hidden group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="M9 12l2 2 4-4" />
+                </svg>
+            </button>
         </div>
 
         <!-- Lower Account & Settings Group -->
@@ -135,10 +151,10 @@
         <!-- HOME SECTION -->
         <section id="section-home" class="page-section w-full h-full flex items-center justify-center p-6">
             <div class="text-center max-w-3xl mx-auto">
-                <h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter bg-gradient-to-br from-white via-pink-100 to-pink-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(244,114,182,0.25)]">
+                <h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.2)]">
                     JUSTICE+
                 </h1>
-                <p class="mt-4 sm:mt-5 text-base sm:text-xl md:text-2xl font-light tracking-wide text-pink-200/90 min-h-[2rem]">
+                <p class="mt-4 sm:mt-5 text-base sm:text-xl md:text-2xl font-light tracking-wide text-white min-h-[2rem]">
                     <span id="typewriter-text"></span><span class="typewriter-cursor" aria-hidden="true"></span>
                 </p>
             </div>
@@ -151,8 +167,8 @@
             <header class="sticky top-0 z-30 w-full bg-black/55 backdrop-blur-xl border-b border-pink-500/20 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
                     <span class="inline-block w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.8)]"></span>
-                    <h2 class="text-sm font-semibold tracking-wider uppercase text-pink-300/90">Games</h2>
-                    <span id="gamesCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-300">Loading...</span>
+                    <h2 class="text-sm font-semibold tracking-wider uppercase text-white">Games</h2>
+                    <span id="gamesCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pink-500/15 border border-pink-500/30 text-white">Loading...</span>
                 </div>
 
                 <div class="flex items-center gap-2 flex-1 sm:max-w-md">
@@ -166,12 +182,12 @@
                             id="gameSearchInput"
                             placeholder="Search games..."
                             autocomplete="off"
-                            class="w-full pl-9 pr-8 py-1.5 text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/40 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition-all"
+                            class="w-full pl-9 pr-8 py-1.5 text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/60 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition-all"
                         />
-                        <button id="clearSearchBtn" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-pink-400 text-xs">✕</button>
+                        <button id="clearSearchBtn" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-xs">✕</button>
                     </div>
-                    <button id="refreshGamesBtn" title="Reload from GitHub" class="p-1.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/15 border border-pink-500/25 text-pink-300 transition-colors">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button id="refreshGamesBtn" title="Reload from GitHub" class="p-1.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/15 border border-pink-500/25 text-white transition-colors">
+                        <svg class="w-4 h-4 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="23 4 23 10 17 10"></polyline>
                             <polyline points="1 20 1 14 7 14"></polyline>
                             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
@@ -184,7 +200,7 @@
             <div class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6">
                 <div id="gamesStatusMessage" class="flex flex-col items-center justify-center py-20 text-center">
                     <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
-                    <p class="text-sm text-white/60">Fetching games from GitHub...</p>
+                    <p class="text-sm text-white">Fetching games from GitHub...</p>
                 </div>
                 <div id="gamesGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"></div>
             </div>
@@ -195,9 +211,165 @@
         <section id="section-listen" data-github-path="Pages/SongSparrow.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
         <section id="section-watch" data-github-path="Pages/Watch.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
         <section id="section-browse" data-github-path="Pages/Browser.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
-        <section id="section-account" class="page-section hidden w-full h-full"></section>
-        <section id="section-settings" class="page-section hidden w-full h-full"></section>
+        <section id="section-modboard" data-github-path="Pages/ModBoard.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
     </main>
+
+    <!-- Broadcast Update Log Modal (Shown to users when enabled in ModBoard) -->
+    <div id="updateLogModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-3xl bg-zinc-950/95 border border-pink-500/35 shadow-[0_0_50px_rgba(244,114,182,0.28)] overflow-hidden">
+            <div class="px-6 py-4 bg-gradient-to-r from-pink-500/20 to-amber-500/15 border-b border-pink-500/25 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2.5 py-0.5 rounded-full bg-pink-500/25 border border-pink-400/50 text-[10px] font-bold uppercase tracking-wider text-pink-200" id="updateLogVersionBadge">UPDATE</span>
+                    <h3 id="updateLogTitle" class="text-base sm:text-lg font-extrabold text-white">What's New on JUSTICE+</h3>
+                </div>
+            </div>
+            <div class="p-6 space-y-4">
+                <div id="updateLogBody" class="text-xs sm:text-sm text-white/85 leading-relaxed whitespace-pre-wrap max-h-64 overflow-y-auto custom-scrollbar"></div>
+                <div class="pt-2 flex justify-end">
+                    <button id="dismissUpdateLogBtn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-xs sm:text-sm font-bold text-white shadow-[0_0_20px_rgba(244,114,182,0.35)] transition-all">
+                        Got It
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banned Account Lockout Screen -->
+    <div id="bannedLockoutScreen" class="hidden fixed inset-0 z-[70] bg-black/95 backdrop-blur-xl flex items-center justify-center p-6">
+        <div class="w-full max-w-md rounded-3xl bg-rose-950/30 border border-rose-500/40 p-8 text-center shadow-[0_0_50px_rgba(244,63,94,0.25)] space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-300 text-2xl font-black">
+                !
+            </div>
+            <h2 class="text-2xl font-black text-white">Account Suspended</h2>
+            <p id="bannedReasonText" class="text-xs sm:text-sm text-rose-200/85 leading-relaxed">
+                Your access to JUSTICE+ has been restricted by an administrator.
+            </p>
+            <button id="bannedSignOutBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/40 text-xs sm:text-sm font-semibold text-white transition-all">
+                Sign Out
+            </button>
+        </div>
+    </div>
+
+    <!-- Overlay Iframe Modal for Account & Settings (covers current open page) -->
+    <div id="overlayModal" class="hidden fixed inset-0 z-40 pl-10 sm:pl-11 bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+        <div class="relative w-full h-full max-w-5xl max-h-[90vh] rounded-2xl overflow-hidden bg-zinc-950/90 border border-pink-500/30 shadow-[0_0_40px_rgba(244,114,182,0.2)] flex flex-col">
+            <!-- Overlay Top Bar -->
+            <div class="flex items-center justify-between px-4 py-2.5 bg-black/60 border-b border-pink-500/20">
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.8)]"></span>
+                    <span id="overlayTitle" class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-pink-300">Overlay</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="overlayReloadBtn" type="button" title="Reload" class="p-1.5 rounded-lg bg-white/[0.06] hover:bg-pink-500/15 border border-pink-500/25 text-pink-300 transition-colors">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                    </button>
+                    <button id="overlayCloseBtn" type="button" title="Close" class="px-2.5 py-1 rounded-lg bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/40 text-xs font-medium text-pink-200 transition-colors">
+                        ✕ Close
+                    </button>
+                </div>
+            </div>
+            <!-- Overlay Content Host -->
+            <div id="overlayBody" class="relative flex-1 w-full h-full overflow-hidden"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
+            authDomain: "justice-58f2f.firebaseapp.com",
+            projectId: "justice-58f2f",
+            storageBucket: "justice-58f2f.firebasestorage.app",
+            messagingSenderId: "797966299171",
+            appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
+        };
+
+        const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
+        const fbApp = initializeApp(firebaseConfig);
+        const fbAuth = getAuth(fbApp);
+        const fbDb = getFirestore(fbApp);
+
+        window.justiceAuthReady = false;
+        window.justiceCurrentUser = null;
+        window.justiceUserDocData = null;
+        window.justiceGlobalSettings = null;
+
+        let unsubUserDoc = null;
+        let unsubGlobalDoc = null;
+        let lastBroadcastToastId = null;
+
+        document.getElementById("bannedSignOutBtn")?.addEventListener("click", async () => {
+            try { await signOut(fbAuth); } catch (e) {}
+            document.getElementById("bannedLockoutScreen")?.classList.add("hidden");
+        });
+
+        function attachGlobalModListener() {
+            if (unsubGlobalDoc) unsubGlobalDoc();
+            const globalRef = doc(fbDb, "artifacts", appId, "public", "data", "system", "moderation");
+            unsubGlobalDoc = onSnapshot(globalRef, (snap) => {
+                window.justiceGlobalSettings = snap.exists() ? snap.data() : {};
+                if (typeof window.applyJusticeModerationState === "function") {
+                    window.applyJusticeModerationState();
+                }
+                const alertObj = window.justiceGlobalSettings?.liveAlert;
+                if (alertObj && alertObj.id && alertObj.id !== lastBroadcastToastId && alertObj.text) {
+                    const isFirstLoad = lastBroadcastToastId === null;
+                    lastBroadcastToastId = alertObj.id;
+                    if (!isFirstLoad && typeof showToast === "function") {
+                        showToast("📢 " + alertObj.text);
+                    }
+                }
+            }, () => {});
+        }
+
+        function attachUserModListener(uid) {
+            if (unsubUserDoc) unsubUserDoc();
+            if (!uid) {
+                window.justiceUserDocData = null;
+                if (typeof window.applyJusticeModerationState === "function") {
+                    window.applyJusticeModerationState();
+                }
+                return;
+            }
+            const userRef = doc(fbDb, "artifacts", appId, "users", uid, "profile", "main");
+            unsubUserDoc = onSnapshot(userRef, (snap) => {
+                window.justiceUserDocData = snap.exists() ? snap.data() : {};
+                if (typeof window.applyJusticeModerationState === "function") {
+                    window.applyJusticeModerationState();
+                }
+            }, () => {});
+        }
+
+        onAuthStateChanged(fbAuth, (user) => {
+            window.justiceAuthReady = true;
+            window.justiceCurrentUser = user || null;
+            if (user) {
+                const emailLower = (user.email || "").trim().toLowerCase();
+                const isAdmin = ["bcarter9@students.wcpss.net", "pointberry8@gmail.com", "b633003649@gmail.com"].includes(emailLower);
+                setDoc(doc(fbDb, "artifacts", appId, "public", "data", "users_directory", user.uid), {
+                    uid: user.uid,
+                    email: user.email || "",
+                    displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Player"),
+                    photoURL: user.photoURL || "",
+                    isAdmin,
+                    lastLoginMs: Date.now(),
+                    updatedAt: serverTimestamp()
+                }, { merge: true }).catch(() => {});
+            }
+            attachGlobalModListener();
+            attachUserModListener(user ? user.uid : null);
+            if (typeof window.handleJusticeAuthUpdate === "function") {
+                window.handleJusticeAuthUpdate(user || null);
+            }
+        });
+    </script>
 
     <script>
         // --- GitHub Repository Base Configuration ---
@@ -226,7 +398,7 @@
             sectionEl.innerHTML = `
                 <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
                     <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
-                    <p class="text-sm text-white/60">Loading ${repoPath}...</p>
+                    <p class="text-sm text-white">Loading ${repoPath}...</p>
                 </div>
             `;
 
@@ -236,6 +408,7 @@
                 const iframe = document.createElement('iframe');
                 iframe.className = "w-full h-full border-0 bg-transparent";
                 iframe.setAttribute("allowfullscreen", "true");
+                iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals");
                 iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera");
 
                 sectionEl.innerHTML = "";
@@ -243,16 +416,17 @@
 
                 const doc = iframe.contentDocument || iframe.contentWindow.document;
                 doc.open();
-                doc.write(rawHtml);
+                doc.write(injectShieldIntoHtml(rawHtml));
                 doc.close();
+                attachSecurityShield(doc);
 
                 loadedRemoteSections.add(sectionKey);
             } catch (err) {
                 sectionEl.innerHTML = `
                     <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                        <p class="text-sm text-pink-400 font-medium mb-1">Failed to load ${repoPath}</p>
-                        <p class="text-xs text-white/50 max-w-md mb-4">${err.message}</p>
-                        <button type="button" onclick="reloadGitHubSection('${sectionKey}')" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 transition-colors">
+                        <p class="text-sm text-white font-medium mb-1">Failed to load ${repoPath}</p>
+                        <p class="text-xs text-white/80 max-w-md mb-4">${err.message}</p>
+                        <button type="button" onclick="reloadGitHubSection('${sectionKey}')" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-white transition-colors">
                             Retry
                         </button>
                     </div>
@@ -269,48 +443,432 @@
         // --- Sidebar Navigation Logic ---
         const buttons = document.querySelectorAll('.nav-btn');
         const sections = document.querySelectorAll('.page-section');
+        const overlayModal = document.getElementById('overlayModal');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlayBody = document.getElementById('overlayBody');
+        const overlayCloseBtn = document.getElementById('overlayCloseBtn');
+        const overlayReloadBtn = document.getElementById('overlayReloadBtn');
 
+        const OVERLAY_CONFIG = {
+            account: { title: "Account", repoPath: "Pages/account.html" },
+            settings: { title: "Settings", repoPath: "Pages/Settings.html" }
+        };
+
+        const ADMIN_EMAILS = [
+            "bcarter9@students.wcpss.net",
+            "pointberry8@gmail.com",
+            "b633003649@gmail.com"
+        ];
+
+        let activeOverlayKey = null;
+        let pendingSectionAfterAuth = null;
         let gamesLoaded = false;
+
+        function isUserSignedIn() {
+            return Boolean(window.justiceCurrentUser);
+        }
+
+        function isCurrentUserAdmin() {
+            const email = window.justiceCurrentUser?.email;
+            return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
+        }
+
+        const CONTROLLABLE_SECTIONS = ["play", "apps", "chat", "listen", "watch", "browse"];
+
+        window.applyJusticeModerationState = function() {
+            const user = window.justiceCurrentUser;
+            const admin = isCurrentUserAdmin();
+            const userDoc = window.justiceUserDocData || {};
+            const globalCfg = window.justiceGlobalSettings || {};
+
+            // 1. Show or hide the Admin-Only ModBoard sidebar button
+            const modBtn = document.getElementById("navModBoardBtn");
+            if (modBtn) {
+                if (user && admin) {
+                    modBtn.classList.remove("hidden");
+                } else {
+                    modBtn.classList.add("hidden");
+                    const activeBtn = document.querySelector(".nav-btn.active[data-section]");
+                    if (activeBtn && activeBtn.getAttribute("data-section") === "modboard") {
+                        navigateToPrimarySection("home");
+                    }
+                }
+            }
+
+            // 2. Enforce Ban Lockout (Admins cannot be locked out)
+            const banScreen = document.getElementById("bannedLockoutScreen");
+            if (user && !admin && userDoc.banned === true) {
+                const reasonEl = document.getElementById("bannedReasonText");
+                if (reasonEl) {
+                    reasonEl.textContent = userDoc.banReason
+                        ? `Reason: ${userDoc.banReason}`
+                        : "Your access to JUSTICE+ has been suspended by an administrator.";
+                }
+                banScreen?.classList.remove("hidden");
+                return;
+            } else {
+                banScreen?.classList.add("hidden");
+            }
+
+            // 3. Enforce Universal & Per-User App Privileges (Admins bypass locks)
+            const globalDisabled = globalCfg.disabledApps || {};
+            const userDisabled = userDoc.disabledApps || {};
+            const currentActiveBtn = document.querySelector(".nav-btn.active[data-section]");
+            const currentSec = currentActiveBtn ? currentActiveBtn.getAttribute("data-section") : "home";
+
+            CONTROLLABLE_SECTIONS.forEach(secKey => {
+                const btn = document.querySelector(`.nav-btn[data-section="${secKey}"]`);
+                if (!btn) return;
+                const isLocked = !admin && Boolean(globalDisabled[secKey] || userDisabled[secKey]);
+                if (isLocked) {
+                    btn.classList.add("hidden");
+                    if (currentSec === secKey) {
+                        navigateToPrimarySection("home");
+                        showToast(`Access to ${secKey.toUpperCase()} has been restricted.`);
+                    }
+                } else {
+                    btn.classList.remove("hidden");
+                }
+            });
+
+            // 4. Flash Update Log Modal on Login if Enabled by Admin
+            const updateLog = globalCfg.updateLog;
+            const updateModal = document.getElementById("updateLogModal");
+            if (user && updateLog && updateLog.enabled && updateLog.body) {
+                const versionKey = String(updateLog.versionId || updateLog.updatedAtMs || "v1");
+                const seenStorageKey = `justice_seen_update_${user.uid}_${versionKey}`;
+                if (!localStorage.getItem(seenStorageKey)) {
+                    document.getElementById("updateLogVersionBadge").textContent = updateLog.versionTag || "UPDATE";
+                    document.getElementById("updateLogTitle").textContent = updateLog.title || "What's New on JUSTICE+";
+                    document.getElementById("updateLogBody").textContent = updateLog.body;
+                    updateModal?.classList.remove("hidden");
+
+                    const dismissBtn = document.getElementById("dismissUpdateLogBtn");
+                    if (dismissBtn) {
+                        dismissBtn.onclick = () => {
+                            localStorage.setItem(seenStorageKey, "1");
+                            updateModal?.classList.add("hidden");
+                        };
+                    }
+                }
+            } else {
+                updateModal?.classList.add("hidden");
+            }
+        };
+
+        // --- Security Shield, Protocol Fixer & Controlled Game Tab Opener ---
+        const nativeWindowOpen = window.open.bind(window);
+        let allowNextGameTab = false;
+
+        window.open = function (...args) {
+            if (allowNextGameTab) {
+                allowNextGameTab = false;
+                return nativeWindowOpen(...args);
+            }
+            return null;
+        };
+
+        function openIntentionalGameTab() {
+            allowNextGameTab = true;
+            const win = nativeWindowOpen("about:blank", "_blank");
+            allowNextGameTab = false;
+            return win;
+        }
+
+        function attachSecurityShield(targetDoc) {
+            if (!targetDoc || targetDoc.__shieldAttached) return;
+            targetDoc.__shieldAttached = true;
+
+            try {
+                const win = targetDoc.defaultView;
+                if (win) {
+                    win.open = function () { return null; };
+                }
+            } catch (e) {}
+
+            targetDoc.addEventListener('dblclick', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }, true);
+
+            targetDoc.addEventListener('selectstart', function (e) {
+                const tag = e.target && e.target.tagName;
+                if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+                    e.preventDefault();
+                }
+            }, true);
+
+            targetDoc.addEventListener('click', function (e) {
+                const link = e.target && e.target.closest ? e.target.closest('a') : null;
+                if (link) {
+                    const target = link.getAttribute('target') || '';
+                    if (target === '_blank' || target === '_top' || target === '_parent') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                }
+            }, true);
+
+            // Auto-prepend https:// to any protocol-less iframe src
+            targetDoc.querySelectorAll('iframe[src]').forEach(frame => {
+                const src = frame.getAttribute('src') || '';
+                if (src && !/^(https?:|data:|blob:|about:|\/|\.)/i.test(src.trim())) {
+                    frame.setAttribute('src', 'https://' + src.trim());
+                }
+            });
+        }
+
+        function injectShieldIntoHtml(html) {
+            if (typeof html !== 'string') return '';
+            // Ensure any protocol-less iframe src attributes get https:// before parsing
+            const fixedHtml = html.replace(
+                /(<iframe\b[^>]*?\bsrc\s*=\s*["'])(?!https?:|data:|blob:|about:|\/|\.)([^"']+)(["'])/gi,
+                '$1https://$2$3'
+            );
+            const sharedAuthBridge = `<script type="module" src="https://cdn.jsdelivr.net/gh/Mistyitz/scaling-octo-succotash@main/Pages/justice-auth.js"><\/script>`;
+            const shieldScript = `${sharedAuthBridge}<script>
+                window.open = function() { return null; };
+                document.addEventListener('dblclick', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+                document.addEventListener('click', function(e) {
+                    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+                    if (a && (a.target === '_blank' || a.target === '_top' || a.target === '_parent')) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                }, true);
+            <\/script>`;
+
+            if (/<head[^>]*>/i.test(fixedHtml)) {
+                return fixedHtml.replace(/<head[^>]*>/i, match => match + shieldScript);
+            }
+            return shieldScript + fixedHtml;
+        }
+
+        // Attach shield to main document immediately
+        attachSecurityShield(document);
+
+        async function openOverlayPage(key, forceReload = false) {
+            const config = OVERLAY_CONFIG[key];
+            if (!config) return;
+
+            activeOverlayKey = key;
+            overlayTitle.textContent = config.title;
+            overlayModal.classList.remove('hidden');
+
+            // Highlight the active overlay button without removing highlight from the underlying page
+            buttons.forEach(b => {
+                if (OVERLAY_CONFIG[b.getAttribute('data-section')]) {
+                    b.classList.remove('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+                    b.classList.add('hover:bg-pink-500/10');
+                }
+            });
+            const overlayBtn = document.querySelector(`.nav-btn[data-section="${key}"]`);
+            if (overlayBtn) {
+                overlayBtn.classList.add('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+                overlayBtn.classList.remove('hover:bg-pink-500/10');
+            }
+
+            overlayBody.innerHTML = `
+                <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                    <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
+                    <p class="text-sm text-white/60">Loading ${config.repoPath}...</p>
+                </div>
+            `;
+
+            try {
+                const rawHtml = await fetchGitHubFileRaw(config.repoPath);
+
+                const iframe = document.createElement('iframe');
+                iframe.className = "w-full h-full border-0 bg-transparent";
+                iframe.setAttribute("allowfullscreen", "true");
+                iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera");
+
+                overlayBody.innerHTML = "";
+                overlayBody.appendChild(iframe);
+
+                const doc = iframe.contentDocument || iframe.contentWindow.document;
+                doc.open();
+                // Account & Settings need popup auth (Google/Apple Sign-In), so only apply double-click/link shield, not window.open block
+                if (key === 'account' || key === 'settings') {
+                    doc.write(rawHtml);
+                    doc.close();
+                } else {
+                    doc.write(injectShieldIntoHtml(rawHtml));
+                    doc.close();
+                    attachSecurityShield(doc);
+                }
+            } catch (err) {
+                overlayBody.innerHTML = `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                        <p class="text-sm text-pink-400 font-medium mb-1">Failed to load ${config.repoPath}</p>
+                        <p class="text-xs text-white/50 max-w-md mb-4">${err.message}</p>
+                        <button type="button" onclick="openOverlayPage('${key}', true)" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 transition-colors">
+                            Retry
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function closeOverlayPage() {
+            overlayModal.classList.add('hidden');
+            overlayBody.innerHTML = "";
+            activeOverlayKey = null;
+            pendingSectionAfterAuth = null;
+
+            buttons.forEach(b => {
+                if (OVERLAY_CONFIG[b.getAttribute('data-section')]) {
+                    b.classList.remove('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+                    b.classList.add('hover:bg-pink-500/10');
+                }
+            });
+        }
+
+        function navigateToPrimarySection(target) {
+            const btn = document.querySelector(`.nav-btn[data-section="${target}"]`);
+            if (!btn) return;
+
+            buttons.forEach(b => {
+                b.classList.remove('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+                b.classList.add('hover:bg-pink-500/10');
+            });
+
+            btn.classList.add('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+            btn.classList.remove('hover:bg-pink-500/10');
+
+            sections.forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`section-${target}`);
+            if (activeSec) {
+                activeSec.classList.remove('hidden');
+
+                if (target === 'play' && !gamesLoaded) {
+                    loadGamesFromGitHub();
+                } else if (activeSec.hasAttribute('data-github-path') && !loadedRemoteSections.has(target)) {
+                    loadGitHubPageSection(target, activeSec);
+                }
+            }
+        }
+
+        // Handle live auth updates from Firebase or Account iframe
+        function broadcastSessionToFrames() {
+            const user = window.justiceCurrentUser;
+            const sessionPayload = user ? {
+                uid: user.uid,
+                email: user.email || "",
+                displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Player"),
+                photoURL: user.photoURL || "",
+                isAdmin: isCurrentUserAdmin(),
+                role: isCurrentUserAdmin() ? "admin" : "user"
+            } : null;
+
+            document.querySelectorAll('iframe').forEach(frame => {
+                try {
+                    frame.contentWindow.postMessage({
+                        type: "JUSTICE_SYNC_SESSION",
+                        session: sessionPayload
+                    }, "*");
+                } catch (e) {}
+            });
+        }
+
+        window.handleJusticeAuthUpdate = function(user) {
+            broadcastSessionToFrames();
+            if (typeof window.applyJusticeModerationState === "function") {
+                window.applyJusticeModerationState();
+            }
+
+            if (user && pendingSectionAfterAuth) {
+                const nextTarget = pendingSectionAfterAuth;
+                pendingSectionAfterAuth = null;
+                closeOverlayPage();
+                if (OVERLAY_CONFIG[nextTarget]) {
+                    openOverlayPage(nextTarget);
+                } else {
+                    navigateToPrimarySection(nextTarget);
+                }
+            } else if (!user) {
+                // If user signs out while viewing a protected app, return to Home
+                const currentActiveBtn = document.querySelector('.nav-btn.active[data-section]');
+                const currentSection = currentActiveBtn ? currentActiveBtn.getAttribute('data-section') : 'home';
+                if (currentSection !== 'home' && currentSection !== 'account') {
+                    navigateToPrimarySection('home');
+                }
+            }
+        };
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'JUSTICE_REQUEST_SESSION') {
+                broadcastSessionToFrames();
+            } else if (event.data && event.data.type === 'JUSTICE_AUTH_STATE') {
+                if (event.data.signedIn && event.data.user) {
+                    window.justiceCurrentUser = event.data.user;
+                    window.handleJusticeAuthUpdate(event.data.user);
+                } else {
+                    window.justiceCurrentUser = null;
+                    window.handleJusticeAuthUpdate(null);
+                }
+            }
+        });
+
+        overlayCloseBtn.addEventListener('click', closeOverlayPage);
+        overlayReloadBtn.addEventListener('click', () => {
+            if (activeOverlayKey) openOverlayPage(activeOverlayKey, true);
+        });
+        overlayModal.addEventListener('click', (e) => {
+            if (e.target === overlayModal) closeOverlayPage();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && activeOverlayKey) closeOverlayPage();
+        });
 
         buttons.forEach(btn => {
             btn.addEventListener('click', () => {
                 const target = btn.getAttribute('data-section');
 
-                buttons.forEach(b => {
-                    b.classList.remove('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
-                    b.classList.add('hover:bg-pink-500/10');
-                });
-
-                btn.classList.add('active', 'bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
-                btn.classList.remove('hover:bg-pink-500/10');
-
-                sections.forEach(sec => sec.classList.add('hidden'));
-                const activeSec = document.getElementById(`section-${target}`);
-                if (activeSec) {
-                    activeSec.classList.remove('hidden');
-
-                    if (target === 'play' && !gamesLoaded) {
-                        loadGamesFromGitHub();
-                    } else if (activeSec.hasAttribute('data-github-path') && !loadedRemoteSections.has(target)) {
-                        loadGitHubPageSection(target, activeSec);
-                    }
+                // Protect ModBoard strictly for admins
+                if (target === 'modboard' && !isCurrentUserAdmin()) {
+                    showToast("Admin access required.");
+                    return;
                 }
+
+                // Always allow Home and Account without requiring sign-in
+                if (target !== 'home' && target !== 'account' && !isUserSignedIn()) {
+                    pendingSectionAfterAuth = target;
+                    showToast("Sign in or set up your account to open this application.");
+                    openOverlayPage('account');
+                    return;
+                }
+
+                // If Account or Settings is clicked, toggle it as an iframe overlay over the current open page
+                if (OVERLAY_CONFIG[target]) {
+                    if (activeOverlayKey === target) {
+                        closeOverlayPage();
+                    } else {
+                        openOverlayPage(target);
+                    }
+                    return;
+                }
+
+                // Close any open overlay when switching primary pages
+                if (activeOverlayKey) closeOverlayPage();
+
+                navigateToPrimarySection(target);
             });
         });
 
         // --- Home Page Typewriter & GitHub Raw File Sync ---
         const defaultHomePhrases = [
-            "this site is cute",
-            "this site is fast",
-            "this site is limitless",
-            "this site is sleek",
-            "this site is aesthetic",
-            "this site is unstoppable",
-            "this site is yours",
-            "this site is iconic",
-            "this site is next-level",
-            "this site is chaotic",
-            "this site is magic"
+            "ce site est mignon",
+            "ce site est rapide",
+            "ce site est sans limites",
+            "ce site est élégant",
+            "ce site est esthétique",
+            "ce site est imparable",
+            "ce site est à toi",
+            "ce site est iconique",
+            "ce site est incroyable",
+            "ce site est chaotique",
+            "ce site est magique"
         ];
 
         let typewriterTimer = null;
@@ -357,17 +915,6 @@
 
         async function syncHomeFromGitHub() {
             startTypewriter(defaultHomePhrases);
-
-            try {
-                const rawHtml = await fetchGitHubFileRaw("Pages/home.html");
-                const phrasesMatch = rawHtml.match(/const\s+(?:phrases|homePhrases|defaultHomePhrases)\s*=\s*\[([\s\S]*?)\]/);
-                if (phrasesMatch) {
-                    const parsed = [...phrasesMatch[1].matchAll(/["']([^"']+)["']/g)].map(m => m[1]);
-                    if (parsed.length > 0) {
-                        startTypewriter(parsed);
-                    }
-                }
-            } catch (e) {}
         }
 
         syncHomeFromGitHub();
@@ -390,7 +937,7 @@
             gamesGrid.classList.add('hidden');
             gamesStatusMessage.innerHTML = `
                 <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
-                <p class="text-sm text-white/60">Fetching raw file from GitHub...</p>
+                <p class="text-sm text-white">Fetching raw file from GitHub...</p>
             `;
 
             try {
@@ -438,9 +985,9 @@
             } catch (err) {
                 if (gamesCountBadge) gamesCountBadge.textContent = "Error";
                 gamesStatusMessage.innerHTML = `
-                    <p class="text-sm text-pink-400 font-medium mb-1">Unable to load games</p>
-                    <p class="text-xs text-white/50 max-w-md mb-4">${err.message}</p>
-                    <button onclick="loadGamesFromGitHub()" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 transition-colors">Try Again</button>
+                    <p class="text-sm text-white font-medium mb-1">Unable to load games</p>
+                    <p class="text-xs text-white/80 max-w-md mb-4">${err.message}</p>
+                    <button onclick="loadGamesFromGitHub()" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-white transition-colors">Try Again</button>
                 `;
             }
         }
@@ -453,7 +1000,7 @@
             if (list.length === 0) {
                 gamesGrid.classList.add('hidden');
                 gamesStatusMessage.classList.remove('hidden');
-                gamesStatusMessage.innerHTML = `<p class="text-sm text-white/50">No games match your search.</p>`;
+                gamesStatusMessage.innerHTML = `<p class="text-sm text-white">No games match your search.</p>`;
                 return;
             }
 
@@ -479,7 +1026,7 @@
                             src="${coverSrc}"
                             alt="${game.name.replace(/"/g, '&quot;')}"
                             loading="lazy"
-                            onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%2318181b%22/><text x=%2250%22 y=%2254%22 font-size=%2214%22 fill=%22%23f472b6%22 text-anchor=%22middle%22 font-family=%22sans-serif%22>GAME</text></svg>'"
+                            onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%2318181b%22/><text x=%2250%22 y=%2254%22 font-size=%2214%22 fill=%22%23ffffff%22 text-anchor=%22middle%22 font-family=%22sans-serif%22>GAME</text></svg>'"
                             class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-end p-2.5">
@@ -487,7 +1034,7 @@
                         </div>
                     </div>
                     <div class="p-3 flex-1 flex items-center justify-between gap-2">
-                        <span class="text-xs sm:text-sm font-medium text-white/90 group-hover:text-pink-300 line-clamp-2 transition-colors">${game.name}</span>
+                        <span class="text-xs sm:text-sm font-medium text-white line-clamp-2 transition-colors">${game.name}</span>
                     </div>
                 `;
 
@@ -501,26 +1048,28 @@
             if (!game.url) return;
 
             if (game.url.startsWith("http")) {
-                const win = window.open("about:blank", "_blank");
+                const win = openIntentionalGameTab();
                 if (win) {
                     win.document.open();
-                    win.document.write(`<!DOCTYPE html><html><head><title>${game.name}<\/title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:none;overflow:hidden;background:#000;}<\/style><\/head><body><iframe src="${game.url}" allowfullscreen><\/iframe><\/body><\/html>`);
+                    win.document.write(injectShieldIntoHtml(`<!DOCTYPE html><html><head><title>${game.name}<\/title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:none;overflow:hidden;background:#000;}<\/style><\/head><body><iframe src="${game.url}" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock" allowfullscreen><\/iframe><\/body><\/html>`));
                     win.document.close();
+                    attachSecurityShield(win.document);
                 } else {
                     showToast("Popup blocked! Please allow popups to open games.");
                 }
                 return;
             }
 
-            const newWindow = window.open("about:blank", "_blank");
+            const newWindow = openIntentionalGameTab();
             if (!newWindow) {
                 showToast("Popup blocked! Please allow popups to launch games in about:blank.");
                 return;
             }
 
             newWindow.document.open();
-            newWindow.document.write(`<!DOCTYPE html><html><head><title>Loading ${game.name}...<\/title><style>body{margin:0;background:#09090b;color:#f472b6;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;}<\/style><\/head><body><div>Loading ${game.name}...<\/div><\/body><\/html>`);
+            newWindow.document.write(injectShieldIntoHtml(`<!DOCTYPE html><html><head><title>Loading ${game.name}...<\/title><style>body{margin:0;background:#09090b;color:#ffffff;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;}<\/style><\/head><body><div>Loading ${game.name}...<\/div><\/body><\/html>`));
             newWindow.document.close();
+            attachSecurityShield(newWindow.document);
 
             const targetUrl = game.url
                 .replace("{COVER_URL}", coverBaseURL)
@@ -530,8 +1079,9 @@
                 .then(res => res.text())
                 .then(html => {
                     newWindow.document.open();
-                    newWindow.document.write(html);
+                    newWindow.document.write(injectShieldIntoHtml(html));
                     newWindow.document.close();
+                    attachSecurityShield(newWindow.document);
                 })
                 .catch(err => {
                     newWindow.close();
@@ -544,7 +1094,7 @@
             if (!toast) {
                 toast = document.createElement('div');
                 toast.id = 'app-toast';
-                toast.className = 'fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-950/90 border border-pink-500/40 text-xs sm:text-sm text-pink-200 shadow-lg backdrop-blur-md transition-opacity duration-300';
+                toast.className = 'fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-950/90 border border-pink-500/40 text-xs sm:text-sm text-white shadow-lg backdrop-blur-md transition-opacity duration-300';
                 document.body.appendChild(toast);
             }
             toast.textContent = message;
