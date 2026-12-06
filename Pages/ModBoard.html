@@ -373,20 +373,26 @@
             collectionGroup,
             doc,
             getDocs,
+            getDoc,
             setDoc,
             deleteDoc,
             onSnapshot,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-        const ADMIN_EMAILS = [
-            "bcarter9@students.wcpss.net",
-            "pointberry8@gmail.com",
-            "b633003649@gmail.com"
-        ].map(e => e.toLowerCase());
+        const PRIMARY_ADMIN_EMAIL = "bcarter9@students.wcpss.net";
+
+        function isPrimaryAdminEmail(email) {
+            return Boolean(email && email.trim().toLowerCase() === PRIMARY_ADMIN_EMAIL);
+        }
 
         function isAdminEmail(email) {
-            return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
+            // This helper intentionally identifies only the immutable primary admin.
+            return isPrimaryAdminEmail(email);
+        }
+
+        function isProtectedAdminUser(userObj) {
+            return Boolean(userObj && (userObj.isAdmin === true || isPrimaryAdminEmail(userObj.email)));
         }
 
         const firebaseConfig = {
@@ -803,7 +809,7 @@
             const badge = document.getElementById("selectedUsersBadge");
             const group = document.getElementById("bulkActionsGroup");
             const selectAllBox = document.getElementById("selectAllUsersCheckbox");
-            const selectableUsers = getFilteredNonAdminAndAllUsers().filter(u => !isAdminEmail(u.email));
+            const selectableUsers = getFilteredNonAdminAndAllUsers().filter(u => !isProtectedAdminUser(u));
 
             if (badge) badge.textContent = `${selectedUserIds.size} selected`;
             if (group) {
@@ -818,7 +824,7 @@
 
         document.getElementById("selectAllUsersCheckbox")?.addEventListener("change", (e) => {
             const checked = e.target.checked;
-            const selectableUsers = getFilteredNonAdminAndAllUsers().filter(u => !isAdminEmail(u.email));
+            const selectableUsers = getFilteredNonAdminAndAllUsers().filter(u => !isProtectedAdminUser(u));
             selectableUsers.forEach(u => {
                 if (checked) selectedUserIds.add(u.uid);
                 else selectedUserIds.delete(u.uid);
@@ -831,7 +837,7 @@
             if (uids.length === 0) return;
             for (const uid of uids) {
                 const u = allUsers.find(item => item.uid === uid);
-                if (u && !isAdminEmail(u.email)) {
+                if (u && !isProtectedAdminUser(u)) {
                     await actionFn(u);
                 }
             }
@@ -1246,39 +1252,50 @@
             document.getElementById("unauthorizedScreen").classList.remove("hidden");
         }
 
-        function evaluateAdminAccess(candidateUser) {
-            // 1. Check direct user argument or live Firebase auth.currentUser
+        async function evaluateAdminAccess(candidateUser) {
             const liveUser = candidateUser || auth.currentUser;
-            if (liveUser && isAdminEmail(liveUser.email)) {
-                activateAdminConsole(liveUser.email);
+            let email = liveUser?.email || "";
+            let uid = liveUser?.uid || "";
+            let profileIsAdmin = false;
+
+            // The primary admin is fixed. Additional admins must have profile.isAdmin === true.
+            if (isPrimaryAdminEmail(email)) {
+                activateAdminConsole(email);
                 return true;
             }
 
-            // 2. Check parent window's live session (when embedded inside index.html)
             try {
-                const parentUser = window.parent?.justiceCurrentUser;
-                if (parentUser && isAdminEmail(parentUser.email)) {
-                    activateAdminConsole(parentUser.email);
-                    return true;
+                if (!uid && window.parent && window.parent !== window) {
+                    const parentUser = window.parent.justiceCurrentUser;
+                    email = parentUser?.email || email;
+                    uid = parentUser?.uid || uid;
+                    profileIsAdmin = window.parent.justiceUserDocData?.isAdmin === true;
                 }
             } catch (e) {}
 
-            // 3. Check shared JusticeAuth bridge if loaded
-            if (window.JusticeAuth?.isAdmin?.()) {
-                const bridgedUser = window.JusticeAuth.getUser();
-                activateAdminConsole(bridgedUser?.email || "Administrator");
+            if (profileIsAdmin) {
+                activateAdminConsole(email || "Administrator");
                 return true;
             }
 
-            // 4. Check saved 365-day session cookie / backup in localStorage
+            if (uid) {
+                try {
+                    const profileSnap = await getDoc(doc(db, "artifacts", appId, "users", uid, "profile", "main"));
+                    profileIsAdmin = profileSnap.exists() && profileSnap.data()?.isAdmin === true;
+                } catch (e) {}
+            }
+
+            if (profileIsAdmin) {
+                activateAdminConsole(email || "Administrator");
+                return true;
+            }
+
+            // Shared bridge is accepted only when it reports a verified admin profile.
             try {
-                const rawBackup = localStorage.getItem("justice_plus_session_backup");
-                if (rawBackup) {
-                    const parsed = JSON.parse(rawBackup);
-                    if (parsed && isAdminEmail(parsed.email)) {
-                        activateAdminConsole(parsed.email);
-                        return true;
-                    }
+                const bridgedUser = window.JusticeAuth?.getUser?.();
+                if (isPrimaryAdminEmail(bridgedUser?.email) || window.JusticeAuth?.isAdmin?.() === true) {
+                    activateAdminConsole(bridgedUser?.email || "Administrator");
+                    return true;
                 }
             } catch (e) {}
 
@@ -1288,11 +1305,8 @@
         // Listen for live session broadcasts from parent index.html
         window.addEventListener("message", (event) => {
             if (event.data && event.data.type === "JUSTICE_SYNC_SESSION") {
-                if (event.data.session && isAdminEmail(event.data.session.email)) {
-                    activateAdminConsole(event.data.session.email);
-                } else if (!event.data.session && !auth.currentUser) {
-                    showUnauthorizedState();
-                }
+                evaluateAdminAccess(auth.currentUser);
+                if (!event.data.session && !auth.currentUser) showUnauthorizedState();
             }
         });
 
@@ -1313,21 +1327,19 @@
             }
         } catch (e) {}
 
-        // Perform an immediate synchronous check before waiting on async Firebase auth
-        const immediatelyVerified = evaluateAdminAccess(null);
-
-        // Auth Verification Gate
-        onAuthStateChanged(auth, (user) => {
-            if (evaluateAdminAccess(user)) {
-                return;
+        // Auth Verification Gate: verify additional admin roles against their Firestore profile.
+        evaluateAdminAccess(null).then(allowed => {
+            if (!allowed && !auth.currentUser) {
+                authCheckFallbackTimer = setTimeout(() => showUnauthorizedState(), 1500);
             }
+        });
 
-            // Give Firebase & parent frame a brief window to finish restoring persisted auth before locking out
+        onAuthStateChanged(auth, async (user) => {
+            const allowed = await evaluateAdminAccess(user);
+            if (allowed) return;
             clearTimeout(authCheckFallbackTimer);
-            authCheckFallbackTimer = setTimeout(() => {
-                if (!evaluateAdminAccess(auth.currentUser)) {
-                    showUnauthorizedState();
-                }
+            authCheckFallbackTimer = setTimeout(async () => {
+                if (!(await evaluateAdminAccess(auth.currentUser))) showUnauthorizedState();
             }, 1500);
         });
     </script>
