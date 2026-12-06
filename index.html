@@ -1,209 +1,97 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JUSTICE+</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(244,114,182,.25); border-radius: 9999px; }
-        @keyframes blinkCursor { 0%,49% { opacity:1 } 50%,100% { opacity:0 } }
-        .typewriter-cursor { display:inline-block; width:2px; height:1.15em; background:#fff; margin-left:4px; vertical-align:-.18em; animation:blinkCursor .85s infinite; }
-        * { -webkit-user-select:none; user-select:none; }
-        input,textarea { -webkit-user-select:text; user-select:text; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JUSTICE+</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .custom-scrollbar::-webkit-scrollbar{width:5px}.custom-scrollbar::-webkit-scrollbar-thumb{background:rgba(244,114,182,.3);border-radius:9999px}
+    *{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}
+    @keyframes blinkCursor{0%,49%{opacity:1}50%,100%{opacity:0}}.typewriter-cursor{display:inline-block;width:2px;height:1.15em;background:#fff;margin-left:4px;animation:blinkCursor .85s infinite}
+  </style>
 </head>
-<body class="bg-black min-h-screen w-full overflow-hidden relative text-white select-none">
-    <div class="pointer-events-none fixed -bottom-32 -left-32 w-[85vw] h-[85vw] max-w-[850px] max-h-[850px] rounded-full bg-orange-600/30 blur-[140px]"></div>
-    <div class="pointer-events-none fixed -bottom-16 -left-16 w-[45vw] h-[45vw] max-w-[450px] max-h-[450px] rounded-full bg-amber-400/25 blur-[90px]"></div>
-    <aside aria-label="Primary Navigation" class="fixed top-0 left-0 z-50 h-screen w-10 sm:w-11 flex flex-col items-center justify-between py-3 bg-white/[0.03] backdrop-blur-xl border-r border-pink-500/20">
-        <div class="flex flex-col items-center gap-1.5 sm:gap-2 w-full">
-            <button data-section="home" title="Home" aria-label="Home" class="nav-btn active group flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-pink-500/15 ring-1 ring-pink-400/50"><svg class="w-3.5 h-3.5 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5M9.5 20v-6h5v6"/></svg></button>
-            <button data-section="play" title="Play" aria-label="Play" class="nav-btn flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-pink-500/10"><svg class="w-3.5 h-3.5 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r=".8"/><circle cx="17.5" cy="13" r=".8"/></svg></button>
-            <button data-section="apps" title="Apps" aria-label="Apps" class="nav-btn flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-pink-500/10"><svg class="w-3.5 h-3.5 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></button>
-            <button data-section="chat" title="Chat" aria-label="Chat" class="nav-btn flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-pink-500/10"><svg class="w-3.5 h-3.5 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8.5z"/></svg></button>
-            <button data-section="listen" title="Listen" aria-label="Listen" class="nav-btn flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-pink-500/10"><svg class="w-3.5 h-3.5 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
-            <button data-section="watch" title="Watch" aria-label="Watch" class="nav-btn flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-pink-500/10"><svg class="w-3.5 h-3.5 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><polygon points="10 9 15.5 12 10 15 10 9"/></svg></button>
-            <button data-section="browse" title="Browse" aria-label="Browse" class="nav-btn flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-pink-500/10"><svg class="w-3.5 h-3.5 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></button>
-            <div id="customSidebarAppsContainer" class="flex flex-col items-center gap-1.5 sm:gap-2 w-full"></div>
-            <button id="navModBoardBtn" data-section="modboard" title="ModBoard (Admin)" aria-label="ModBoard" class="nav-btn hidden flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg"><svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></button>
-        </div>
-        <div class="flex flex-col items-center gap-1.5 sm:gap-2 w-full pt-2 border-t border-pink-500/15">
-            <button data-section="account" title="Account" aria-label="Account" class="nav-btn flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-pink-500/10"><svg class="w-3.5 h-3.5 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></button>
-            <button data-section="settings" title="Settings" aria-label="Settings" class="nav-btn flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-pink-500/10"><svg class="w-3.5 h-3.5 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15.08 19.32H15a1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15 1.65 1.65 0 0 0 3 14v-4a1.65 1.65 0 0 0 1.6-1A1.65 1.65 0 0 0 4.3 7l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9 1.65 1.65 0 0 0 21 10v4a1.65 1.65 0 0 0-1.6 1z"/></svg></button>
-        </div>
-    </aside>
+<body class="bg-black min-h-screen w-full overflow-hidden relative text-white">
+  <div class="pointer-events-none fixed -bottom-32 -left-32 w-[85vw] h-[85vw] max-w-[850px] max-h-[850px] rounded-full bg-orange-600/30 blur-[140px]"></div>
+  <div class="pointer-events-none fixed -bottom-16 -left-16 w-[45vw] h-[45vw] max-w-[450px] max-h-[450px] rounded-full bg-amber-400/25 blur-[90px]"></div>
+  <aside class="fixed top-0 left-0 z-50 h-screen w-10 sm:w-11 flex flex-col items-center justify-between py-3 bg-white/[0.03] backdrop-blur-xl border-r border-pink-500/20" aria-label="Primary Navigation">
+    <div class="flex flex-col items-center gap-1.5 sm:gap-2 w-full">
+      <button data-section="home" title="Home" aria-label="Home" class="nav-btn active flex items-center justify-center w-8 h-8 rounded-lg bg-pink-500/15 ring-1 ring-pink-400/50 text-pink-300">⌂</button>
+      <button data-section="play" title="Play" aria-label="Play" class="nav-btn flex items-center justify-center w-8 h-8 rounded-lg hover:bg-pink-500/10 text-pink-300">🎮</button>
+      <button data-section="apps" title="Apps" aria-label="Apps" class="nav-btn flex items-center justify-center w-8 h-8 rounded-lg hover:bg-pink-500/10 text-pink-300">▦</button>
+      <button data-section="chat" title="Chat" aria-label="Chat" class="nav-btn flex items-center justify-center w-8 h-8 rounded-lg hover:bg-pink-500/10 text-pink-300">☏</button>
+      <button data-section="listen" title="Listen" aria-label="Listen" class="nav-btn flex items-center justify-center w-8 h-8 rounded-lg hover:bg-pink-500/10 text-pink-300">♫</button>
+      <button data-section="watch" title="Watch" aria-label="Watch" class="nav-btn flex items-center justify-center w-8 h-8 rounded-lg hover:bg-pink-500/10 text-pink-300">▷</button>
+      <button data-section="browse" title="Browse" aria-label="Browse" class="nav-btn flex items-center justify-center w-8 h-8 rounded-lg hover:bg-pink-500/10 text-pink-300">◎</button>
+      <div id="customSidebarAppsContainer" class="flex flex-col items-center gap-1.5 w-full"></div>
+      <button id="navModBoardBtn" data-section="modboard" title="ModBoard (Admin)" aria-label="ModBoard" class="nav-btn hidden flex items-center justify-center w-8 h-8 rounded-lg border border-amber-400/45 bg-amber-500/15 text-amber-300">♢</button>
+    </div>
+    <div class="flex flex-col items-center gap-1.5 w-full pt-2 border-t border-pink-500/15">
+      <button data-section="account" title="Account" aria-label="Account" class="nav-btn flex items-center justify-center w-8 h-8 rounded-lg hover:bg-pink-500/10 text-pink-300">♙</button>
+      <button data-section="settings" title="Settings" aria-label="Settings" class="nav-btn flex items-center justify-center w-8 h-8 rounded-lg hover:bg-pink-500/10 text-pink-300">⚙</button>
+    </div>
+  </aside>
 
-    <main class="relative z-10 pl-10 sm:pl-11 h-screen w-full overflow-hidden">
-        <section id="section-home" class="page-section w-full h-full overflow-y-auto custom-scrollbar flex flex-col items-center justify-center p-5 sm:p-8 text-center"><div class="w-full max-w-4xl space-y-6"><h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter">JUSTICE+</h1><p class="text-base sm:text-xl"><span id="typewriter-text"></span><span class="typewriter-cursor" aria-hidden="true"></span></p><div class="rounded-3xl bg-white/[0.04] border border-pink-500/25 p-5 text-left"><h2 class="text-sm font-extrabold uppercase tracking-wider mb-3">Most Clicked Games</h2><div id="topClickedGamesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div class="col-span-full py-4 text-center text-xs text-white/55">Loading top played games...</div></div></div></div></section>
-        <section id="section-play" data-github-path="Pages/game" class="page-section hidden w-full h-full overflow-hidden"></section>
-        <section id="section-apps" data-github-path="Pages/apps.html" class="page-section hidden w-full h-full overflow-hidden"></section>
-        <section id="section-chat" data-github-path="Pages/chat.html" class="page-section hidden w-full h-full overflow-hidden"></section>
-        <section id="section-listen" data-github-path="Pages/SongSparrow.html" class="page-section hidden w-full h-full overflow-hidden"></section>
-        <section id="section-watch" data-github-path="Pages/Watch.html" class="page-section hidden w-full h-full overflow-hidden"></section>
-        <section id="section-browse" data-github-path="Pages/Browser.html" class="page-section hidden w-full h-full overflow-hidden"></section>
-        <section id="section-modboard" data-github-path="Pages/ModBoard.html" class="page-section hidden w-full h-full overflow-hidden"></section>
-        <section id="section-account" data-github-path="Pages/account.html" class="page-section hidden w-full h-full overflow-hidden"></section>
-        <section id="section-settings" data-github-path="Pages/Settings.html" class="page-section hidden w-full h-full overflow-hidden"></section>
-        <div id="customAppSectionsContainer" class="w-full h-full contents"></div>
-    </main>
+  <main class="relative z-10 pl-10 sm:pl-11 h-screen w-full overflow-hidden">
+    <section id="section-home" class="page-section w-full h-full overflow-y-auto custom-scrollbar flex flex-col items-center justify-center p-5 sm:p-8">
+      <div class="w-full max-w-4xl mx-auto space-y-6 text-center"><h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter">JUSTICE+</h1><p class="text-base sm:text-xl"><span id="typewriter-text"></span><span class="typewriter-cursor"></span></p>
+        <div class="rounded-3xl bg-white/[0.04] border border-pink-500/25 p-5 text-left"><h2 class="text-sm font-extrabold uppercase mb-3">Most Clicked Games</h2><div id="topClickedGamesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div class="col-span-full py-4 text-center text-xs text-white/55">Loading top played games...</div></div></div>
+      </div>
+    </section>
+    <section id="section-play" data-github-path="Pages/game" class="page-section hidden w-full h-full overflow-hidden"></section>
+    <section id="section-apps" data-github-path="Pages/apps.html" class="page-section hidden w-full h-full overflow-hidden"></section>
+    <section id="section-chat" data-github-path="Pages/chat.html" class="page-section hidden w-full h-full overflow-hidden"></section>
+    <section id="section-listen" data-github-path="Pages/SongSparrow.html" class="page-section hidden w-full h-full overflow-hidden"></section>
+    <section id="section-watch" data-github-path="Pages/Watch.html" class="page-section hidden w-full h-full overflow-hidden"></section>
+    <section id="section-browse" data-github-path="Pages/Browser.html" class="page-section hidden w-full h-full overflow-hidden"></section>
+    <section id="section-modboard" data-github-path="Pages/ModBoard.html" class="page-section hidden w-full h-full overflow-hidden"></section>
+    <section id="section-account" data-github-path="Pages/account.html" class="page-section hidden w-full h-full overflow-hidden"></section>
+    <section id="section-settings" data-github-path="Pages/Settings.html" class="page-section hidden w-full h-full overflow-hidden"></section>
+    <div id="customAppSectionsContainer" class="w-full h-full contents"></div>
+  </main>
 
-    <div id="updateLogModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"><div class="w-full max-w-lg rounded-3xl bg-zinc-950/95 border border-pink-500/35 overflow-hidden"><div class="px-6 py-4 border-b border-pink-500/25"><span id="updateLogVersionBadge" class="text-[10px] font-bold uppercase text-pink-200">UPDATE</span><h2 id="updateLogTitle" class="text-lg font-extrabold">What's New on JUSTICE+</h2></div><div class="p-6 space-y-4"><div id="updateLogBody" class="text-sm text-white/85 leading-relaxed whitespace-pre-wrap max-h-64 overflow-y-auto custom-scrollbar"></div><div class="flex justify-end"><button id="dismissUpdateLogBtn" type="button" class="px-5 py-2.5 rounded-xl bg-pink-500 text-sm font-bold">Got It</button></div></div></div></div>
-    <div id="bannedLockoutScreen" class="hidden fixed inset-0 z-[70] bg-black/95 flex items-center justify-center p-6"><div class="w-full max-w-md rounded-3xl bg-rose-950/30 border border-rose-500/40 p-8 text-center space-y-4"><h2 class="text-2xl font-black">Account Suspended</h2><p id="bannedReasonText" class="text-sm text-rose-200/85"></p><button id="bannedSignOutBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/25 border border-rose-400/40 text-sm font-semibold">Sign Out</button></div></div>
-    <div id="justiceGlobalToast" class="fixed bottom-5 right-5 z-[80] px-4 py-2.5 rounded-xl bg-zinc-900/95 border border-pink-500/45 text-xs font-semibold text-pink-200 opacity-0 transition-opacity pointer-events-none"></div>
+  <div id="updateLogModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4"><div class="w-full max-w-lg rounded-3xl bg-zinc-950 border border-pink-500/35 p-6"><span id="updateLogVersionBadge" class="text-xs font-bold text-pink-300">UPDATE</span><h2 id="updateLogTitle" class="text-lg font-bold">What's New</h2><div id="updateLogBody" class="my-4 text-sm whitespace-pre-wrap max-h-64 overflow-y-auto"></div><button id="dismissUpdateLogBtn" class="px-4 py-2 rounded-xl bg-pink-500">Got It</button></div></div>
+  <div id="bannedLockoutScreen" class="hidden fixed inset-0 z-[70] bg-black/95 flex items-center justify-center p-6"><div class="max-w-md rounded-3xl border border-rose-500/40 p-8 text-center"><h2 class="text-2xl font-black">Account Suspended</h2><p id="bannedReasonText" class="my-4 text-sm text-rose-200"></p><button id="bannedSignOutBtn" class="px-4 py-2 rounded-xl bg-rose-500/25">Sign Out</button></div></div>
+  <div id="justiceGlobalToast" class="fixed bottom-5 right-5 z-[80] px-4 py-2.5 rounded-xl bg-zinc-900 border border-pink-500/45 text-xs text-pink-200 opacity-0 transition-opacity pointer-events-none"></div>
 
-    <script>
-        const RAW_BASE = "https://raw.githubusercontent.com/Mistyitz/scaling-octo-succotash/main/";
-        const CDN_BASE = "https://cdn.jsdelivr.net/gh/Mistyitz/scaling-octo-succotash@main/";
-        const loadedSections = new Set();
-        const loadingSections = new Map();
-        const ADMIN_EMAILS = ["bcarter9@students.wcpss.net", "pointberry8@gmail.com", "b633003649@gmail.com"].map(email => email.toLowerCase());
-        const BASE_SECTIONS = ["play", "apps", "chat", "listen", "watch", "browse"];
-        let currentUser = null;
-        let userProfile = {};
-        let globalSettings = {};
-        let pendingSectionAfterAuth = null;
-        let banned = false;
-        let firebaseAuth = null;
-        let lastShownUpdateKey = null;
+  <script>
+    const RAW_BASE='https://raw.githubusercontent.com/Mistyitz/scaling-octo-succotash/main/';
+    const CDN_BASE='https://cdn.jsdelivr.net/gh/Mistyitz/scaling-octo-succotash@main/';
+    const ADMIN_EMAILS=['bcarter9@students.wcpss.net','pointberry8@gmail.com','b633003649@gmail.com'];
+    const BASE_SECTIONS=['play','apps','chat','listen','watch','browse'];
+    const loadedSections=new Set(), pendingLoads=new Map();
+    let currentUser=null,userProfile={},globalSettings={},pendingSectionAfterAuth=null,isBanned=false,firebaseAuth=null,lastShownUpdateKey=null;
+    const isAdmin=()=>Boolean(currentUser&&(currentUser.isAdmin||ADMIN_EMAILS.includes((currentUser.email||'').trim().toLowerCase())));
+    function showToast(message){const el=document.getElementById('justiceGlobalToast');el.textContent=message;el.style.opacity='1';clearTimeout(el._timer);el._timer=setTimeout(()=>el.style.opacity='0',3200)}
+    function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    async function fetchRepoFile(path){let lastError;for(const base of [RAW_BASE,CDN_BASE]){try{const response=await fetch(base+path.split('/').map(encodeURIComponent).join('/')+'?t='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error(`HTTP ${response.status}`);return await response.text()}catch(error){lastError=error}}throw new Error(`Unable to fetch ${path}: ${lastError?.message||'network error'}`)}
+    function injectBridge(html){const snippet='<script>window.addEventListener("message",function(e){if(!e.data)return;if(e.data.type==="JUSTICE_MODERATION_STATE"){window.__justiceModeration=e.data.moderation||{};if(window.__justiceModeration.banned&&document.body)document.body.innerHTML="<main style=\'font:16px system-ui;padding:2rem;color:#fff\'>Account access is suspended.</main>";}});try{window.parent.postMessage({type:"JUSTICE_REQUEST_SESSION"},"*");}catch(e){}<\\/script>';return /<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,head=>head+snippet):snippet+html}
+    async function loadSection(section){if(!section?.dataset.githubPath||loadedSections.has(section.id))return;if(pendingLoads.has(section.id))return pendingLoads.get(section.id);const path=section.dataset.githubPath;const task=(async()=>{section.innerHTML=`<div class="w-full h-full flex items-center justify-center p-6"><p>Loading ${escapeHtml(path)}...</p></div>`;try{const html=await fetchRepoFile(path),frame=document.createElement('iframe');frame.title=path;frame.className='w-full h-full border-0';frame.setAttribute('allowfullscreen','true');frame.setAttribute('allow','autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera');frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-popups allow-popups-to-escape-sandbox');section.replaceChildren(frame);const doc=frame.contentDocument||frame.contentWindow.document;doc.open();doc.write(['account','settings'].includes(section.id.replace('section-',''))?html:injectBridge(html));doc.close();loadedSections.add(section.id);frame.addEventListener('load',syncFrames);setTimeout(syncFrames,200)}catch(error){const wrap=document.createElement('div');wrap.className='w-full h-full flex flex-col items-center justify-center p-6 text-center';const msg=document.createElement('p');msg.className='text-sm text-rose-300';msg.textContent=`Failed to load ${path}: ${error.message}`;const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.className='mt-3 px-4 py-2 rounded-xl border border-pink-400/40';retry.onclick=()=>{loadedSections.delete(section.id);loadSection(section)};wrap.append(msg,retry);section.replaceChildren(wrap)}finally{pendingLoads.delete(section.id)}})();pendingLoads.set(section.id,task);return task}
+    function syncFrames(){const session=currentUser?{uid:currentUser.uid,email:currentUser.email||'',displayName:currentUser.displayName||'Player',photoURL:currentUser.photoURL||'',isAdmin:isAdmin()}:null;const moderation={banned:isBanned,banReason:userProfile.banReason||'Your access to JUSTICE+ has been suspended by an administrator.',signedIn:Boolean(currentUser),isAdmin:isAdmin(),disabledApps:{...(globalSettings.disabledApps||{}),...(userProfile.disabledApps||{})}};document.querySelectorAll('iframe').forEach(frame=>{try{frame.contentWindow.postMessage({type:'JUSTICE_SYNC_SESSION',session},'*');frame.contentWindow.postMessage({type:'JUSTICE_MODERATION_STATE',moderation},'*')}catch(_){}})}
+    function navigateTo(key){const section=document.getElementById(`section-${key}`);if(!section)return;document.querySelectorAll('.page-section').forEach(page=>page.classList.toggle('hidden',page!==section));document.querySelectorAll('.nav-btn').forEach(btn=>btn.classList.remove('active','bg-pink-500/15','ring-1','ring-pink-400/50'));document.querySelector(`.nav-btn[data-section="${CSS.escape(key)}"]`)?.classList.add('active','bg-pink-500/15','ring-1','ring-pink-400/50');loadSection(section)}
+    function renderCustomApps(){const nav=document.getElementById('customSidebarAppsContainer'),host=document.getElementById('customAppSectionsContainer');if(!nav||!host)return;const all=Array.isArray(globalSettings.customApps)?globalSettings.customApps.filter(app=>app&&app.id):[],visible=all.filter(app=>app.visibility!=='admin'||isAdmin()),ids=new Set(visible.map(app=>String(app.id)));nav.replaceChildren();[...host.querySelectorAll('.custom-app-section')].forEach(section=>{const key=section.id.slice(8);if(!ids.has(key)){loadedSections.delete(section.id);section.remove();if(document.querySelector(`.nav-btn.active[data-section="${CSS.escape(key)}"]`))navigateTo('home')}});visible.forEach(app=>{const key=String(app.id),adminOnly=app.visibility==='admin',button=document.createElement('button');button.type='button';button.dataset.section=key;button.title=`${app.name||key}${adminOnly?' (Admin Only)':''}`;button.setAttribute('aria-label',button.title);button.className=`nav-btn custom-app-nav-btn group flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg ${adminOnly?'bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45':'hover:bg-pink-500/10'}`;const icon=typeof app.logoSvg==='string'&&app.logoSvg.trim()?app.logoSvg:'<polygon points="12 2 15 9 22 10 17 15 18 22 12 18 6 22 7 15 2 10 9 9 12 2"/>';button.innerHTML=`<svg class="w-3.5 h-3.5 ${adminOnly?'text-amber-300':'text-pink-400'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>`;nav.appendChild(button);let section=document.getElementById(`section-${key}`);if(!section){section=document.createElement('section');section.id=`section-${key}`;section.className='page-section custom-app-section hidden w-full h-full overflow-hidden';host.appendChild(section)}const code=String(app.code||'');if(section.dataset.renderedCode!==code){section.dataset.renderedCode=code;section.replaceChildren();const frame=document.createElement('iframe');frame.title=app.name||key;frame.className='w-full h-full border-0';frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals');section.appendChild(frame);const doc=frame.contentDocument||frame.contentWindow.document;doc.open();doc.write(injectBridge(code));doc.close();loadedSections.add(section.id);frame.addEventListener('load',syncFrames)}})}
+    function applyModeration(){const admin=isAdmin();document.getElementById('navModBoardBtn').classList.toggle('hidden',!(currentUser&&admin));isBanned=Boolean(currentUser&&!admin&&userProfile.banned===true);document.getElementById('bannedReasonText').textContent=userProfile.banReason?`Reason: ${userProfile.banReason}`:'Your access to JUSTICE+ has been suspended by an administrator.';document.getElementById('bannedLockoutScreen').classList.toggle('hidden',!isBanned);const disabled={...(globalSettings.disabledApps||{}),...(userProfile.disabledApps||{})},active=document.querySelector('.nav-btn.active[data-section]')?.dataset.section;[...BASE_SECTIONS,...(globalSettings.customApps||[]).map(app=>app.id)].forEach(key=>{const locked=!admin&&Boolean(disabled[key]),button=document.querySelector(`.nav-btn[data-section="${CSS.escape(String(key))}"]`);if(button){button.classList.toggle('opacity-35',locked);button.classList.toggle('cursor-not-allowed',locked);locked?button.setAttribute('data-locked','true'):button.removeAttribute('data-locked')}if(locked&&active===key){navigateTo('home');showToast('Access to this section is restricted.')}});if(active==='modboard'&&!admin)navigateTo('home');renderCustomApps();syncFrames();if(isBanned)document.getElementById('bannedLockoutScreen').classList.remove('hidden')}
+    function showUpdateLog(){const update=globalSettings.updateLog||{};if(!currentUser||!update.enabled||!update.versionId)return;const key=`${currentUser.uid}:${update.versionId}`;if(lastShownUpdateKey===key)return;try{if(localStorage.getItem(`justice_seen_update_${currentUser.uid}_${update.versionId}`)==='1'){lastShownUpdateKey=key;return}}catch(_){}lastShownUpdateKey=key;document.getElementById('updateLogVersionBadge').textContent=update.versionTag||'UPDATE';document.getElementById('updateLogTitle').textContent=update.title||"What's New on JUSTICE+";document.getElementById('updateLogBody').textContent=update.body||'';document.getElementById('updateLogModal').classList.remove('hidden');document.getElementById('dismissUpdateLogBtn').onclick=()=>{try{localStorage.setItem(`justice_seen_update_${currentUser.uid}_${update.versionId}`,'1')}catch(_){}document.getElementById('updateLogModal').classList.add('hidden')}}
+    function handleAuthUpdate(user){currentUser=user||null;if(!currentUser){userProfile={};pendingSectionAfterAuth=null;lastShownUpdateKey=null}applyModeration();if(currentUser&&pendingSectionAfterAuth){const next=pendingSectionAfterAuth;pendingSectionAfterAuth=null;navigateTo(next)}showUpdateLog()}
+    function acceptFirebaseState(user,profile){currentUser=user||null;userProfile=profile||{};handleAuthUpdate(currentUser)}function acceptGlobalSettings(settings){globalSettings=settings||{};applyModeration();showUpdateLog()}
+    window.showToast=showToast;window.syncFrames=syncFrames;window.applyModeration=applyModeration;window.showUpdateLog=showUpdateLog;window.handleAuthUpdate=handleAuthUpdate;window.acceptFirebaseState=acceptFirebaseState;window.acceptGlobalSettings=acceptGlobalSettings;window.setFirebaseAuth=auth=>{firebaseAuth=auth};
+    document.addEventListener('click',event=>{const button=event.target.closest('.nav-btn[data-section]');if(!button)return;const key=button.dataset.section;if(key==='account'){navigateTo('account');return}if(key==='settings'&&!currentUser){pendingSectionAfterAuth='settings';showToast('Sign in to your JUSTICE+ account to continue.');navigateTo('account');return}if(button.dataset.locked==='true'&&!isAdmin()){showToast('Access to this section is restricted.');return}if(key!=='home'&&!currentUser){pendingSectionAfterAuth=key;showToast('Sign in to your JUSTICE+ account to continue.');navigateTo('account');return}if(key==='modboard'&&!isAdmin()){showToast('ModBoard is restricted to administrators.');return}navigateTo(key)});
+    document.getElementById('bannedSignOutBtn').addEventListener('click',async()=>{try{if(firebaseAuth)await firebaseAuth.signOut()}catch(_){}handleAuthUpdate(null);navigateTo('account')});
+    window.addEventListener('message',event=>{const data=event.data;if(!data||typeof data!=='object')return;if(data.type==='JUSTICE_REQUEST_SESSION')syncFrames();else if(data.type==='JUSTICE_AUTH_STATE'){if(data.signedIn&&data.user){userProfile={...userProfile,...data.user};handleAuthUpdate(data.user)}else handleAuthUpdate(null)}else if(data.type==='JUSTICE_BROWSER_CHANGED')document.querySelectorAll('iframe').forEach(frame=>{try{frame.contentWindow.postMessage(data,'*')}catch(_){}})});
+    (function(){const target=document.getElementById('typewriter-text'),phrases=['Play games and explore JUSTICE+.','Chat with friends.','Listen to music.','Discover more apps.'];let p=0,c=0,deleting=false;function tick(){if(!target)return;const phrase=phrases[p];c+=deleting?-1:1;target.textContent=phrase.slice(0,c);if(!deleting&&c===phrase.length){deleting=true;setTimeout(tick,1800);return}if(deleting&&c===0){deleting=false;p=(p+1)%phrases.length;setTimeout(tick,350);return}setTimeout(tick,deleting?30:55)}tick()})();
+  </script>
 
-        function isAdmin() { return Boolean(currentUser && (currentUser.isAdmin || ADMIN_EMAILS.includes((currentUser.email || "").trim().toLowerCase()))); }
-        function showToast(message) {
-            const toast = document.getElementById("justiceGlobalToast"); toast.textContent = message; toast.style.opacity = "1";
-            clearTimeout(toast._timer); toast._timer = setTimeout(() => { toast.style.opacity = "0"; }, 3200);
-        }
-        function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[ch]); }
-        async function fetchRepoFile(path) {
-            let lastError;
-            for (const base of [RAW_BASE, CDN_BASE]) {
-                try { const res = await fetch(base + path.split("/").map(encodeURIComponent).join("/") + `?t=${Date.now()}`, {cache:"no-store"}); if (!res.ok) throw new Error(`HTTP ${res.status}`); return await res.text(); }
-                catch (error) { lastError = error; }
-            }
-            throw new Error(`Unable to fetch ${path} from GitHub: ${lastError?.message || "network error"}`);
-        }
-        function injectPageBridge(html) {
-            const bridge = `<script>window.addEventListener("message",function(e){if(!e.data)return;if(e.data.type==="JUSTICE_MODERATION_STATE"){window.__justiceModeration=e.data.moderation||{};if(window.__justiceModeration.banned&&document.body)document.body.innerHTML="<main style='font:16px system-ui;padding:2rem;color:#fff'>Account access is suspended.</main>";}});try{window.parent.postMessage({type:"JUSTICE_REQUEST_SESSION"},"*");}catch(e){}</script>`;
-            return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, head => head + bridge) : bridge + html;
-        }
-        async function loadSection(section) {
-            if (!section?.dataset.githubPath || loadedSections.has(section.id)) return;
-            if (loadingSections.has(section.id)) return loadingSections.get(section.id);
-            const path = section.dataset.githubPath;
-            const job = (async () => {
-                section.innerHTML = `<div class="w-full h-full flex items-center justify-center p-6"><p class="text-sm">Loading ${escapeHtml(path)}...</p></div>`;
-                try {
-                    const html = await fetchRepoFile(path); const frame = document.createElement("iframe");
-                    frame.title = path; frame.className = "w-full h-full border-0";
-                    frame.setAttribute("allowfullscreen", "true"); frame.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera");
-                    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-popups allow-popups-to-escape-sandbox");
-                    section.replaceChildren(frame); const doc = frame.contentDocument || frame.contentWindow.document; doc.open();
-                    doc.write(["account","settings"].includes(section.id.replace("section-", "")) ? html : injectPageBridge(html)); doc.close();
-                    loadedSections.add(section.id); frame.addEventListener("load", syncFrames); setTimeout(syncFrames, 200);
-                } catch (error) {
-                    const box = document.createElement("div"); box.className = "w-full h-full flex flex-col items-center justify-center p-6 text-center";
-                    const msg = document.createElement("p"); msg.className = "text-sm text-rose-300"; msg.textContent = `Failed to load ${path}: ${error.message}`;
-                    const retry = document.createElement("button"); retry.type = "button"; retry.textContent = "Retry"; retry.className = "mt-3 px-4 py-2 rounded-xl border border-pink-400/40 text-sm";
-                    retry.addEventListener("click", () => { loadedSections.delete(section.id); loadSection(section); }); box.append(msg,retry); section.replaceChildren(box);
-                } finally { loadingSections.delete(section.id); }
-            })();
-            loadingSections.set(section.id, job); return job;
-        }
-        function syncFrames() {
-            const session = currentUser ? {uid:currentUser.uid,email:currentUser.email||"",displayName:currentUser.displayName||"Player",photoURL:currentUser.photoURL||"",isAdmin:isAdmin()} : null;
-            const moderation = {banned,banReason:userProfile.banReason||"Your access to JUSTICE+ has been suspended by an administrator.",signedIn:Boolean(currentUser),isAdmin:isAdmin(),disabledApps:{...(globalSettings.disabledApps||{}),...(userProfile.disabledApps||{})}};
-            document.querySelectorAll("iframe").forEach(frame => { try { frame.contentWindow.postMessage({type:"JUSTICE_SYNC_SESSION",session},"*"); frame.contentWindow.postMessage({type:"JUSTICE_MODERATION_STATE",moderation},"*"); } catch (_) {} });
-        }
-        function navigateTo(key) {
-            const section = document.getElementById(`section-${key}`); if (!section) return;
-            document.querySelectorAll(".page-section").forEach(page => page.classList.toggle("hidden",page!==section));
-            document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active","bg-pink-500/15","ring-1","ring-pink-400/50","shadow-[0_0_12px_rgba(244,114,182,0.25)]"));
-            document.querySelector(`.nav-btn[data-section="${CSS.escape(key)}"]`)?.classList.add("active","bg-pink-500/15","ring-1","ring-pink-400/50","shadow-[0_0_12px_rgba(244,114,182,0.25)]");
-            loadSection(section);
-        }
-        function renderCustomApps() {
-            const navHost=document.getElementById("customSidebarAppsContainer"), sectionHost=document.getElementById("customAppSectionsContainer");
-            if (!navHost || !sectionHost) return;
-            const all=Array.isArray(globalSettings.customApps)?globalSettings.customApps.filter(app=>app&&app.id):[];
-            const shown=all.filter(app=>app.visibility!=="admin"||isAdmin());
-            const shownIds=new Set(shown.map(app=>String(app.id)));
-            navHost.replaceChildren();
-            [...sectionHost.querySelectorAll(".custom-app-section")].forEach(section=>{ const id=section.id.slice("section-".length); if(!shownIds.has(id)){ loadedSections.delete(section.id); section.remove(); if(document.querySelector(`.nav-btn.active[data-section="${CSS.escape(id)}"]`)) navigateTo("home"); }});
-            shown.forEach(app=>{
-                const key=String(app.id);
-                const button=document.createElement("button"); button.type="button"; button.dataset.section=key; button.title=`${app.name||key}${app.visibility==="admin"?" (Admin Only)":""}`; button.setAttribute("aria-label",button.title);
-                button.className=app.visibility==="admin" ? "nav-btn custom-app-nav-btn group flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45" : "nav-btn custom-app-nav-btn group flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-pink-500/10";
-                const svg=typeof app.logoSvg==="string"&&app.logoSvg.trim()?app.logoSvg:'<polygon points="12 2 15 9 22 10 17 15 18 22 12 18 6 22 7 15 2 10 9 9 12 2"/>';
-                button.innerHTML=`<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 ${app.visibility==="admin"?"text-amber-300":"text-pink-400"}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`;
-                navHost.appendChild(button);
-                let section=document.getElementById(`section-${key}`);
-                if(!section){section=document.createElement("section");section.id=`section-${key}`;section.className="page-section custom-app-section hidden w-full h-full overflow-hidden";sectionHost.appendChild(section);}
-                const code=String(app.code||"");
-                if(section.dataset.renderedCode!==code){section.dataset.renderedCode=code;section.replaceChildren();const frame=document.createElement("iframe");frame.title=app.name||key;frame.className="w-full h-full border-0";frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals");section.appendChild(frame);const doc=frame.contentDocument||frame.contentWindow.document;doc.open();doc.write(injectPageBridge(code));doc.close();loadedSections.add(section.id);frame.addEventListener("load",syncFrames);}
-            });
-        }
-        function applyModeration() {
-            const admin=isAdmin(); document.getElementById("navModBoardBtn")?.classList.toggle("hidden",!(currentUser&&admin));
-            banned=Boolean(currentUser&&!admin&&userProfile.banned===true);
-            document.getElementById("bannedReasonText").textContent=userProfile.banReason?`Reason: ${userProfile.banReason}`:"Your access to JUSTICE+ has been suspended by an administrator.";
-            document.getElementById("bannedLockoutScreen").classList.toggle("hidden",!banned);
-            const disabled={...(globalSettings.disabledApps||{}),...(userProfile.disabledApps||{})}; const active=document.querySelector(".nav-btn.active[data-section]")?.dataset.section;
-            [...BASE_SECTIONS,...(globalSettings.customApps||[]).map(app=>app.id)].forEach(key=>{const locked=!admin&&Boolean(disabled[key]);const btn=document.querySelector(`.nav-btn[data-section="${CSS.escape(String(key))}"]`);if(btn){btn.classList.toggle("opacity-35",locked);btn.classList.toggle("cursor-not-allowed",locked);locked?btn.setAttribute("data-locked","true"):btn.removeAttribute("data-locked");}if(locked&&active===key){navigateTo("home");showToast("Access to this section is restricted.");}});
-            if(active==="modboard"&&!admin)navigateTo("home"); renderCustomApps(); syncFrames(); if(banned)document.getElementById("bannedLockoutScreen").classList.remove("hidden");
-        }
-        function showUpdateLog() {
-            const update=globalSettings.updateLog||{}; if(!currentUser||!update.enabled||!update.versionId)return;
-            const key=`${currentUser.uid}:${update.versionId}`;if(lastShownUpdateKey===key)return;try{if(localStorage.getItem(`justice_seen_update_${currentUser.uid}_${update.versionId}`)==="1"){lastShownUpdateKey=key;return;}}catch(_){}
-            lastShownUpdateKey=key;document.getElementById("updateLogVersionBadge").textContent=update.versionTag||"UPDATE";document.getElementById("updateLogTitle").textContent=update.title||"What's New on JUSTICE+";document.getElementById("updateLogBody").textContent=update.body||"";document.getElementById("updateLogModal").classList.remove("hidden");
-            document.getElementById("dismissUpdateLogBtn").onclick=()=>{try{localStorage.setItem(`justice_seen_update_${currentUser.uid}_${update.versionId}`,"1");}catch(_){}document.getElementById("updateLogModal").classList.add("hidden");};
-        }
-        function handleAuthUpdate(user){currentUser=user||null;if(!currentUser){userProfile={};pendingSectionAfterAuth=null;lastShownUpdateKey=null;}applyModeration();if(currentUser&&pendingSectionAfterAuth){const next=pendingSectionAfterAuth;pendingSectionAfterAuth=null;navigateTo(next);}showUpdateLog();}
-        function acceptFirebaseState(user,profile){currentUser=user||null;userProfile=profile||{};handleAuthUpdate(currentUser);}
-        function acceptGlobalSettings(settings){globalSettings=settings||{};applyModeration();showUpdateLog();}
-        window.showToast=showToast;window.syncFrames=syncFrames;window.applyModeration=applyModeration;window.showUpdateLog=showUpdateLog;window.handleAuthUpdate=handleAuthUpdate;window.acceptFirebaseState=acceptFirebaseState;window.acceptGlobalSettings=acceptGlobalSettings;window.setFirebaseAuth=auth=>{firebaseAuth=auth;};
-
-        document.addEventListener("click",event=>{
-            const button=event.target.closest(".nav-btn[data-section]");if(!button)return;const key=button.dataset.section;
-            if(key==="account"){navigateTo("account");return;}
-            if(key==="settings"&&!currentUser){pendingSectionAfterAuth="settings";showToast("Sign in to your JUSTICE+ account to continue.");navigateTo("account");return;}
-            if(button.dataset.locked==="true"&&!isAdmin()){showToast("Access to this section is restricted.");return;}
-            if(key!=="home"&&!currentUser){pendingSectionAfterAuth=key;showToast("Sign in to your JUSTICE+ account to continue.");navigateTo("account");return;}
-            if(key==="modboard"&&!isAdmin()){showToast("ModBoard is restricted to administrators.");return;}navigateTo(key);
-        });
-        document.getElementById("bannedSignOutBtn").addEventListener("click",async()=>{try{if(firebaseAuth)await firebaseAuth.signOut();}catch(_){}handleAuthUpdate(null);navigateTo("account");});
-        window.addEventListener("message",event=>{const data=event.data;if(!data||typeof data!=="object")return;if(data.type==="JUSTICE_REQUEST_SESSION")syncFrames();else if(data.type==="JUSTICE_AUTH_STATE"){if(data.signedIn&&data.user){userProfile={...userProfile,...data.user};handleAuthUpdate(data.user);}else handleAuthUpdate(null);}else if(data.type==="JUSTICE_BROWSER_CHANGED")document.querySelectorAll("iframe").forEach(frame=>{try{frame.contentWindow.postMessage(data,"*");}catch(_){}});});
-        (function(){const target=document.getElementById("typewriter-text"),phrases=["Jouez à des jeux débloqués partout.","Diffusez de la musique et créez vos playlists.","Discutez en direct avec vos amis.","Naviguez en privé sans limites."];let p=0,c=0,del=false;function tick(){if(!target)return;const s=phrases[p];c+=del?-1:1;target.textContent=s.slice(0,c);if(!del&&c===s.length){del=true;setTimeout(tick,1800);return;}if(del&&c===0){del=false;p=(p+1)%phrases.length;setTimeout(tick,350);return;}setTimeout(tick,del?30:55);}tick();})();
-    </script>
-
-    <script type="module">
-        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import { getFirestore, doc, collection, onSnapshot, setDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-        const config={apiKey:"AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",authDomain:"justice-58f2f.firebaseapp.com",projectId:"justice-58f2f",storageBucket:"justice-58f2f.firebasestorage.app",messagingSenderId:"797966299171",appId:"1:797966299171:web:d4b7e905320a29c3cf0196"};
-        const appId=typeof __app_id!=="undefined"?__app_id:"justice-58f2f";const app=getApps().length?getApps()[0]:initializeApp(config);const auth=getAuth(app);const db=getFirestore(app);window.setFirebaseAuth(auth);
-        const adminEmails=["bcarter9@students.wcpss.net","pointberry8@gmail.com","b633003649@gmail.com"];
-        let userUnsubscribe=null,lastAlertId=null,lastTopGames=[];
-        onAuthStateChanged(auth,user=>{
-            if(user){
-                const profileRef=doc(db,"artifacts",appId,"users",user.uid,"profile","main");
-                if(userUnsubscribe)userUnsubscribe();
-                const admin=adminEmails.includes((user.email||"").trim().toLowerCase());
-                const userData={uid:user.uid,email:user.email||"",displayName:user.displayName||user.email?.split("@")[0]||"Player",photoURL:user.photoURL||"",isAdmin:admin};
-                setDoc(doc(db,"artifacts",appId,"public","data","users_directory",user.uid),{...userData,lastLoginMs:Date.now(),updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});
-                userUnsubscribe=onSnapshot(profileRef,snap=>window.acceptFirebaseState(userData,snap.exists()?snap.data():{}),err=>console.warn("User profile listener:",err));
-            }else{if(userUnsubscribe){userUnsubscribe();userUnsubscribe=null;}window.acceptFirebaseState(null,{});}
-        });
-        onSnapshot(doc(db,"artifacts",appId,"public","data","system","moderation"),snap=>{
-            const settings=snap.exists()?snap.data():{};window.acceptGlobalSettings(settings);
-            const alert=settings.liveAlert;if(alert?.id&&alert.id!==lastAlertId&&alert.text){const first=lastAlertId===null;lastAlertId=alert.id;if(!first)window.showToast(`📢 ${alert.text}`);}
-        },err=>console.warn("Global moderation listener:",err));
-        onSnapshot(collection(db,"artifacts",appId,"public","data","game_stats"),snap=>{
-            lastTopGames=[];snap.forEach(item=>{const data=item.data()||{};if(data.displayName||data.fileName)lastTopGames.push({name:data.displayName||data.fileName,clicks:Number(data.clicks)||0});});
-            lastTopGames.sort((a,b)=>b.clicks-a.clicks);const host=document.getElementById("topClickedGamesGrid");if(host)host.innerHTML=lastTopGames.slice(0,3).map((game,index)=>`<div class="rounded-xl bg-black/40 border border-pink-500/20 p-3"><div class="text-[9px] uppercase text-pink-300">#${index+1} popular</div><div class="text-sm font-bold truncate">${String(game.name).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c])}</div><div class="text-[10px] text-white/50">${game.clicks.toLocaleString()} plays</div></div>`).join("")||`<div class="col-span-full py-4 text-center text-xs text-white/55">Play a game to see it listed here.</div>`;
-        },err=>console.warn("Game stats listener:",err));
-        window.recordJusticeGameClick=(fileName,displayName)=>{if(!fileName)return;const id=String(fileName).replace(/[\/.#$\[\]]+/g,"_");setDoc(doc(db,"artifacts",appId,"public","data","game_stats",id),{fileName,displayName:displayName||fileName,clicks:increment(1),lastClickedAtMs:Date.now(),updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});};
-        window.addEventListener("beforeunload",()=>{if(userUnsubscribe)userUnsubscribe();});
-    </script>
+  <script type="module">
+    import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+    import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+    import {getFirestore,doc,collection,onSnapshot,setDoc,increment,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+    const config={apiKey:'AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI',authDomain:'justice-58f2f.firebaseapp.com',projectId:'justice-58f2f',storageBucket:'justice-58f2f.firebasestorage.app',messagingSenderId:'797966299171',appId:'1:797966299171:web:d4b7e905320a29c3cf0196'};
+    const appId=typeof __app_id!=='undefined'?__app_id:'justice-58f2f',app=getApps().length?getApps()[0]:initializeApp(config),auth=getAuth(app),db=getFirestore(app);window.setFirebaseAuth(auth);const adminEmails=['bcarter9@students.wcpss.net','pointberry8@gmail.com','b633003649@gmail.com'];let userUnsubscribe=null,lastAlertId=null;
+    onAuthStateChanged(auth,user=>{if(!user){if(userUnsubscribe){userUnsubscribe();userUnsubscribe=null}window.acceptFirebaseState(null,{});return}const isAdmin=adminEmails.includes((user.email||'').trim().toLowerCase()),userData={uid:user.uid,email:user.email||'',displayName:user.displayName||user.email?.split('@')[0]||'Player',photoURL:user.photoURL||'',isAdmin};setDoc(doc(db,'artifacts',appId,'public','data','users_directory',user.uid),{...userData,lastLoginMs:Date.now(),updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});if(userUnsubscribe)userUnsubscribe();userUnsubscribe=onSnapshot(doc(db,'artifacts',appId,'users',user.uid,'profile','main'),snap=>window.acceptFirebaseState(userData,snap.exists()?snap.data():{}),error=>console.error('User profile listener failed:',error))});
+    onSnapshot(doc(db,'artifacts',appId,'public','data','system','moderation'),snap=>{const settings=snap.exists()?snap.data():{};window.acceptGlobalSettings(settings);const alert=settings.liveAlert;if(alert?.id&&alert.id!==lastAlertId&&alert.text){const first=lastAlertId===null;lastAlertId=alert.id;if(!first)window.showToast(`📢 ${alert.text}`)}},error=>console.error('Moderation settings listener failed:',error));
+    onSnapshot(collection(db,'artifacts',appId,'public','data','game_stats'),snap=>{const games=[];snap.forEach(item=>{const data=item.data()||{};if(data.displayName||data.fileName)games.push({name:data.displayName||data.fileName,clicks:Number(data.clicks)||0})});games.sort((a,b)=>b.clicks-a.clicks);const host=document.getElementById('topClickedGamesGrid');if(host)host.innerHTML=games.slice(0,3).map((game,index)=>`<div class="rounded-xl bg-black/40 border border-pink-500/20 p-3"><div class="text-[9px] uppercase text-pink-300">#${index+1} popular</div><div class="text-sm font-bold truncate">${String(game.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</div><div class="text-[10px] text-white/50">${game.clicks.toLocaleString()} plays</div></div>`).join('')||'<div class="col-span-full py-4 text-center text-xs text-white/55">Play a game to see it listed here.</div>'},error=>console.warn('Game stats listener failed:',error));
+    window.recordJusticeGameClick=(fileName,displayName)=>{if(!fileName)return;const id=String(fileName).replace(/[\/.#$\[\]]+/g,'_');setDoc(doc(db,'artifacts',appId,'public','data','game_stats',id),{fileName,displayName:displayName||fileName,clicks:increment(1),lastClickedAtMs:Date.now(),updatedAt:serverTimestamp()},{merge:true}).catch(()=>{})};
+    addEventListener('beforeunload',()=>userUnsubscribe?.());
+  </script>
 </body>
 </html>
