@@ -158,55 +158,20 @@
                     JUSTICE+
                 </h1>
                 <p class="mt-4 sm:mt-5 text-base sm:text-xl md:text-2xl font-light tracking-wide text-white min-h-[2rem]">
-                    <span id="typewriter-text"></span><span class="typewriter-cursor" aria-hidden="true"></span>
+                    <span id="typewriter-text" class="text-white"></span><span class="typewriter-cursor" aria-hidden="true"></span>
                 </p>
             </div>
         </section>
 
         <!-- PLAY SECTION -->
-        <section id="section-play" class="page-section hidden w-full h-full flex flex-col overflow-hidden">
-            
-            <!-- Sticky Top Search Banner -->
-            <header class="sticky top-0 z-30 w-full bg-black/55 backdrop-blur-xl border-b border-pink-500/20 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                    <span class="inline-block w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.8)]"></span>
-                    <h2 class="text-sm font-semibold tracking-wider uppercase text-white">Games</h2>
-                    <span id="gamesCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pink-500/15 border border-pink-500/30 text-white">Loading...</span>
-                </div>
-
-                <div class="flex items-center gap-2 flex-1 sm:max-w-md">
-                    <div class="relative flex-1">
-                        <svg class="w-4 h-4 text-pink-400/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input
-                            type="text"
-                            id="gameSearchInput"
-                            placeholder="Search games..."
-                            autocomplete="off"
-                            class="w-full pl-9 pr-8 py-1.5 text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/60 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition-all"
-                        />
-                        <button id="clearSearchBtn" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-xs">✕</button>
-                    </div>
-                    <button id="refreshGamesBtn" title="Reload from GitHub" class="p-1.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/15 border border-pink-500/25 text-white transition-colors">
-                        <svg class="w-4 h-4 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="23 4 23 10 17 10"></polyline>
-                            <polyline points="1 20 1 14 7 14"></polyline>
-                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                        </svg>
-                    </button>
-                </div>
-            </header>
-
-            <!-- Scrollable Games Grid -->
-            <div class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6">
-                <div id="gamesStatusMessage" class="flex flex-col items-center justify-center py-20 text-center">
-                    <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
-                    <p class="text-sm text-white">Fetching games from GitHub...</p>
-                </div>
-                <div id="gamesGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"></div>
-            </div>
+        <section id="section-play" class="page-section hidden w-full h-full overflow-hidden">
+            <iframe
+                id="justiceGamesLibraryFrame"
+                title="JUSTICE+ Games Library"
+                class="w-full h-full border-0 bg-black"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+            ></iframe>
         </section>
 
         <section id="section-apps" data-github-path="Pages/apps.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
@@ -364,6 +329,9 @@
             const userRef = doc(fbDb, "artifacts", appId, "users", uid, "profile", "main");
             unsubUserDoc = onSnapshot(userRef, (snap) => {
                 window.justiceUserDocData = snap.exists() ? snap.data() : {};
+                if (typeof window.renderDynamicCustomApps === "function") {
+                    window.renderDynamicCustomApps(window.justiceGlobalSettings?.customApps || []);
+                }
                 if (typeof window.applyJusticeModerationState === "function") {
                     window.applyJusticeModerationState();
                 }
@@ -380,14 +348,11 @@
             window.justiceAuthReady = true;
             if (user) {
                 window.justiceCurrentUser = user;
-                const emailLower = (user.email || "").trim().toLowerCase();
-                const isAdmin = ["bcarter9@students.wcpss.net", "pointberry8@gmail.com", "b633003649@gmail.com"].includes(emailLower);
                 setDoc(doc(fbDb, "artifacts", appId, "public", "data", "users_directory", user.uid), {
                     uid: user.uid,
                     email: user.email || "",
                     displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Player"),
                     photoURL: user.photoURL || "",
-                    isAdmin,
                     lastLoginMs: Date.now(),
                     updatedAt: serverTimestamp()
                 }, { merge: true }).catch(() => {});
@@ -495,11 +460,7 @@
             settings: { title: "Settings", repoPath: "Pages/Settings.html" }
         };
 
-        const ADMIN_EMAILS = [
-            "bcarter9@students.wcpss.net",
-            "pointberry8@gmail.com",
-            "b633003649@gmail.com"
-        ];
+        const PRIMARY_ADMIN_EMAIL = "bcarter9@students.wcpss.net";
 
         let activeOverlayKey = null;
         let pendingSectionAfterAuth = null;
@@ -528,7 +489,8 @@
 
         function isCurrentUserAdmin() {
             const email = window.justiceCurrentUser?.email;
-            return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
+            const isPrimaryAdmin = Boolean(email && email.trim().toLowerCase() === "bcarter9@students.wcpss.net");
+            return isPrimaryAdmin || window.justiceUserDocData?.isAdmin === true;
         }
 
         function escapeNavHtml(str) {
@@ -823,8 +785,8 @@
             return shieldSnippet + "\n" + rawHtml;
         }
 
-        function openIntentionalGameTab(title, rawHtml) {
-            const gameWin = window.open("about:blank", "_blank");
+        function openIntentionalGameTab(title, rawHtml, existingWindow = null) {
+            const gameWin = existingWindow || window.open("about:blank", "_blank");
             if (!gameWin) {
                 showToast("Popup blocked — please allow popups to launch games in a new tab.");
                 return;
@@ -1115,38 +1077,82 @@
         }
 
         async function loadGitHubGames() {
-            if (isFetchingGames) return;
-            isFetchingGames = true;
-            const statusEl = document.getElementById("gamesStatusMessage");
-            const grid = document.getElementById("gamesGrid");
-            grid.classList.add("hidden");
-            statusEl.classList.remove("hidden");
-            statusEl.innerHTML = `
-                <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
-                <p class="text-sm text-white">Fetching games from GitHub...</p>
-            `;
+            const frame = document.getElementById("justiceGamesLibraryFrame");
+            if (!frame || frame.dataset.loaded === "true" || frame.dataset.loaded === "loading") return;
 
+            frame.dataset.loaded = "loading";
             try {
-                const res = await fetch("https://api.github.com/repos/Mistyitz/scaling-octo-succotash/contents/Games");
-                if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`);
-                const items = await res.json();
-                allGitHubGames = (Array.isArray(items) ? items : [])
-                    .filter(item => item.type === "file" && /\.html$/i.test(item.name))
-                    .map(item => ({
-                        fileName: item.name,
-                        displayName: item.name.replace(/\.html$/i, "").replace(/[-_]+/g, " ")
-                    }))
-                    .sort((a, b) => a.displayName.localeCompare(b.displayName));
+                const response = await fetch(
+                    "https://raw.githubusercontent.com/Mistyitz/scaling-octo-succotash/main/Pages/game",
+                    { cache: "no-store" }
+                );
+                if (!response.ok) throw new Error(`Pages/game returned HTTP ${response.status}`);
 
+                let html = await response.text();
+
+                // Route local game launches through the parent window so JUSTICE+
+                // can track the tab and apply its live moderation shield.
+                const launchBridge = `
+<script>
+(function () {
+    const originalLaunch = window.openZoneInAboutBlank;
+    window.openZoneInAboutBlank = async function (file) {
+        if (!file || !file.url) return;
+
+        if (/^https?:\\/\\//i.test(file.url)) {
+            window.open(file.url, "_blank", "noopener");
+            return;
+        }
+
+        const gameWindow = window.open("about:blank", "_blank");
+        if (!gameWindow) {
+            alert("Please allow pop-ups to launch games.");
+            return;
+        }
+
+        try {
+            const coverURL = "https://cdn.jsdelivr.net/gh/freebuisness/covers@main";
+            const htmlURL = "https://cdn.jsdelivr.net/gh/freebuisness/html@main";
+            const gameUrl = file.url
+                .replace("{COVER_URL}", coverURL)
+                .replace("{HTML_URL}", htmlURL);
+            const response = await fetch(gameUrl + "?t=" + Date.now());
+            if (!response.ok) throw new Error("Game returned HTTP " + response.status);
+            const gameHtml = await response.text();
+
+            if (window.parent && typeof window.parent.openIntentionalGameTab === "function") {
+                window.parent.openIntentionalGameTab(file.name || "JUSTICE+ Game", gameHtml, gameWindow);
+            } else {
+                gameWindow.document.open();
+                gameWindow.document.write(gameHtml);
+                gameWindow.document.close();
+            }
+        } catch (error) {
+            try { gameWindow.close(); } catch (_) {}
+            alert("Failed to load game: " + error.message);
+        }
+    };
+})();
+${"</scr" + "ipt>"}`;
+
+                // Insert the bridge before the catalog's own script.
+                const firstScript = html.indexOf("<script>");
+                if (firstScript >= 0) {
+                    html = html.slice(0, firstScript) + launchBridge + html.slice(firstScript);
+                } else {
+                    html = html.replace("</body>", launchBridge + "</body>");
+                }
+
+                frame.srcdoc = html;
+                frame.dataset.loaded = "true";
                 gamesLoaded = true;
-                renderGamesGrid(document.getElementById("gameSearchInput")?.value || "");
-            } catch (err) {
-                statusEl.innerHTML = `
-                    <p class="text-sm text-rose-300 font-semibold mb-1">Could not load Games folder</p>
-                    <p class="text-xs text-white/60">${escapeGameHtml(err.message)}</p>
-                `;
-            } finally {
-                isFetchingGames = false;
+            } catch (error) {
+                frame.dataset.loaded = "error";
+                frame.srcdoc = `<body style="margin:0;background:#09090b;color:#f4f4f5;font:14px system-ui;padding:24px">
+                    <h2>Could not load the games library</h2>
+                    <p>${String(error.message).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</p>
+                    <button onclick="location.reload()">Try again</button>
+                </body>`;
             }
         }
 
@@ -1172,10 +1178,17 @@
             const target = document.getElementById("typewriter-text");
             if (!target) return;
             const phrases = [
-                "Play unblocked games anywhere.",
-                "Stream music & build playlists.",
-                "Chat live with your friends.",
-                "Browse privately without limits."
+                "ce site est mignon",
+                "ce site est rapide",
+                "ce site est sans limites",
+                "ce site est élégant",
+                "ce site est esthétique",
+                "ce site est imbattable",
+                "ce site est à vous",
+                "ce site est emblématique",
+                "ce site est de nouvelle génération",
+                "ce site est chaotique",
+                "ce site est magique"
             ];
             let pIdx = 0;
             let cIdx = 0;
