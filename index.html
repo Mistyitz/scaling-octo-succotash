@@ -6,14 +6,18 @@
   <title>JUSTICE+</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    .custom-scrollbar::-webkit-scrollbar{width:5px}.custom-scrollbar::-webkit-scrollbar-thumb{background:rgba(244,114,182,.3);border-radius:9999px}
+    .custom-scrollbar::-webkit-scrollbar{width:5px}
+    .custom-scrollbar::-webkit-scrollbar-track{background:transparent}
+    .custom-scrollbar::-webkit-scrollbar-thumb{background:rgba(244,114,182,.3);border-radius:9999px}
     *{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}
-    @keyframes blinkCursor{0%,49%{opacity:1}50%,100%{opacity:0}}.typewriter-cursor{display:inline-block;width:2px;height:1.15em;background:#fff;margin-left:4px;animation:blinkCursor .85s infinite}
+    @keyframes blinkCursor{0%,49%{opacity:1}50%,100%{opacity:0}}
+    .typewriter-cursor{display:inline-block;width:2px;height:1.15em;background:#fff;margin-left:4px;vertical-align:-.18em;animation:blinkCursor .85s infinite}
   </style>
 </head>
 <body class="bg-black min-h-screen w-full overflow-hidden relative text-white">
   <div class="pointer-events-none fixed -bottom-32 -left-32 w-[85vw] h-[85vw] max-w-[850px] max-h-[850px] rounded-full bg-orange-600/30 blur-[140px]"></div>
   <div class="pointer-events-none fixed -bottom-16 -left-16 w-[45vw] h-[45vw] max-w-[450px] max-h-[450px] rounded-full bg-amber-400/25 blur-[90px]"></div>
+
   <aside class="fixed top-0 left-0 z-50 h-screen w-10 sm:w-11 flex flex-col items-center justify-between py-3 bg-white/[0.03] backdrop-blur-xl border-r border-pink-500/20" aria-label="Primary Navigation">
     <div class="flex flex-col items-center gap-1.5 sm:gap-2 w-full">
       <button data-section="home" title="Home" aria-label="Home" class="nav-btn active flex items-center justify-center w-8 h-8 rounded-lg bg-pink-500/15 ring-1 ring-pink-400/50 text-pink-300">⌂</button>
@@ -33,9 +37,11 @@
   </aside>
 
   <main class="relative z-10 pl-10 sm:pl-11 h-screen w-full overflow-hidden">
-    <section id="section-home" class="page-section w-full h-full overflow-y-auto custom-scrollbar flex flex-col items-center justify-center p-5 sm:p-8">
-      <div class="w-full max-w-4xl mx-auto space-y-6 text-center"><h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter">JUSTICE+</h1><p class="text-base sm:text-xl"><span id="typewriter-text"></span><span class="typewriter-cursor"></span></p>
-        <div class="rounded-3xl bg-white/[0.04] border border-pink-500/25 p-5 text-left"><h2 class="text-sm font-extrabold uppercase mb-3">Most Clicked Games</h2><div id="topClickedGamesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div class="col-span-full py-4 text-center text-xs text-white/55">Loading top played games...</div></div></div>
+    <section id="section-home" class="page-section w-full h-full overflow-y-auto custom-scrollbar flex flex-col items-center justify-center p-5 sm:p-8 text-center">
+      <div class="w-full max-w-4xl mx-auto space-y-6">
+        <h1 class="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter">JUSTICE+</h1>
+        <p class="text-base sm:text-xl"><span id="typewriter-text"></span><span class="typewriter-cursor" aria-hidden="true"></span></p>
+        <p class="text-sm text-white/60">Choose a section from the sidebar to get started.</p>
       </div>
     </section>
     <section id="section-play" data-github-path="Pages/game" class="page-section hidden w-full h-full overflow-hidden"></section>
@@ -50,8 +56,8 @@
     <div id="customAppSectionsContainer" class="w-full h-full contents"></div>
   </main>
 
-  <div id="updateLogModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4"><div class="w-full max-w-lg rounded-3xl bg-zinc-950 border border-pink-500/35 p-6"><span id="updateLogVersionBadge" class="text-xs font-bold text-pink-300">UPDATE</span><h2 id="updateLogTitle" class="text-lg font-bold">What's New</h2><div id="updateLogBody" class="my-4 text-sm whitespace-pre-wrap max-h-64 overflow-y-auto"></div><button id="dismissUpdateLogBtn" class="px-4 py-2 rounded-xl bg-pink-500">Got It</button></div></div>
-  <div id="bannedLockoutScreen" class="hidden fixed inset-0 z-[70] bg-black/95 flex items-center justify-center p-6"><div class="max-w-md rounded-3xl border border-rose-500/40 p-8 text-center"><h2 class="text-2xl font-black">Account Suspended</h2><p id="bannedReasonText" class="my-4 text-sm text-rose-200"></p><button id="bannedSignOutBtn" class="px-4 py-2 rounded-xl bg-rose-500/25">Sign Out</button></div></div>
+  <div id="updateLogModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4"><div class="w-full max-w-lg rounded-3xl bg-zinc-950 border border-pink-500/35 p-6"><span id="updateLogVersionBadge" class="text-xs font-bold text-pink-300">UPDATE</span><h2 id="updateLogTitle" class="text-lg font-bold">What's New</h2><div id="updateLogBody" class="my-4 text-sm whitespace-pre-wrap max-h-64 overflow-y-auto"></div><button id="dismissUpdateLogBtn" type="button" class="px-4 py-2 rounded-xl bg-pink-500">Got It</button></div></div>
+  <div id="bannedLockoutScreen" class="hidden fixed inset-0 z-[70] bg-black/95 flex items-center justify-center p-6"><div class="max-w-md rounded-3xl border border-rose-500/40 p-8 text-center"><h2 class="text-2xl font-black">Account Suspended</h2><p id="bannedReasonText" class="my-4 text-sm text-rose-200"></p><button id="bannedSignOutBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-500/25">Sign Out</button></div></div>
   <div id="justiceGlobalToast" class="fixed bottom-5 right-5 z-[80] px-4 py-2.5 rounded-xl bg-zinc-900 border border-pink-500/45 text-xs text-pink-200 opacity-0 transition-opacity pointer-events-none"></div>
 
   <script>
@@ -59,7 +65,7 @@
     const CDN_BASE='https://cdn.jsdelivr.net/gh/Mistyitz/scaling-octo-succotash@main/';
     const ADMIN_EMAILS=['bcarter9@students.wcpss.net','pointberry8@gmail.com','b633003649@gmail.com'];
     const BASE_SECTIONS=['play','apps','chat','listen','watch','browse'];
-    const loadedSections=new Set(), pendingLoads=new Map();
+    const loadedSections=new Set(),pendingLoads=new Map();
     let currentUser=null,userProfile={},globalSettings={},pendingSectionAfterAuth=null,isBanned=false,firebaseAuth=null,lastShownUpdateKey=null;
     const isAdmin=()=>Boolean(currentUser&&(currentUser.isAdmin||ADMIN_EMAILS.includes((currentUser.email||'').trim().toLowerCase())));
     function showToast(message){const el=document.getElementById('justiceGlobalToast');el.textContent=message;el.style.opacity='1';clearTimeout(el._timer);el._timer=setTimeout(()=>el.style.opacity='0',3200)}
@@ -89,8 +95,6 @@
     const appId=typeof __app_id!=='undefined'?__app_id:'justice-58f2f',app=getApps().length?getApps()[0]:initializeApp(config),auth=getAuth(app),db=getFirestore(app);window.setFirebaseAuth(auth);const adminEmails=['bcarter9@students.wcpss.net','pointberry8@gmail.com','b633003649@gmail.com'];let userUnsubscribe=null,lastAlertId=null;
     onAuthStateChanged(auth,user=>{if(!user){if(userUnsubscribe){userUnsubscribe();userUnsubscribe=null}window.acceptFirebaseState(null,{});return}const isAdmin=adminEmails.includes((user.email||'').trim().toLowerCase()),userData={uid:user.uid,email:user.email||'',displayName:user.displayName||user.email?.split('@')[0]||'Player',photoURL:user.photoURL||'',isAdmin};setDoc(doc(db,'artifacts',appId,'public','data','users_directory',user.uid),{...userData,lastLoginMs:Date.now(),updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});if(userUnsubscribe)userUnsubscribe();userUnsubscribe=onSnapshot(doc(db,'artifacts',appId,'users',user.uid,'profile','main'),snap=>window.acceptFirebaseState(userData,snap.exists()?snap.data():{}),error=>console.error('User profile listener failed:',error))});
     onSnapshot(doc(db,'artifacts',appId,'public','data','system','moderation'),snap=>{const settings=snap.exists()?snap.data():{};window.acceptGlobalSettings(settings);const alert=settings.liveAlert;if(alert?.id&&alert.id!==lastAlertId&&alert.text){const first=lastAlertId===null;lastAlertId=alert.id;if(!first)window.showToast(`📢 ${alert.text}`)}},error=>console.error('Moderation settings listener failed:',error));
-    onSnapshot(collection(db,'artifacts',appId,'public','data','game_stats'),snap=>{const games=[];snap.forEach(item=>{const data=item.data()||{};if(data.displayName||data.fileName)games.push({name:data.displayName||data.fileName,clicks:Number(data.clicks)||0})});games.sort((a,b)=>b.clicks-a.clicks);const host=document.getElementById('topClickedGamesGrid');if(host)host.innerHTML=games.slice(0,3).map((game,index)=>`<div class="rounded-xl bg-black/40 border border-pink-500/20 p-3"><div class="text-[9px] uppercase text-pink-300">#${index+1} popular</div><div class="text-sm font-bold truncate">${String(game.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</div><div class="text-[10px] text-white/50">${game.clicks.toLocaleString()} plays</div></div>`).join('')||'<div class="col-span-full py-4 text-center text-xs text-white/55">Play a game to see it listed here.</div>'},error=>console.warn('Game stats listener failed:',error));
-    window.recordJusticeGameClick=(fileName,displayName)=>{if(!fileName)return;const id=String(fileName).replace(/[\/.#$\[\]]+/g,'_');setDoc(doc(db,'artifacts',appId,'public','data','game_stats',id),{fileName,displayName:displayName||fileName,clicks:increment(1),lastClickedAtMs:Date.now(),updatedAt:serverTimestamp()},{merge:true}).catch(()=>{})};
     addEventListener('beforeunload',()=>userUnsubscribe?.());
   </script>
 </body>
