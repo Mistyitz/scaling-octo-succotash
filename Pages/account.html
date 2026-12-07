@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JUSTICE+ Account</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body {
@@ -16,12 +17,8 @@
             -webkit-user-select: text;
             user-select: text;
         }
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 5px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: transparent;
-        }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .custom-scrollbar::-webkit-scrollbar-thumb {
             background: rgba(244, 114, 182, 0.25);
             border-radius: 9999px;
@@ -75,7 +72,7 @@
             </div>
 
             <!-- Email / Password Form -->
-            <form id="emailAuthForm" class="space-y-3">
+            <form id="emailAuthForm" method="POST" class="space-y-3">
                 <div>
                     <label class="block text-[11px] font-semibold text-white/70 mb-1">Email Address</label>
                     <input type="email" id="authEmailInput" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/40 focus:outline-none focus:border-pink-400">
@@ -85,9 +82,14 @@
                     <input type="password" id="authPasswordInput" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/40 focus:outline-none focus:border-pink-400">
                 </div>
 
+                <!-- hCaptcha Widget (Shown during Sign Up) -->
+                <div id="hcaptchaWrapper" class="hidden pt-1 flex justify-center">
+                    <div class="h-captcha" data-sitekey="77f07c34-50a2-45b2-b8b0-f31c6256c64e" data-theme="dark"></div>
+                </div>
+
                 <p id="authErrorMsg" class="hidden text-xs text-rose-300 bg-rose-500/15 border border-rose-400/30 rounded-xl px-3 py-2"></p>
 
-                <button type="submit" id="emailSubmitBtn" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(244,114,182,0.3)] transition-all active:scale-[0.99]">
+                <button type="submit" id="emailSubmitBtn" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(244,114,182,0.3)] transition-all active:scale-[0.99] disabled:opacity-50">
                     Sign In
                 </button>
             </form>
@@ -97,6 +99,49 @@
                     Don't have an account? <span class="underline font-bold">Create one</span>
                 </button>
             </div>
+        </div>
+
+        <!-- VIEW 2.5: EMAIL VERIFICATION CODE STEP -->
+        <div id="view-verify" class="hidden rounded-3xl bg-white/[0.04] backdrop-blur-xl border border-pink-500/25 p-6 sm:p-8 space-y-5 shadow-[0_0_40px_rgba(244,114,182,0.15)]">
+            <div class="text-center space-y-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-pink-400">Email Verification</span>
+                <h2 class="text-xl sm:text-2xl font-black text-white">Check Your Inbox</h2>
+                <p class="text-xs text-white/60">
+                    We sent a 6-digit code from <span class="text-pink-300 font-semibold">no-reply</span> to
+                    <span id="verifyTargetEmail" class="text-white font-bold block mt-0.5"></span>
+                </p>
+            </div>
+
+            <form id="verifyCodeForm" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-semibold text-white/75 mb-1 text-center">Enter 6-Digit Verification Code</label>
+                    <input
+                        type="text"
+                        id="verifyCodeInput"
+                        required
+                        maxlength="6"
+                        inputmode="numeric"
+                        pattern="[0-9]{6}"
+                        placeholder="000000"
+                        class="w-full px-4 py-3 text-center text-xl font-black tracking-[0.5em] rounded-xl bg-white/[0.06] border border-pink-500/35 text-white placeholder-white/25 focus:outline-none focus:border-pink-400"
+                    >
+                </div>
+
+                <p id="verifyErrorMsg" class="hidden text-xs text-rose-300 bg-rose-500/15 border border-rose-400/30 rounded-xl px-3 py-2 text-center"></p>
+
+                <button type="submit" id="verifySubmitBtn" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(244,114,182,0.3)] transition-all disabled:opacity-50">
+                    Verify & Create Account
+                </button>
+
+                <div class="flex items-center justify-between pt-1 text-xs">
+                    <button type="button" id="backToSignupBtn" class="text-white/55 hover:text-white">
+                        ← Change Email
+                    </button>
+                    <button type="button" id="resendCodeBtn" class="text-pink-300 hover:text-pink-200 font-semibold">
+                        Resend Code
+                    </button>
+                </div>
+            </form>
         </div>
 
         <!-- VIEW 3: PROFILE SETUP WIZARD -->
@@ -169,7 +214,7 @@
             signInWithPopup,
             GoogleAuthProvider,
             signInWithEmailAndPassword,
-            createUserWithEmailAndPassword,
+            signInWithCustomToken,
             updateProfile,
             signOut,
             setPersistence,
@@ -182,6 +227,11 @@
             setDoc,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        // =========================================================================
+        // REPLACE THIS URL WITH YOUR DEPLOYED CLOUD FUNCTION / BACKEND ENDPOINT
+        // =========================================================================
+        const VERIFY_API_BASE = "https://us-central1-justice-58f2f.cloudfunctions.net";
 
         const ADMIN_EMAILS = [
             "bcarter9@students.wcpss.net",
@@ -207,13 +257,20 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // Persistent Browser Cookie Helpers (365-day session cookie + localStorage fallback for iframes)
+        // Pending signup state (held in memory until email OTP is verified)
+        let pendingSignup = {
+            email: "",
+            password: "",
+            isVerified: false
+        };
+
+        // Persistent Browser Cookie Helpers
         const AUTH_COOKIE_NAME = "justice_plus_session";
         const AUTH_STORAGE_KEY = "justice_plus_session_backup";
 
         function setSessionCookie(userPayload) {
             try {
-                const maxAgeSeconds = 60 * 60 * 24 * 365; // 365 days
+                const maxAgeSeconds = 60 * 60 * 24 * 365;
                 const sessionData = {
                     uid: userPayload.uid,
                     email: userPayload.email || "",
@@ -235,19 +292,14 @@
 
                 document.cookie = `${AUTH_COOKIE_NAME}=${encoded}; path=/; max-age=${maxAgeSeconds}${cookieAttrs}`;
                 localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sessionData));
-            } catch (e) {
-                console.warn("Unable to write session cookie:", e);
-            }
+            } catch (e) {}
         }
 
         function getSessionCookie() {
             try {
                 const match = document.cookie.match(new RegExp("(?:^|; )" + AUTH_COOKIE_NAME + "=([^;]*)"));
-                if (match && match[1]) {
-                    return JSON.parse(decodeURIComponent(match[1]));
-                }
+                if (match && match[1]) return JSON.parse(decodeURIComponent(match[1]));
             } catch (e) {}
-
             try {
                 const raw = localStorage.getItem(AUTH_STORAGE_KEY);
                 return raw ? JSON.parse(raw) : null;
@@ -301,7 +353,7 @@
         }
 
         function setView(viewName) {
-            ["loading", "auth", "setup", "profile"].forEach(v => {
+            ["loading", "auth", "verify", "setup", "profile"].forEach(v => {
                 const el = document.getElementById(`view-${v}`);
                 if (el) el.classList.toggle("hidden", v !== viewName);
             });
@@ -309,6 +361,17 @@
 
         function showAuthError(message) {
             const errEl = document.getElementById("authErrorMsg");
+            if (!message) {
+                errEl.classList.add("hidden");
+                errEl.textContent = "";
+                return;
+            }
+            errEl.textContent = message;
+            errEl.classList.remove("hidden");
+        }
+
+        function showVerifyError(message) {
+            const errEl = document.getElementById("verifyErrorMsg");
             if (!message) {
                 errEl.classList.add("hidden");
                 errEl.textContent = "";
@@ -335,8 +398,13 @@
             document.getElementById("profileBioText").textContent = profile.bio || "Ready to explore JUSTICE+";
 
             const avatarBox = document.getElementById("profileAvatarBox");
+            avatarBox.innerHTML = "";
             if (photo) {
-                avatarBox.innerHTML = `<img src="${photo}" alt="" class="w-full h-full object-cover" />`;
+                const img = document.createElement("img");
+                img.src = photo;
+                img.alt = "";
+                img.className = "w-full h-full object-cover";
+                avatarBox.appendChild(img);
             } else {
                 avatarBox.textContent = name.slice(0, 2).toUpperCase();
             }
@@ -404,7 +472,8 @@
             isSignUpMode = !isSignUpMode;
             showAuthError("");
             document.getElementById("authHeading").textContent = isSignUpMode ? "Create Account" : "Welcome Back";
-            document.getElementById("emailSubmitBtn").textContent = isSignUpMode ? "Create JUSTICE+ Account" : "Sign In";
+            document.getElementById("emailSubmitBtn").textContent = isSignUpMode ? "Send Verification Code" : "Sign In";
+            document.getElementById("hcaptchaWrapper").classList.toggle("hidden", !isSignUpMode);
             document.getElementById("toggleAuthModeBtn").innerHTML = isSignUpMode
                 ? `Already have an account? <span class="underline font-bold">Sign in</span>`
                 : `Don't have an account? <span class="underline font-bold">Create one</span>`;
@@ -421,26 +490,137 @@
             }
         });
 
-        // Email / Password Submit
+        // Helper: Request OTP code from backend after verifying hCaptcha
+        async function requestVerificationCode(email, captchaToken) {
+            const response = await fetch(`${VERIFY_API_BASE}/sendVerificationCode`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, captchaToken })
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || "Failed to send verification code.");
+            }
+            return data;
+        }
+
+        // Step 1: Email / Password Submit
         document.getElementById("emailAuthForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             showAuthError("");
-            const email = document.getElementById("authEmailInput").value.trim();
+            const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
             const password = document.getElementById("authPasswordInput").value;
             const btn = document.getElementById("emailSubmitBtn");
+
+            if (!isSignUpMode) {
+                // Normal Sign-In
+                btn.disabled = true;
+                try {
+                    await signInWithEmailAndPassword(auth, email, password);
+                } catch (err) {
+                    showAuthError(err.message || "Authentication failed.");
+                } finally {
+                    btn.disabled = false;
+                }
+                return;
+            }
+
+            // Sign-Up Mode: Require hCaptcha first!
+            const captchaToken = window.hcaptcha ? window.hcaptcha.getResponse() : "";
+            if (!captchaToken) {
+                showAuthError("Please complete the hCaptcha verification first.");
+                return;
+            }
+
             btn.disabled = true;
+            btn.textContent = "Sending Code...";
 
             try {
-                if (isSignUpMode) {
-                    await createUserWithEmailAndPassword(auth, email, password);
-                } else {
-                    await signInWithEmailAndPassword(auth, email, password);
-                }
+                await requestVerificationCode(email, captchaToken);
+
+                // Store pending credentials & open OTP verification view
+                pendingSignup = {
+                    email,
+                    password,
+                    isVerified: false
+                };
+
+                if (window.hcaptcha) window.hcaptcha.reset();
+                document.getElementById("verifyTargetEmail").textContent = email;
+                document.getElementById("verifyCodeInput").value = "";
+                showVerifyError("");
+                setView("verify");
             } catch (err) {
-                showAuthError(err.message || "Authentication failed.");
+                if (window.hcaptcha) window.hcaptcha.reset();
+                showAuthError(err.message || "Could not send verification email.");
             } finally {
                 btn.disabled = false;
+                btn.textContent = "Send Verification Code";
             }
+        });
+
+        // Step 2: Verify 6-Digit Code & Only Complete Auth if verify === true
+        document.getElementById("verifyCodeForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            showVerifyError("");
+
+            const code = document.getElementById("verifyCodeInput").value.trim();
+            if (!/^\d{6}$/.test(code)) {
+                showVerifyError("Please enter a valid 6-digit code.");
+                return;
+            }
+
+            const btn = document.getElementById("verifySubmitBtn");
+            btn.disabled = true;
+            btn.textContent = "Verifying...";
+
+            try {
+                // Backend checks the code AND creates the verified Firebase user, returning a customToken
+                const response = await fetch(`${VERIFY_API_BASE}/verifyCodeAndCreateAccount`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        email: pendingSignup.email,
+                        password: pendingSignup.password,
+                        code
+                    })
+                });
+
+                const data = await response.json();
+
+                // STRICT GATE: Authentication does NOT go through unless data.verified === true
+                if (!response.ok || data.verified !== true || !data.customToken) {
+                    pendingSignup.isVerified = false;
+                    throw new Error(data.error || "Invalid or expired verification code.");
+                }
+
+                pendingSignup.isVerified = true;
+
+                // Sign in with the server-issued custom token
+                await signInWithCustomToken(auth, data.customToken);
+
+                // Clear pending signup password from memory
+                pendingSignup = { email: "", password: "", isVerified: false };
+            } catch (err) {
+                showVerifyError(err.message || "Verification failed.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Verify & Create Account";
+            }
+        });
+
+        // Back button from OTP screen to Sign Up screen
+        document.getElementById("backToSignupBtn").addEventListener("click", () => {
+            pendingSignup = { email: "", password: "", isVerified: false };
+            showVerifyError("");
+            setView("auth");
+        });
+
+        // Resend Code button (requires solving hCaptcha again so bots can't spam emails)
+        document.getElementById("resendCodeBtn").addEventListener("click", () => {
+            showVerifyError("");
+            setView("auth");
+            showAuthError("Complete the hCaptcha again to resend a fresh verification code.");
         });
 
         // Setup Wizard Save
@@ -476,9 +656,7 @@
                         updatedAt: serverTimestamp()
                     }, { merge: true })
                 ]);
-            } catch (err) {
-                console.warn("Profile save warning:", err);
-            }
+            } catch (err) {}
 
             currentProfileData = updated;
             setSessionCookie(updated);
@@ -502,15 +680,11 @@
             setView("auth");
         });
 
-        // Enforce persistent browser storage so login survives tab/browser restarts
-        setPersistence(auth, browserLocalPersistence).catch((err) => {
-            console.warn("Persistence setup warning:", err);
-        });
+        setPersistence(auth, browserLocalPersistence).catch(() => {});
 
         let currentUser = null;
         let currentProfileData = null;
 
-        // Immediately restore saved cookie session on page load so you stay signed in right away
         const savedCookieSession = getSessionCookie();
         if (savedCookieSession && savedCookieSession.uid) {
             currentProfileData = savedCookieSession;
