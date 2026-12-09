@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="bg-transparent">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,230 +7,520 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body {
+        html, body {
+            background: transparent !important;
             font-family: 'Inter', sans-serif;
             -webkit-user-select: none;
             user-select: none;
         }
-        input, textarea, .selectable-text {
+        input, textarea, select, .selectable-text {
             -webkit-user-select: text;
             user-select: text;
         }
         .custom-scrollbar::-webkit-scrollbar {
             width: 5px;
+            height: 5px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
             background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: rgba(244, 114, 182, 0.25);
+            background: rgba(255, 255, 255, 0.16);
             border-radius: 9999px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: rgba(244, 114, 182, 0.5);
+            background: rgba(244, 114, 182, 0.48);
         }
     </style>
 </head>
-<body class="bg-black text-white h-screen w-full overflow-hidden flex flex-col sm:flex-row relative">
+<body class="bg-transparent text-zinc-100 h-screen w-full overflow-hidden flex flex-col relative">
 
-    <!-- Ambient Glow Effects -->
-    <div class="pointer-events-none fixed -bottom-32 -left-32 w-[70vw] h-[70vw] max-w-[650px] max-h-[650px] rounded-full bg-orange-600/20 blur-[140px]"></div>
-    <div class="pointer-events-none fixed -top-32 -right-32 w-[60vw] h-[60vw] max-w-[550px] max-h-[550px] rounded-full bg-pink-600/15 blur-[130px]"></div>
-
-    <!-- Channels Sidebar -->
-    <aside class="relative z-10 w-full sm:w-56 md:w-64 shrink-0 bg-white/[0.03] backdrop-blur-xl border-b sm:border-b-0 sm:border-r border-pink-500/20 flex flex-col justify-between p-3 sm:p-4">
-        <div>
-            <!-- Header -->
-            <div class="flex items-center justify-between mb-3 sm:mb-5">
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-pink-400 shadow-[0_0_10px_rgba(244,114,182,0.85)]"></span>
-                    <h1 class="text-sm sm:text-base font-extrabold tracking-wide uppercase text-white">JUSTICE+ Chat</h1>
-                </div>
-                <span id="connectionStatus" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-300">
-                    Connecting...
-                </span>
-            </div>
-
-            <!-- Channel List -->
-            <div class="flex sm:flex-col gap-1.5 overflow-x-auto sm:overflow-visible pb-1 sm:pb-0">
-                <button type="button" data-channel="general" class="channel-btn active flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-pink-500/20 border border-pink-400/40 text-white shadow-[0_0_15px_rgba(244,114,182,0.15)] transition-all shrink-0">
-                    <span class="text-pink-400 font-bold">#</span>
-                    <span>general</span>
-                </button>
-                <button type="button" data-channel="games" class="channel-btn flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-white/65 hover:text-white hover:bg-white/[0.05] border border-transparent transition-all shrink-0">
-                    <span class="text-pink-400/70 font-bold">#</span>
-                    <span>games</span>
-                </button>
-                <button type="button" data-channel="music" class="channel-btn flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-white/65 hover:text-white hover:bg-white/[0.05] border border-transparent transition-all shrink-0">
-                    <span class="text-pink-400/70 font-bold">#</span>
-                    <span>music</span>
-                </button>
-                <button type="button" data-channel="off-topic" class="channel-btn flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-white/65 hover:text-white hover:bg-white/[0.05] border border-transparent transition-all shrink-0">
-                    <span class="text-pink-400/70 font-bold">#</span>
-                    <span>off-topic</span>
-                </button>
-            </div>
+    <!-- TOP BAR: Global User Search (No Logo / No Solid Background) -->
+    <header class="relative z-30 h-11 shrink-0 bg-black/35 backdrop-blur-md border-b border-white/[0.08] px-3 flex items-center justify-between gap-3">
+        <!-- Connection Pill -->
+        <div class="flex items-center gap-2 shrink-0">
+            <span id="connectionStatus" class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-300">
+                Connecting...
+            </span>
         </div>
 
-        <!-- Current User Card (Desktop Sidebar Footer) -->
-        <div class="hidden sm:flex items-center gap-2.5 pt-3 border-t border-pink-500/15">
-            <div id="sidebarAvatar" class="w-9 h-9 rounded-xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-xs font-bold text-pink-200 shrink-0 overflow-hidden">
-                J+
-            </div>
-            <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5">
-                    <p id="sidebarUsername" class="text-xs font-semibold text-white truncate">Loading...</p>
-                    <span id="sidebarAdminBadge" class="hidden text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 shrink-0">★ Admin</span>
-                </div>
-                <p id="sidebarEmail" class="text-[10px] text-white/50 truncate">Authenticating...</p>
-            </div>
-        </div>
-    </aside>
-
-    <!-- Main Chat Feed Area -->
-    <main class="relative z-10 flex-1 flex flex-col h-full overflow-hidden">
-        <!-- Channel Top Header -->
-        <header class="px-4 sm:px-6 py-3 bg-black/50 backdrop-blur-xl border-b border-pink-500/20 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2 min-w-0">
-                <span class="text-pink-400 font-bold text-base">#</span>
-                <h2 id="activeChannelTitle" class="text-sm sm:text-base font-bold text-white truncate">general</h2>
-                <span id="activeChannelDesc" class="hidden md:inline text-xs text-white/45 truncate border-l border-white/10 pl-2.5">
-                    Main hangout for everyone on JUSTICE+
-                </span>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <span id="messageCountBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-pink-500/25 text-white/80">
-                    0 messages
-                </span>
-            </div>
-        </header>
-
-        <!-- Messages List -->
-        <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scrollbar px-4 sm:px-6 py-4 space-y-4">
-            <div id="chatLoader" class="h-full flex flex-col items-center justify-center text-center">
-                <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
-                <p class="text-xs sm:text-sm text-white/60">Loading live messages...</p>
-            </div>
-        </div>
-
-        <!-- Signed-Out Lock Banner -->
-        <div id="signedOutNotice" class="hidden m-4 p-4 rounded-2xl bg-pink-500/10 border border-pink-400/35 text-center">
-            <p class="text-xs sm:text-sm font-medium text-white mb-1">You must be signed in to send messages.</p>
-            <p class="text-xs text-white/60">Open the Account icon in the sidebar to sign in or set up your profile.</p>
-        </div>
-
-        <!-- Hidden File Input (< 4GB) -->
-        <input type="file" id="chatFileInput" class="hidden" />
-
-        <!-- Klipy GIF Picker Popover -->
-        <div id="gifPickerPopover" class="hidden absolute bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-40 bg-zinc-950/95 backdrop-blur-xl border border-pink-500/35 shadow-[0_0_35px_rgba(244,114,182,0.25)] flex flex-col overflow-hidden">
-            <div class="p-2.5 border-b border-white/10 flex items-center gap-2">
+        <!-- Global Search Users Input -->
+        <div class="relative flex-1 max-w-md mx-auto">
+            <div class="flex items-center gap-2 px-3 py-1 rounded-lg bg-black/45 border border-white/10 focus-within:border-pink-400/60 transition-colors">
+                <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" viewBox="0 0 16 16" fill="currentColor">
+                    <circle cx="3" cy="3" r="1.2"/><circle cx="8" cy="3" r="1.2"/><circle cx="13" cy="3" r="1.2"/>
+                    <circle cx="3" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="13" cy="8" r="1.2"/>
+                    <circle cx="3" cy="13" r="1.2"/><circle cx="8" cy="13" r="1.2"/><circle cx="13" cy="13" r="1.2"/>
+                </svg>
                 <input
                     type="text"
-                    id="gifSearchInput"
-                    placeholder="Search Klipy GIFs..."
+                    id="globalUserSearchInput"
+                    placeholder="Search... users"
                     autocomplete="off"
-                    class="flex-1 px-3 py-1.5 text-xs bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/45 focus:outline-none focus:border-pink-400"
+                    class="w-full bg-transparent text-xs text-zinc-100 placeholder-zinc-400 focus:outline-none"
                 />
-                <button type="button" id="closeGifPickerBtn" class="px-2 py-1 text-xs text-white/60 hover:text-white">✕</button>
+                <kbd class="hidden sm:inline-block text-[10px] px-1.5 py-0.2 rounded bg-white/[0.06] text-zinc-400 border border-white/10">/</kbd>
             </div>
-            <div id="gifResultsGrid" class="p-2 h-64 overflow-y-auto custom-scrollbar grid grid-cols-2 gap-1.5 bg-black/40">
-                <div class="col-span-full py-12 text-center text-xs text-white/50">Loading trending GIFs...</div>
-            </div>
-            <div class="px-3 py-1 bg-black/80 border-t border-white/10 flex items-center justify-between text-[10px] text-white/45">
-                <span>Powered by KLIPY</span>
-                <span>Ads Enabled</span>
+
+            <!-- Global Search Dropdown -->
+            <div id="globalSearchDropdown" class="hidden absolute left-0 right-0 top-9 z-50 bg-zinc-950/95 backdrop-blur-xl border border-white/15 rounded-xl shadow-2xl overflow-hidden max-h-72 overflow-y-auto custom-scrollbar">
+                <div id="globalSearchResults" class="p-1.5 space-y-1"></div>
             </div>
         </div>
 
-        <!-- HTML Code Sender Modal (Squared) -->
-        <div id="codeSenderModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="w-full max-w-lg bg-zinc-950 border border-pink-500/40 p-5 space-y-3.5 shadow-2xl">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="px-1.5 py-0.5 bg-pink-500/20 border border-pink-400/40 text-pink-300 font-mono text-[10px] font-bold">&lt;/&gt;</span>
-                        <h3 class="text-sm font-extrabold text-white">Send HTML Code Snippet</h3>
+        <div class="w-14 shrink-0 hidden sm:block"></div>
+    </header>
+
+    <!-- PERMANENT 3-COLUMN WORKSPACE (Channels Left | Chat Center | DMs & Servers Right) -->
+    <div class="relative z-10 flex-1 flex min-h-0 overflow-x-auto sm:overflow-hidden">
+
+        <!-- =========================================================
+             1. LEFT COLUMN: ALWAYS-VISIBLE SERVER & CHANNELS SIDEBAR
+             ========================================================= -->
+        <aside id="leftChannelsSidebar" class="w-44 sm:w-56 md:w-60 shrink-0 bg-black/40 backdrop-blur-md border-r border-white/[0.08] flex flex-col justify-between">
+            <div class="flex-1 flex flex-col overflow-y-auto custom-scrollbar p-2.5 sm:p-3">
+                <!-- Active Server Header + Owner/Admin Edit Gear -->
+                <div class="flex items-center justify-between gap-2 px-2.5 py-2 mb-3 rounded-xl bg-white/[0.04] border border-white/[0.09]">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="currentServerBadge" class="w-5 h-5 rounded-md bg-pink-500/25 border border-pink-400/40 flex items-center justify-center text-[10px] font-black text-pink-200 shrink-0">
+                            G
+                        </span>
+                        <span id="currentServerLabel" class="text-xs font-extrabold uppercase tracking-wider text-white truncate">GENERAL</span>
                     </div>
-                    <button type="button" id="closeCodeModalBtn" class="text-xs text-white/50 hover:text-white">✕</button>
+                    <button
+                        type="button"
+                        id="openServerSettingsBtn"
+                        title="Manage Server & Channels"
+                        class="hidden p-1 rounded-lg bg-white/[0.06] hover:bg-pink-500/25 border border-white/10 text-zinc-300 hover:text-pink-200 transition-colors shrink-0"
+                    >
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                    </button>
                 </div>
-                <p class="text-[11px] text-white/60">HTML code only. Your code will render inside a small squared live preview iframe in chat.</p>
-                <textarea
-                    id="htmlCodeInput"
-                    rows="7"
-                    placeholder="<div style='background:#111;color:#f472b6;padding:12px;font-family:sans-serif;text-align:center;'>Hello JUSTICE+!</div>"
-                    class="w-full p-3 text-xs font-mono bg-black border border-white/15 text-pink-100 placeholder-white/30 focus:outline-none focus:border-pink-400"
-                ></textarea>
-                <div class="flex items-center justify-end gap-2">
-                    <button type="button" id="cancelCodeModalBtn" class="px-3.5 py-1.5 text-xs font-semibold text-white/60 hover:text-white">Cancel</button>
-                    <button type="button" id="submitCodeModalBtn" class="px-4 py-1.5 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-xs font-bold text-white">
-                        Send HTML Preview
+
+                <!-- Channels List Header -->
+                <div class="flex items-center justify-between px-2 mb-1.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Channels</span>
+                    <button
+                        type="button"
+                        id="quickAddChannelBtn"
+                        title="Add Channel"
+                        class="hidden text-xs font-extrabold text-pink-400 hover:text-pink-300 px-1 leading-none"
+                    >
+                        +
+                    </button>
+                </div>
+
+                <!-- Dynamic Server Channels List -->
+                <div id="serverChannelsList" class="space-y-1 mb-4"></div>
+
+                <!-- Active Direct Messages Quick List -->
+                <div class="pt-3 border-t border-white/[0.08]">
+                    <div class="flex items-center justify-between px-2 mb-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Direct Messages</span>
+                    </div>
+                    <div id="leftActiveDmList" class="space-y-1">
+                        <p class="px-2 py-1 text-[11px] text-zinc-500">Pick a member on the right.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current User Footer Bar -->
+            <div class="p-2.5 bg-black/50 border-t border-white/[0.08] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="relative shrink-0">
+                        <div id="sidebarAvatar" class="w-8 h-8 rounded-full bg-pink-500/25 border border-pink-400/40 flex items-center justify-center text-xs font-bold text-pink-200 overflow-hidden">
+                            ?
+                        </div>
+                        <span id="myAvatarStatusDot" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-black"></span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1">
+                            <p id="sidebarUsername" class="text-xs font-bold text-white truncate">Loading...</p>
+                            <span id="sidebarAdminBadge" class="hidden text-[9px] font-bold uppercase px-1 py-0.2 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 shrink-0">★</span>
+                        </div>
+                        <p id="sidebarEmail" class="text-[10px] text-zinc-400 truncate">Authenticating...</p>
+                    </div>
+                </div>
+
+                <select id="myStatusSelect" title="Set Online Status" class="bg-black/60 border border-white/10 rounded-md px-1.5 py-1 text-[10px] font-semibold text-zinc-200 focus:outline-none focus:border-pink-400">
+                    <option value="online">Online</option>
+                    <option value="idle">Idle</option>
+                    <option value="dnd">DND</option>
+                </select>
+            </div>
+        </aside>
+
+        <!-- =========================================================
+             2. CENTER COLUMN: MAIN CHAT AREA (Transparent Backdrop)
+             ========================================================= -->
+        <main class="flex-1 flex flex-col min-w-[280px] h-full bg-transparent relative">
+            <!-- Active Channel / DM Top Header -->
+            <div class="h-11 shrink-0 px-4 bg-black/35 backdrop-blur-md border-b border-white/[0.08] flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="roomHeaderSymbol" class="text-pink-400 font-extrabold text-base">#</span>
+                    <h2 id="activeChannelTitle" class="text-xs sm:text-sm font-bold text-white truncate">general</h2>
+                    <span id="activeChannelDesc" class="hidden md:inline text-xs text-zinc-400 truncate border-l border-white/10 pl-2.5">
+                        Main hangout for everyone on JUSTICE+
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="backToChannelBtn" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-md bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 transition-colors">
+                        ← Back to Server
+                    </button>
+                    <span id="messageCountBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-black/45 border border-white/10 text-zinc-300">
+                        0 messages
+                    </span>
+                </div>
+            </div>
+
+            <!-- Framed Center Chat Container (Translucent over site BG) -->
+            <div class="flex-1 flex flex-col min-h-0 m-2 sm:m-3 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.1] overflow-hidden">
+
+                <!-- Messages Feed -->
+                <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scrollbar px-3 sm:px-5 py-4 space-y-3">
+                    <div id="chatLoader" class="h-full flex flex-col items-center justify-center text-center">
+                        <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
+                        <p class="text-xs sm:text-sm text-zinc-300">Loading live messages...</p>
+                    </div>
+                </div>
+
+                <!-- Signed-Out Lock Banner -->
+                <div id="signedOutNotice" class="hidden m-3 p-4 rounded-xl bg-pink-500/15 border border-pink-400/35 text-center">
+                    <p class="text-xs sm:text-sm font-semibold text-white mb-1">You must be signed in to send messages.</p>
+                    <p class="text-xs text-zinc-300">Sign in to your JUSTICE+ account to chat in channels or send DMs.</p>
+                </div>
+
+                <!-- Hidden File Input (< 4GB) -->
+                <input type="file" id="chatFileInput" class="hidden" />
+
+                <!-- Klipy GIF Picker Popover -->
+                <div id="gifPickerPopover" class="hidden absolute bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-40 rounded-xl bg-zinc-950/95 backdrop-blur-xl border border-pink-500/35 shadow-2xl flex flex-col overflow-hidden">
+                    <div class="p-2.5 border-b border-white/10 flex items-center gap-2">
+                        <input
+                            type="text"
+                            id="gifSearchInput"
+                            placeholder="Search Klipy GIFs..."
+                            autocomplete="off"
+                            class="flex-1 px-3 py-1.5 rounded-lg text-xs bg-white/[0.06] border border-pink-500/25 text-white placeholder-zinc-400 focus:outline-none focus:border-pink-400"
+                        />
+                        <button type="button" id="closeGifPickerBtn" class="px-2 py-1 text-xs text-zinc-400 hover:text-white">✕</button>
+                    </div>
+                    <div id="gifResultsGrid" class="p-2 h-64 overflow-y-auto custom-scrollbar grid grid-cols-2 gap-1.5 bg-black/40">
+                        <div class="col-span-full py-12 text-center text-xs text-zinc-400">Loading trending GIFs...</div>
+                    </div>
+                    <div class="px-3 py-1 bg-black/80 border-t border-white/10 flex items-center justify-between text-[10px] text-zinc-400">
+                        <span>Powered by KLIPY</span>
+                        <span>Ads Enabled</span>
+                    </div>
+                </div>
+
+                <!-- Message Composer Bar -->
+                <form id="messageForm" class="p-2.5 sm:p-3 bg-black/45 border-t border-white/[0.08] flex items-center gap-2">
+                    <button
+                        type="button"
+                        id="uploadFileBtn"
+                        title="Upload File (Max 4GB)"
+                        class="p-2.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/20 border border-white/10 hover:border-pink-400/40 text-zinc-200 hover:text-pink-300 transition-colors shrink-0"
+                    >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                        </svg>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="openCodeSenderBtn"
+                        title="Send HTML Code"
+                        class="px-2.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/20 border border-white/10 hover:border-pink-400/40 text-zinc-200 hover:text-pink-300 text-xs font-mono font-bold transition-colors shrink-0"
+                    >
+                        &lt;/&gt;
+                    </button>
+
+                    <button
+                        type="button"
+                        id="toggleGifPickerBtn"
+                        title="Send GIF (KLIPY)"
+                        class="px-2.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/20 border border-white/10 hover:border-pink-400/40 text-zinc-200 hover:text-pink-300 text-[11px] font-extrabold tracking-wider transition-colors shrink-0"
+                    >
+                        GIF
+                    </button>
+
+                    <input
+                        type="text"
+                        id="messageInput"
+                        maxlength="500"
+                        autocomplete="off"
+                        placeholder="Message #general..."
+                        class="flex-1 min-w-0 px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-black/50 border border-white/10 text-white placeholder-zinc-400 focus:outline-none focus:border-pink-400/70 transition-all"
+                    />
+
+                    <button
+                        type="submit"
+                        id="sendBtn"
+                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 disabled:opacity-40 disabled:pointer-events-none text-white text-xs sm:text-sm font-semibold transition-all active:scale-[0.98] flex items-center gap-1.5 shrink-0"
+                    >
+                        <span class="hidden sm:inline">Send</span>
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </main>
+
+        <!-- =========================================================
+             3. RIGHT COLUMN: ALWAYS-VISIBLE DM's & VERIFIED SERVERS
+             ========================================================= -->
+        <aside id="rightDmsSidebar" class="w-60 sm:w-64 md:w-72 shrink-0 bg-black/40 backdrop-blur-md border-l border-white/[0.08] flex flex-col">
+
+            <!-- DM's Header + Search Users Input -->
+            <div class="p-3 border-b border-white/[0.08] space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="px-3 py-1 rounded-md bg-white/[0.1] text-white text-xs font-bold border border-white/10">
+                        DM's
+                    </span>
+                    <span id="totalMembersBadge" class="text-[10px] font-semibold text-zinc-400">0 users</span>
+                </div>
+
+                <!-- Search DMs Input -->
+                <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-black/45 border border-white/10 focus-within:border-pink-400/50">
+                    <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                        type="text"
+                        id="dmSidebarSearchInput"
+                        placeholder="Search"
+                        autocomplete="off"
+                        class="w-full bg-transparent text-xs text-zinc-100 placeholder-zinc-400 focus:outline-none"
+                    />
+                </div>
+            </div>
+
+            <!-- Scrollable ONLINE / OFFLINE Real Users List (from users_directory) -->
+            <div class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-4">
+                <div>
+                    <div class="flex items-center justify-between px-1 mb-1.5">
+                        <span id="onlineCountLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">ONLINE — 0</span>
+                    </div>
+                    <div id="onlineUsersList" class="space-y-1"></div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between px-1 mb-1.5">
+                        <span id="offlineCountLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">OFFLINE — 0</span>
+                    </div>
+                    <div id="offlineUsersList" class="space-y-1"></div>
+                </div>
+            </div>
+
+            <!-- Bottom "servers" Dock (GENERAL Pinned Top + Admin/Dev Create Server) -->
+            <div class="border-t border-white/[0.08] bg-black/45 p-3">
+                <div class="flex items-center justify-between px-1 mb-2">
+                    <span class="text-[11px] font-bold lowercase tracking-wide text-zinc-300">servers</span>
+                    <button
+                        type="button"
+                        id="openCreateServerModalBtn"
+                        class="hidden text-[10px] font-bold px-2 py-0.5 rounded-md bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/40 text-pink-200 transition-colors"
+                    >
+                        + Add Server
+                    </button>
+                </div>
+                <div id="serversList" class="space-y-1 max-h-40 overflow-y-auto custom-scrollbar"></div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- =========================================================
+         MODALS: HTML SNIPPET, CREATE SERVER, MANAGE SERVER & CHANNELS
+         ========================================================= -->
+
+    <!-- HTML Code Sender Modal -->
+    <div id="codeSenderModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-xl bg-zinc-950/95 border border-pink-500/40 p-5 space-y-3.5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="px-1.5 py-0.5 rounded bg-pink-500/20 border border-pink-400/40 text-pink-300 font-mono text-[10px] font-bold">&lt;/&gt;</span>
+                    <h3 class="text-sm font-extrabold text-white">Send HTML Code Snippet</h3>
+                </div>
+                <button type="button" id="closeCodeModalBtn" class="text-xs text-zinc-400 hover:text-white">✕</button>
+            </div>
+            <p class="text-[11px] text-zinc-400">HTML code only. Your code renders inside a sandboxed live preview frame in chat.</p>
+            <textarea
+                id="htmlCodeInput"
+                rows="7"
+                placeholder="<div style='background:#111;color:#f472b6;padding:12px;font-family:sans-serif;text-align:center;'>Hello JUSTICE+!</div>"
+                class="w-full p-3 rounded-lg text-xs font-mono bg-black border border-white/15 text-pink-100 placeholder-zinc-600 focus:outline-none focus:border-pink-400"
+            ></textarea>
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" id="cancelCodeModalBtn" class="px-3.5 py-1.5 text-xs font-semibold text-zinc-400 hover:text-white">Cancel</button>
+                <button type="button" id="submitCodeModalBtn" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-xs font-bold text-white">
+                    Send HTML Preview
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Verified Server Modal (Admin / Developer Only) -->
+    <div id="createServerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-zinc-950/95 border border-pink-500/40 p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-sm font-extrabold text-white">Create Verified Server</h3>
+                        <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">✓ Verified</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 mt-0.5">Available to verified Developers & Admins. You will be the sole owner of this server.</p>
+                </div>
+                <button type="button" id="closeCreateServerModalBtn" class="text-xs text-zinc-400 hover:text-white">✕</button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-[11px] font-semibold text-zinc-300 mb-1">Server Name</label>
+                    <input
+                        type="text"
+                        id="newServerNameInput"
+                        maxlength="28"
+                        placeholder="e.g., Creative Lab, VIP Lounge"
+                        class="w-full px-3 py-2 text-xs rounded-xl bg-black border border-white/15 text-white placeholder-zinc-500 focus:outline-none focus:border-pink-400"
+                    />
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-zinc-300 mb-1">Icon / Emoji (Optional)</label>
+                        <input
+                            type="text"
+                            id="newServerIconInput"
+                            maxlength="4"
+                            placeholder="🚀 or VIP"
+                            class="w-full px-3 py-2 text-xs rounded-xl bg-black border border-white/15 text-white placeholder-zinc-500 focus:outline-none focus:border-pink-400"
+                        />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-zinc-300 mb-1">Starter Channels</label>
+                        <input
+                            type="text"
+                            id="newServerChannelsInput"
+                            placeholder="general, announcements"
+                            value="general"
+                            class="w-full px-3 py-2 text-xs rounded-xl bg-black border border-white/15 text-white placeholder-zinc-500 focus:outline-none focus:border-pink-400"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" id="cancelCreateServerBtn" class="px-3.5 py-1.5 text-xs font-semibold text-zinc-400 hover:text-white">Cancel</button>
+                <button type="button" id="confirmCreateServerBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-xs font-bold text-white">
+                    Create Server
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Server & Channel Management Modal (Owner-Only for Custom Servers, Admin-Only for GENERAL) -->
+    <div id="serverSettingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-2xl bg-zinc-950/95 border border-pink-500/40 p-5 space-y-4 shadow-2xl max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between shrink-0">
+                <div>
+                    <h3 id="serverSettingsTitle" class="text-sm font-extrabold text-white">Manage Server</h3>
+                    <p id="serverSettingsSubtitle" class="text-[11px] text-zinc-400">Edit server name and channels.</p>
+                </div>
+                <button type="button" id="closeServerSettingsBtn" class="text-xs text-zinc-400 hover:text-white">✕</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto custom-scrollbar space-y-4 pr-1">
+                <!-- Rename Server -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-white/[0.03] border border-white/10">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Server Name</label>
+                        <input
+                            type="text"
+                            id="editServerNameInput"
+                            maxlength="28"
+                            class="w-full px-3 py-1.5 text-xs rounded-lg bg-black border border-white/15 text-white focus:outline-none focus:border-pink-400"
+                        />
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Icon / Badge</label>
+                        <input
+                            type="text"
+                            id="editServerIconInput"
+                            maxlength="4"
+                            class="w-full px-3 py-1.5 text-xs rounded-lg bg-black border border-white/15 text-white focus:outline-none focus:border-pink-400"
+                        />
+                    </div>
+                </div>
+
+                <!-- Add New Channel -->
+                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400">Add New Channel</label>
+                    <div class="flex gap-2">
+                        <input
+                            type="text"
+                            id="addChannelNameInput"
+                            maxlength="24"
+                            placeholder="channel-name"
+                            class="flex-1 px-3 py-1.5 text-xs rounded-lg bg-black border border-white/15 text-white placeholder-zinc-500 focus:outline-none focus:border-pink-400"
+                        />
+                        <input
+                            type="text"
+                            id="addChannelDescInput"
+                            maxlength="80"
+                            placeholder="Topic description (optional)"
+                            class="flex-1 px-3 py-1.5 text-xs rounded-lg bg-black border border-white/15 text-white placeholder-zinc-500 focus:outline-none focus:border-pink-400"
+                        />
+                        <button type="button" id="addChannelSubmitBtn" class="px-3 py-1.5 rounded-lg bg-pink-500/25 hover:bg-pink-500/40 border border-pink-400/40 text-xs font-bold text-pink-200 shrink-0">
+                            + Add
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Existing Channels Editor -->
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400 px-1">Server Channels</label>
+                    <div id="editableChannelsContainer" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10 shrink-0">
+                <button type="button" id="deleteServerBtn" class="hidden px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-xs font-bold text-rose-200">
+                    Delete Server
+                </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" id="cancelServerSettingsBtn" class="px-3.5 py-1.5 text-xs font-semibold text-zinc-400 hover:text-white">Cancel</button>
+                    <button type="button" id="saveServerSettingsBtn" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-xs font-bold text-white">
+                        Save Changes
                     </button>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Message Composer -->
-        <form id="messageForm" class="p-3 sm:p-4 bg-black/60 backdrop-blur-xl border-t border-pink-500/20 flex items-center gap-2">
-            <!-- Upload File (< 4GB) -->
-            <button
-                type="button"
-                id="uploadFileBtn"
-                title="Upload File (Max 4GB)"
-                class="p-2.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/20 border border-pink-500/25 text-pink-300 transition-colors shrink-0"
-            >
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
-                </svg>
-            </button>
-
-            <!-- HTML Code Sender Button -->
-            <button
-                type="button"
-                id="openCodeSenderBtn"
-                title="Send HTML Code"
-                class="px-2.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/20 border border-pink-500/25 text-pink-300 text-xs font-mono font-bold transition-colors shrink-0"
-            >
-                &lt;/&gt;
-            </button>
-
-            <!-- Klipy GIF Button -->
-            <button
-                type="button"
-                id="toggleGifPickerBtn"
-                title="Send GIF (KLIPY)"
-                class="px-2.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-pink-500/20 border border-pink-500/25 text-pink-300 text-[11px] font-extrabold tracking-wider transition-colors shrink-0"
-            >
-                GIF
-            </button>
-
-            <input
-                type="text"
-                id="messageInput"
-                maxlength="500"
-                autocomplete="off"
-                placeholder="Message #general..."
-                class="flex-1 min-w-0 px-4 py-2.5 text-xs sm:text-sm rounded-2xl bg-white/[0.06] border border-pink-500/25 text-white placeholder-white/45 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-500/20 transition-all"
-            />
-            <button
-                type="submit"
-                id="sendBtn"
-                class="px-4 sm:px-5 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 disabled:opacity-40 disabled:pointer-events-none text-white text-xs sm:text-sm font-semibold shadow-[0_0_20px_rgba(244,114,182,0.3)] transition-all active:scale-[0.98] flex items-center gap-1.5 shrink-0"
-            >
-                <span class="hidden sm:inline">Send</span>
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="22" y1="2" x2="11" y2="13"></line>
-                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                </svg>
-            </button>
-        </form>
-    </main>
+    <!-- User Context Menu -->
+    <div id="userActionMenu" class="hidden fixed z-50 w-44 rounded-xl bg-zinc-950/95 border border-white/15 shadow-2xl p-1.5 text-xs">
+        <button type="button" id="ctxOpenDmBtn" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-pink-500/20 text-white font-medium flex items-center gap-2">
+            <span>💬</span> Message User
+        </button>
+        <button type="button" id="ctxMentionUserBtn" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-zinc-300 font-medium flex items-center gap-2">
+            <span>@</span> Mention in Chat
+        </button>
+    </div>
 
     <!-- Chat Toast Notification -->
-    <div id="chatToast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-zinc-900 border border-pink-500/40 text-xs font-semibold text-pink-200 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+    <div id="chatToast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-zinc-950/95 border border-pink-500/40 text-xs font-semibold text-pink-200 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
-    <!-- Firebase Realtime Chat Script -->
+    <!-- Firebase Realtime Chat + Users Directory + Verified Servers Script -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
         import {
             getFirestore,
@@ -239,6 +529,7 @@
             deleteDoc,
             doc,
             getDoc,
+            setDoc,
             onSnapshot,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
@@ -249,7 +540,8 @@
             getDownloadURL
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
-        // Authorized Admin Emails
+        // Admin & Developer Verification Rules (aligned with ModBoard)
+        const PRIMARY_ADMIN_EMAIL = "bcarter9@students.wcpss.net";
         const ADMIN_EMAILS = [
             "bcarter9@students.wcpss.net",
             "pointberry8@gmail.com",
@@ -258,6 +550,10 @@
 
         const KLIPY_API_KEY = "vojV6peofi18WXFDYBlnttf1QaF5YD03rIzRma4Nh01mB452FySAagiNSrfGn4Gt";
         const MAX_FILE_BYTES = 4 * 1024 * 1024 * 1024; // 4 GB strict limit
+
+        function isPrimaryAdminEmail(email) {
+            return Boolean(email && email.trim().toLowerCase() === PRIMARY_ADMIN_EMAIL);
+        }
 
         function isAdminEmail(email) {
             return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
@@ -273,27 +569,60 @@
         };
 
         const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
-
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
         const storage = getStorage(app);
 
-        const CHANNEL_INFO = {
-            "general": "Main hangout for everyone on JUSTICE+",
-            "games": "Share high scores, game recommendations, and tips",
-            "music": "Drop tracks, playlists, and SongSparrow favorites",
-            "off-topic": "Random thoughts, memes, and late-night chat"
+        // Default Pinned Server (Always Top of Everyone's Server List)
+        const GENERAL_SERVER_ID = "general_server";
+        const DEFAULT_GENERAL_SERVER = {
+            id: GENERAL_SERVER_ID,
+            name: "GENERAL",
+            icon: "G",
+            verified: true,
+            isDefaultGeneral: true,
+            ownerUid: "system_admin",
+            channels: [
+                { id: "general", name: "general", desc: "Main hangout for everyone on JUSTICE+" },
+                { id: "games", name: "games", desc: "Share high scores, game recommendations, and tips" },
+                { id: "music", name: "music", desc: "Drop tracks, playlists, and SongSparrow favorites" },
+                { id: "off-topic", name: "off-topic", desc: "Random thoughts, memes, and late-night chat" }
+            ]
         };
 
         let currentUser = null;
         let currentDisplayName = "Player";
         let currentIsAdmin = false;
-        let activeChannel = "general";
+        let currentIsDeveloper = false;
+        let currentStatus = "online";
+
+        // Servers state
+        let customServersMap = new Map();
+        let generalServerConfig = { ...DEFAULT_GENERAL_SERVER };
+        let activeServerId = GENERAL_SERVER_ID;
+
+        // Active conversation state
+        let activeRoom = {
+            mode: "channel", // "channel" | "dm"
+            serverId: GENERAL_SERVER_ID,
+            channelId: "general",
+            roomKey: "general", // For GENERAL default channels, keeps exact channel name for backwards compatibility
+            targetUser: null
+        };
+
         let allMessages = [];
+        let directoryUsers = [];
+        let activeDmPartners = new Map();
         let unsubscribeMessages = null;
+        let unsubscribeUsersDir = null;
+        let unsubscribeServers = null;
+        let presenceHeartbeat = null;
+        let contextMenuTargetUser = null;
+        let draftEditableChannels = [];
         const sessionLocalFileUrls = new Map();
 
+        // DOM References
         const messagesContainer = document.getElementById("messagesContainer");
         const messageForm = document.getElementById("messageForm");
         const messageInput = document.getElementById("messageInput");
@@ -302,8 +631,9 @@
         const connectionStatus = document.getElementById("connectionStatus");
         const activeChannelTitle = document.getElementById("activeChannelTitle");
         const activeChannelDesc = document.getElementById("activeChannelDesc");
+        const roomHeaderSymbol = document.getElementById("roomHeaderSymbol");
+        const backToChannelBtn = document.getElementById("backToChannelBtn");
         const messageCountBadge = document.getElementById("messageCountBadge");
-        const channelButtons = document.querySelectorAll(".channel-btn");
 
         function showChatToast(msg) {
             const toast = document.getElementById("chatToast");
@@ -325,29 +655,847 @@
             return `${val.toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`;
         }
 
-        channelButtons.forEach(btn => {
-            btn.addEventListener("click", () => {
-                const selected = btn.getAttribute("data-channel");
-                if (!selected || selected === activeChannel) return;
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
 
-                activeChannel = selected;
+        function slugifyChannelName(raw) {
+            return String(raw || "")
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9-_]+/g, "-")
+                .replace(/^-+|-+$/g, "")
+                .slice(0, 24) || "general";
+        }
 
-                channelButtons.forEach(b => {
-                    b.classList.remove("active", "bg-pink-500/20", "border-pink-400/40", "text-white", "shadow-[0_0_15px_rgba(244,114,182,0.15)]");
-                    b.classList.add("text-white/65", "border-transparent");
+        function buildDmRoomId(uid1, uid2) {
+            return "dm_" + [String(uid1), String(uid2)].sort().join("__");
+        }
+
+        // Compute storage channel key so GENERAL's channels stay 100% compatible with existing messages
+        function computeStorageRoomKey(serverId, channelId) {
+            if (serverId === GENERAL_SERVER_ID) {
+                return channelId;
+            }
+            return `srv_${serverId}__${channelId}`;
+        }
+
+        function canCreateServers() {
+            return Boolean(currentUser && (currentIsAdmin || currentIsDeveloper));
+        }
+
+        function canEditServer(serverObj) {
+            if (!currentUser || !serverObj) return false;
+            if (serverObj.id === GENERAL_SERVER_ID) {
+                // Only site admins can edit GENERAL's channels and name
+                return currentIsAdmin;
+            }
+            // Only the owner of a custom server can edit its channels and name
+            return serverObj.ownerUid === currentUser.uid;
+        }
+
+        function getAllServersOrdered() {
+            const list = [generalServerConfig];
+            const customs = Array.from(customServersMap.values())
+                .filter(s => s.id !== GENERAL_SERVER_ID)
+                .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+            return [...list, ...customs];
+        }
+
+        function getActiveServerObject() {
+            if (activeServerId === GENERAL_SERVER_ID) return generalServerConfig;
+            return customServersMap.get(activeServerId) || generalServerConfig;
+        }
+
+        // =========================================================
+        // SERVERS & CHANNELS RENDERING + MANAGEMENT
+        // =========================================================
+        function renderServersList() {
+            const container = document.getElementById("serversList");
+            if (!container) return;
+
+            const addServerBtn = document.getElementById("openCreateServerModalBtn");
+            if (addServerBtn) {
+                addServerBtn.classList.toggle("hidden", !canCreateServers());
+            }
+
+            const servers = getAllServersOrdered();
+            container.innerHTML = "";
+
+            servers.forEach(srv => {
+                const isSelected = activeRoom.mode === "channel" && activeServerId === srv.id;
+                const isOwner = currentUser && srv.ownerUid === currentUser.uid;
+                const iconText = srv.icon || (srv.name || "S").slice(0, 2).toUpperCase();
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-left group transition-all ${
+                    isSelected
+                        ? "bg-pink-500/20 border border-pink-400/40 text-white"
+                        : "hover:bg-white/[0.06] border border-transparent text-zinc-300"
+                }`;
+
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-6 h-6 rounded-md ${
+                            srv.id === GENERAL_SERVER_ID
+                                ? "bg-gradient-to-br from-pink-500 to-rose-600 text-white"
+                                : "bg-white/[0.1] border border-white/15 text-pink-200"
+                        } flex items-center justify-center text-[10px] font-black shrink-0">
+                            ${escapeHtml(iconText)}
+                        </div>
+                        <span class="text-xs font-semibold truncate">${escapeHtml(srv.name)}</span>
+                        ${srv.verified ? `<span class="text-[9px] text-emerald-400 shrink-0" title="Verified Server">✓</span>` : ""}
+                    </div>
+                    <span class="text-[10px] text-zinc-400 shrink-0">
+                        ${srv.id === GENERAL_SERVER_ID ? "PINNED" : isOwner ? "OWNER" : ""}
+                    </span>
+                `;
+
+                btn.addEventListener("click", () => {
+                    selectServer(srv.id);
                 });
 
-                btn.classList.add("active", "bg-pink-500/20", "border-pink-400/40", "text-white", "shadow-[0_0_15px_rgba(244,114,182,0.15)]");
-                btn.classList.remove("text-white/65", "border-transparent");
-
-                activeChannelTitle.textContent = activeChannel;
-                activeChannelDesc.textContent = CHANNEL_INFO[activeChannel] || "";
-                messageInput.placeholder = `Message #${activeChannel}...`;
-
-                renderChannelMessages();
+                container.appendChild(btn);
             });
+        }
+
+        function renderLeftServerChannels() {
+            const srv = getActiveServerObject();
+            const labelEl = document.getElementById("currentServerLabel");
+            const badgeEl = document.getElementById("currentServerBadge");
+            const settingsBtn = document.getElementById("openServerSettingsBtn");
+            const quickAddBtn = document.getElementById("quickAddChannelBtn");
+            const listEl = document.getElementById("serverChannelsList");
+
+            if (labelEl) labelEl.textContent = srv.name;
+            if (badgeEl) badgeEl.textContent = srv.icon || (srv.name || "S").slice(0, 2).toUpperCase();
+
+            const editable = canEditServer(srv);
+            if (settingsBtn) settingsBtn.classList.toggle("hidden", !editable);
+            if (quickAddBtn) quickAddBtn.classList.toggle("hidden", !editable);
+
+            if (!listEl) return;
+            listEl.innerHTML = "";
+
+            const channels = Array.isArray(srv.channels) && srv.channels.length > 0
+                ? srv.channels
+                : [{ id: "general", name: "general", desc: "" }];
+
+            channels.forEach(ch => {
+                const isSelected =
+                    activeRoom.mode === "channel" &&
+                    activeRoom.serverId === srv.id &&
+                    activeRoom.channelId === ch.id;
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                    isSelected
+                        ? "bg-pink-500/20 border border-pink-400/40 text-white"
+                        : "text-zinc-300 hover:text-white hover:bg-white/[0.06] border border-transparent"
+                }`;
+
+                btn.innerHTML = `
+                    <span class="flex items-center gap-1.5 truncate">
+                        <span class="${isSelected ? "text-pink-400" : "text-zinc-400"} font-bold text-sm">#</span>
+                        <span class="truncate">${escapeHtml(ch.name)}</span>
+                    </span>
+                    ${isSelected ? `<span class="w-1.5 h-1.5 rounded-full bg-pink-400 shrink-0"></span>` : ""}
+                `;
+
+                btn.addEventListener("click", () => {
+                    switchToServerChannel(srv.id, ch.id);
+                });
+
+                listEl.appendChild(btn);
+            });
+        }
+
+        function selectServer(serverId) {
+            activeServerId = serverId;
+            const srv = getActiveServerObject();
+            const firstChannel = (srv.channels && srv.channels[0]?.id) || "general";
+            switchToServerChannel(srv.id, firstChannel);
+        }
+
+        function switchToServerChannel(serverId, channelId) {
+            activeServerId = serverId;
+            const srv = getActiveServerObject();
+            const chObj = (srv.channels || []).find(c => c.id === channelId) || (srv.channels || [])[0] || { id: "general", name: "general", desc: "" };
+            const roomKey = computeStorageRoomKey(srv.id, chObj.id);
+
+            activeRoom = {
+                mode: "channel",
+                serverId: srv.id,
+                channelId: chObj.id,
+                roomKey,
+                targetUser: null
+            };
+
+            roomHeaderSymbol.textContent = "#";
+            activeChannelTitle.textContent = chObj.name;
+            activeChannelDesc.textContent = chObj.desc || `${srv.name} • #${chObj.name}`;
+            backToChannelBtn.classList.add("hidden");
+            messageInput.placeholder = `Message #${chObj.name}...`;
+
+            renderServersList();
+            renderLeftServerChannels();
+            renderLeftActiveDms();
+            renderRoomMessages();
+        }
+
+        function switchToDirectMessage(userObj) {
+            if (!userObj || !currentUser) return;
+            if (userObj.uid === currentUser.uid) {
+                showChatToast("You cannot DM yourself.");
+                return;
+            }
+
+            const dmRoomKey = buildDmRoomId(currentUser.uid, userObj.uid);
+            activeRoom = {
+                mode: "dm",
+                serverId: activeServerId,
+                channelId: dmRoomKey,
+                roomKey: dmRoomKey,
+                targetUser: userObj
+            };
+
+            activeDmPartners.set(userObj.uid, userObj);
+
+            roomHeaderSymbol.textContent = "@";
+            activeChannelTitle.textContent = userObj.displayName || "Direct Message";
+            activeChannelDesc.textContent = userObj.isAdmin ? "★ Admin Direct Message" : "Private Direct Message";
+            backToChannelBtn.classList.remove("hidden");
+            messageInput.placeholder = `Message @${userObj.displayName || "user"}...`;
+
+            renderServersList();
+            renderLeftServerChannels();
+            renderLeftActiveDms();
+            renderRoomMessages();
+        }
+
+        backToChannelBtn?.addEventListener("click", () => {
+            selectServer(activeServerId || GENERAL_SERVER_ID);
         });
 
+        // =========================================================
+        // FIRESTORE SERVERS SUBSCRIPTION & OWNER/ADMIN MANAGEMENT
+        // =========================================================
+        function getServersCollectionRef() {
+            return collection(db, "artifacts", appId, "public", "data", "chat_servers");
+        }
+
+        function subscribeToServers() {
+            if (unsubscribeServers) unsubscribeServers();
+            if (!currentUser) return;
+
+            unsubscribeServers = onSnapshot(
+                getServersCollectionRef(),
+                (snap) => {
+                    customServersMap.clear();
+                    generalServerConfig = {
+                        ...DEFAULT_GENERAL_SERVER,
+                        channels: DEFAULT_GENERAL_SERVER.channels.map(c => ({ ...c }))
+                    };
+
+                    snap.forEach(docSnap => {
+                        const data = docSnap.data() || {};
+                        const id = docSnap.id;
+                        if (id === GENERAL_SERVER_ID) {
+                            generalServerConfig = {
+                                ...DEFAULT_GENERAL_SERVER,
+                                ...data,
+                                id: GENERAL_SERVER_ID,
+                                name: data.name || "GENERAL",
+                                channels: Array.isArray(data.channels) && data.channels.length > 0
+                                    ? data.channels
+                                    : DEFAULT_GENERAL_SERVER.channels.map(c => ({ ...c }))
+                            };
+                        } else {
+                            customServersMap.set(id, {
+                                id,
+                                name: data.name || "Server",
+                                icon: data.icon || "",
+                                verified: data.verified !== false,
+                                ownerUid: data.ownerUid || "",
+                                ownerName: data.ownerName || "",
+                                createdAtMs: data.createdAtMs || 0,
+                                channels: Array.isArray(data.channels) && data.channels.length > 0
+                                    ? data.channels
+                                    : [{ id: "general", name: "general", desc: "" }]
+                            });
+                        }
+                    });
+
+                    // Ensure active server still exists (in case owner deleted it)
+                    if (activeServerId !== GENERAL_SERVER_ID && !customServersMap.has(activeServerId)) {
+                        activeServerId = GENERAL_SERVER_ID;
+                        if (activeRoom.mode === "channel") {
+                            selectServer(GENERAL_SERVER_ID);
+                            return;
+                        }
+                    }
+
+                    renderServersList();
+                    renderLeftServerChannels();
+
+                    // Refresh header if currently viewing a channel in the updated server
+                    if (activeRoom.mode === "channel") {
+                        const srv = getActiveServerObject();
+                        const chObj = (srv.channels || []).find(c => c.id === activeRoom.channelId);
+                        if (chObj) {
+                            activeChannelTitle.textContent = chObj.name;
+                            activeChannelDesc.textContent = chObj.desc || `${srv.name} • #${chObj.name}`;
+                            messageInput.placeholder = `Message #${chObj.name}...`;
+                        }
+                    }
+                },
+                (err) => {
+                    console.warn("Servers listener fallback:", err.message);
+                    renderServersList();
+                    renderLeftServerChannels();
+                }
+            );
+        }
+
+        // Create Verified Server Modal (Admin & Developer Only)
+        const createServerModal = document.getElementById("createServerModal");
+
+        document.getElementById("openCreateServerModalBtn")?.addEventListener("click", () => {
+            if (!canCreateServers()) {
+                showChatToast("Only verified Developers & Admins can create servers.");
+                return;
+            }
+            document.getElementById("newServerNameInput").value = "";
+            document.getElementById("newServerIconInput").value = "";
+            document.getElementById("newServerChannelsInput").value = "general";
+            createServerModal.classList.remove("hidden");
+            document.getElementById("newServerNameInput").focus();
+        });
+
+        [document.getElementById("closeCreateServerModalBtn"), document.getElementById("cancelCreateServerBtn")].forEach(btn => {
+            btn?.addEventListener("click", () => createServerModal.classList.add("hidden"));
+        });
+
+        document.getElementById("confirmCreateServerBtn")?.addEventListener("click", async () => {
+            if (!canCreateServers()) return;
+
+            const name = document.getElementById("newServerNameInput").value.trim();
+            if (!name) {
+                showChatToast("Please enter a server name.");
+                return;
+            }
+
+            const rawIcon = document.getElementById("newServerIconInput").value.trim();
+            const icon = rawIcon || name.slice(0, 2).toUpperCase();
+
+            const rawChans = document.getElementById("newServerChannelsInput").value
+                .split(",")
+                .map(s => slugifyChannelName(s))
+                .filter(Boolean);
+
+            const uniqueIds = Array.from(new Set(rawChans.length ? rawChans : ["general"]));
+            const channels = uniqueIds.map(cid => ({
+                id: cid,
+                name: cid,
+                desc: `${name} #${cid}`
+            }));
+
+            const newServerId = `srv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            createServerModal.classList.add("hidden");
+
+            try {
+                await setDoc(doc(db, "artifacts", appId, "public", "data", "chat_servers", newServerId), {
+                    name,
+                    icon,
+                    verified: true,
+                    ownerUid: currentUser.uid,
+                    ownerName: currentDisplayName,
+                    channels,
+                    createdAtMs: Date.now(),
+                    createdAt: serverTimestamp()
+                });
+
+                showChatToast(`Created verified server "${name}"!`);
+                activeServerId = newServerId;
+                switchToServerChannel(newServerId, channels[0].id);
+            } catch (err) {
+                showChatToast("Failed to create server: " + err.message);
+            }
+        });
+
+        // Server Settings & Channel Management Modal (Owner-Only or Admin for GENERAL)
+        const serverSettingsModal = document.getElementById("serverSettingsModal");
+
+        function openServerSettingsModal(focusAddChannel = false) {
+            const srv = getActiveServerObject();
+            if (!canEditServer(srv)) {
+                showChatToast("Only the server owner can edit this server.");
+                return;
+            }
+
+            document.getElementById("serverSettingsTitle").textContent = `Manage "${srv.name}"`;
+            document.getElementById("serverSettingsSubtitle").textContent =
+                srv.id === GENERAL_SERVER_ID
+                    ? "Site Admin Controls for the global GENERAL server."
+                    : "You own this server. Add, rename, or remove channels below.";
+
+            document.getElementById("editServerNameInput").value = srv.name || "";
+            document.getElementById("editServerIconInput").value = srv.icon || "";
+            document.getElementById("addChannelNameInput").value = "";
+            document.getElementById("addChannelDescInput").value = "";
+
+            const delServerBtn = document.getElementById("deleteServerBtn");
+            if (delServerBtn) {
+                delServerBtn.classList.toggle("hidden", srv.id === GENERAL_SERVER_ID);
+            }
+
+            draftEditableChannels = (srv.channels || []).map(c => ({ ...c }));
+            renderEditableChannelsList();
+            serverSettingsModal.classList.remove("hidden");
+
+            if (focusAddChannel) {
+                document.getElementById("addChannelNameInput")?.focus();
+            }
+        }
+
+        function renderEditableChannelsList() {
+            const container = document.getElementById("editableChannelsContainer");
+            if (!container) return;
+
+            container.innerHTML = "";
+            draftEditableChannels.forEach((ch, idx) => {
+                const row = document.createElement("div");
+                row.className = "flex items-center gap-2 p-2 rounded-lg bg-black/60 border border-white/10";
+                row.innerHTML = `
+                    <span class="text-pink-400 font-bold text-xs pl-1">#</span>
+                    <input
+                        type="text"
+                        data-idx="${idx}"
+                        data-field="name"
+                        value="${escapeHtml(ch.name)}"
+                        maxlength="24"
+                        class="w-32 px-2 py-1 text-xs rounded bg-zinc-900 border border-white/10 text-white focus:outline-none focus:border-pink-400"
+                    />
+                    <input
+                        type="text"
+                        data-idx="${idx}"
+                        data-field="desc"
+                        value="${escapeHtml(ch.desc || "")}"
+                        placeholder="Channel description"
+                        maxlength="80"
+                        class="flex-1 min-w-0 px-2 py-1 text-xs rounded bg-zinc-900 border border-white/10 text-zinc-300 focus:outline-none focus:border-pink-400"
+                    />
+                    <button
+                        type="button"
+                        data-remove-idx="${idx}"
+                        ${draftEditableChannels.length <= 1 ? "disabled" : ""}
+                        title="Remove channel"
+                        class="px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500/35 disabled:opacity-30 text-rose-300 text-xs font-bold shrink-0"
+                    >
+                        ✕
+                    </button>
+                `;
+
+                row.querySelectorAll("input").forEach(inp => {
+                    inp.addEventListener("input", () => {
+                        const i = Number(inp.getAttribute("data-idx"));
+                        const field = inp.getAttribute("data-field");
+                        if (field === "name") {
+                            draftEditableChannels[i].name = slugifyChannelName(inp.value);
+                        } else {
+                            draftEditableChannels[i].desc = inp.value;
+                        }
+                    });
+                });
+
+                const remBtn = row.querySelector("[data-remove-idx]");
+                remBtn?.addEventListener("click", () => {
+                    if (draftEditableChannels.length <= 1) return;
+                    draftEditableChannels.splice(idx, 1);
+                    renderEditableChannelsList();
+                });
+
+                container.appendChild(row);
+            });
+        }
+
+        document.getElementById("openServerSettingsBtn")?.addEventListener("click", () => openServerSettingsModal(false));
+        document.getElementById("quickAddChannelBtn")?.addEventListener("click", () => openServerSettingsModal(true));
+
+        [document.getElementById("closeServerSettingsBtn"), document.getElementById("cancelServerSettingsBtn")].forEach(btn => {
+            btn?.addEventListener("click", () => serverSettingsModal.classList.add("hidden"));
+        });
+
+        document.getElementById("addChannelSubmitBtn")?.addEventListener("click", () => {
+            const rawName = document.getElementById("addChannelNameInput").value;
+            const slug = slugifyChannelName(rawName);
+            const desc = document.getElementById("addChannelDescInput").value.trim();
+
+            if (!rawName.trim()) {
+                showChatToast("Enter a channel name first.");
+                return;
+            }
+            if (draftEditableChannels.some(c => c.id === slug || c.name === slug)) {
+                showChatToast(`#${slug} already exists in this server.`);
+                return;
+            }
+
+            draftEditableChannels.push({
+                id: slug,
+                name: slug,
+                desc
+            });
+
+            document.getElementById("addChannelNameInput").value = "";
+            document.getElementById("addChannelDescInput").value = "";
+            renderEditableChannelsList();
+        });
+
+        document.getElementById("saveServerSettingsBtn")?.addEventListener("click", async () => {
+            const srv = getActiveServerObject();
+            if (!canEditServer(srv)) return;
+
+            const updatedName = document.getElementById("editServerNameInput").value.trim() || srv.name;
+            const updatedIcon = document.getElementById("editServerIconInput").value.trim() || updatedName.slice(0, 2).toUpperCase();
+
+            const sanitizedChannels = draftEditableChannels.map(ch => {
+                const cleanName = slugifyChannelName(ch.name);
+                return {
+                    id: ch.id || cleanName,
+                    name: cleanName,
+                    desc: String(ch.desc || "").trim()
+                };
+            });
+
+            serverSettingsModal.classList.add("hidden");
+
+            try {
+                await setDoc(doc(db, "artifacts", appId, "public", "data", "chat_servers", srv.id), {
+                    name: updatedName,
+                    icon: updatedIcon,
+                    verified: true,
+                    ownerUid: srv.ownerUid || currentUser.uid,
+                    channels: sanitizedChannels,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                showChatToast(`Saved changes to ${updatedName}`);
+            } catch (err) {
+                showChatToast("Failed to save server changes: " + err.message);
+            }
+        });
+
+        document.getElementById("deleteServerBtn")?.addEventListener("click", async () => {
+            const srv = getActiveServerObject();
+            if (!canEditServer(srv) || srv.id === GENERAL_SERVER_ID) return;
+
+            serverSettingsModal.classList.add("hidden");
+            try {
+                await deleteDoc(doc(db, "artifacts", appId, "public", "data", "chat_servers", srv.id));
+                showChatToast(`Deleted server "${srv.name}"`);
+                selectServer(GENERAL_SERVER_ID);
+            } catch (err) {
+                showChatToast("Failed to delete server: " + err.message);
+            }
+        });
+
+        // =========================================================
+        // REAL USERS DIRECTORY (Fetched from ModBoard's users_directory)
+        // =========================================================
+        function getUsersDirectoryRef() {
+            return collection(db, "artifacts", appId, "public", "data", "users_directory");
+        }
+
+        async function updateMyPresence() {
+            if (!currentUser) return;
+            try {
+                await setDoc(doc(db, "artifacts", appId, "public", "data", "users_directory", currentUser.uid), {
+                    uid: currentUser.uid,
+                    displayName: currentDisplayName,
+                    email: currentUser.email || "",
+                    photoURL: currentUser.photoURL || "",
+                    isAdmin: currentIsAdmin,
+                    isDeveloper: currentIsDeveloper,
+                    chatStatus: currentStatus,
+                    lastSeenMs: Date.now()
+                }, { merge: true });
+            } catch (e) {
+                console.warn("Directory presence heartbeat skipped:", e.message);
+            }
+        }
+
+        document.getElementById("myStatusSelect")?.addEventListener("change", (e) => {
+            currentStatus = e.target.value;
+            const dot = document.getElementById("myAvatarStatusDot");
+            if (dot) {
+                dot.className = `absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${getStatusDotClass(currentStatus)} border-2 border-black`;
+            }
+            updateMyPresence();
+            showChatToast(`Status set to ${currentStatus.toUpperCase()}`);
+        });
+
+        function subscribeAllDirectoryUsers() {
+            if (unsubscribeUsersDir) unsubscribeUsersDir();
+            if (!currentUser) return;
+
+            unsubscribeUsersDir = onSnapshot(
+                getUsersDirectoryRef(),
+                (snap) => {
+                    const now = Date.now();
+                    const list = [];
+
+                    snap.forEach(d => {
+                        const data = d.data() || {};
+                        const uid = data.uid || d.id;
+                        if (!uid || data.banned === true) return;
+
+                        const lastActive = Math.max(data.lastSeenMs || 0, data.lastLoginMs || 0);
+                        const isRecentlyActive = (now - lastActive) < 300000; // 5 minutes
+                        const computedStatus = isRecentlyActive
+                            ? (data.chatStatus || "online")
+                            : "offline";
+
+                        list.push({
+                            uid,
+                            displayName: data.displayName || (data.email ? data.email.split("@")[0] : "Member"),
+                            email: data.email || "",
+                            photoURL: data.photoURL || "",
+                            isAdmin: Boolean(data.isAdmin) || isAdminEmail(data.email),
+                            isDeveloper: Boolean(data.isDeveloper),
+                            status: uid === currentUser.uid ? currentStatus : computedStatus,
+                            lastActive
+                        });
+                    });
+
+                    list.sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
+                    directoryUsers = list;
+                    renderDirectoryLists();
+                },
+                (err) => {
+                    console.error("Failed to load users_directory:", err);
+                }
+            );
+        }
+
+        function getStatusDotClass(status) {
+            if (status === "idle") return "bg-amber-400";
+            if (status === "dnd") return "bg-rose-500";
+            if (status === "online") return "bg-emerald-400";
+            return "bg-zinc-500";
+        }
+
+        function renderUserDirectoryRow(user) {
+            const isSelectedDm = activeRoom.mode === "dm" && activeRoom.targetUser?.uid === user.uid;
+            const initials = (user.displayName || "U").slice(0, 2).toUpperCase();
+            const isOnline = user.status && user.status !== "offline";
+
+            const row = document.createElement("div");
+            row.className = `group flex items-center justify-between px-2 py-1.5 rounded-lg cursor-pointer transition-colors ${
+                isSelectedDm
+                    ? "bg-pink-500/20 border border-pink-400/40"
+                    : "hover:bg-white/[0.07] border border-transparent"
+            }`;
+
+            const avatarContent = user.photoURL
+                ? `<img src="${escapeHtml(user.photoURL)}" alt="" class="w-full h-full object-cover" />`
+                : `<span class="text-[11px] font-bold text-white">${escapeHtml(initials)}</span>`;
+
+            row.innerHTML = `
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div class="relative shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-pink-500/25 border border-white/15 flex items-center justify-center overflow-hidden ${!isOnline ? "opacity-65" : ""}">
+                            ${avatarContent}
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${getStatusDotClass(user.status)} border-2 border-black"></span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1">
+                            <span class="text-xs font-semibold truncate ${isOnline ? "text-zinc-100" : "text-zinc-400"}">
+                                ${escapeHtml(user.displayName)}
+                            </span>
+                            ${user.isAdmin ? `<span class="text-[10px] text-amber-400" title="Admin">🔥</span>` : ""}
+                            ${user.isDeveloper ? `<span class="text-[10px] text-pink-400" title="Developer">⚡</span>` : ""}
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="user-more-btn p-1 rounded border border-white/10 bg-white/[0.04] hover:bg-white/[0.14] text-zinc-400 hover:text-white text-[11px] leading-none shrink-0" title="User Options">
+                    ⋮
+                </button>
+            `;
+
+            row.addEventListener("click", (e) => {
+                if (e.target.closest(".user-more-btn")) return;
+                switchToDirectMessage(user);
+            });
+
+            const moreBtn = row.querySelector(".user-more-btn");
+            moreBtn?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openUserContextMenu(e, user);
+            });
+
+            return row;
+        }
+
+        function renderDirectoryLists() {
+            const filterQuery = (document.getElementById("dmSidebarSearchInput")?.value || "").trim().toLowerCase();
+
+            // Exclude current user from DM list; only real users from users_directory
+            const otherUsers = directoryUsers.filter(u =>
+                (!currentUser || u.uid !== currentUser.uid) &&
+                (!filterQuery || (u.displayName || "").toLowerCase().includes(filterQuery) || (u.email || "").toLowerCase().includes(filterQuery))
+            );
+
+            const onlineUsers = otherUsers.filter(u => u.status && u.status !== "offline");
+            const offlineUsers = otherUsers.filter(u => !u.status || u.status === "offline");
+
+            document.getElementById("totalMembersBadge").textContent = `${otherUsers.length} ${otherUsers.length === 1 ? "user" : "users"}`;
+            document.getElementById("onlineCountLabel").textContent = `ONLINE — ${onlineUsers.length}`;
+            document.getElementById("offlineCountLabel").textContent = `OFFLINE — ${offlineUsers.length}`;
+
+            const onlineContainer = document.getElementById("onlineUsersList");
+            const offlineContainer = document.getElementById("offlineUsersList");
+            onlineContainer.innerHTML = "";
+            offlineContainer.innerHTML = "";
+
+            if (onlineUsers.length === 0) {
+                onlineContainer.innerHTML = `<p class="px-2 py-1 text-[11px] text-zinc-500">No users online.</p>`;
+            } else {
+                onlineUsers.forEach(u => onlineContainer.appendChild(renderUserDirectoryRow(u)));
+            }
+
+            if (offlineUsers.length === 0) {
+                offlineContainer.innerHTML = `<p class="px-2 py-1 text-[11px] text-zinc-500">No offline users.</p>`;
+            } else {
+                offlineUsers.forEach(u => offlineContainer.appendChild(renderUserDirectoryRow(u)));
+            }
+        }
+
+        document.getElementById("dmSidebarSearchInput")?.addEventListener("input", renderDirectoryLists);
+
+        function renderLeftActiveDms() {
+            const container = document.getElementById("leftActiveDmList");
+            if (!container) return;
+
+            if (activeDmPartners.size === 0) {
+                container.innerHTML = `<p class="px-2 py-1 text-[11px] text-zinc-500">Pick a member on the right.</p>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            activeDmPartners.forEach((user) => {
+                const isSelected = activeRoom.mode === "dm" && activeRoom.targetUser?.uid === user.uid;
+                const liveMatch = directoryUsers.find(u => u.uid === user.uid);
+                const status = liveMatch?.status || user.status || "offline";
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    isSelected
+                        ? "bg-pink-500/20 border border-pink-400/40 text-white"
+                        : "text-zinc-300 hover:text-white hover:bg-white/[0.06] border border-transparent"
+                }`;
+                btn.innerHTML = `
+                    <span class="w-2 h-2 rounded-full ${getStatusDotClass(status)} shrink-0"></span>
+                    <span class="truncate">@ ${escapeHtml(liveMatch?.displayName || user.displayName)}</span>
+                `;
+                btn.addEventListener("click", () => switchToDirectMessage(liveMatch || user));
+                container.appendChild(btn);
+            });
+        }
+
+        // User Context Menu
+        const userActionMenu = document.getElementById("userActionMenu");
+        function openUserContextMenu(event, user) {
+            contextMenuTargetUser = user;
+            const rect = event.currentTarget.getBoundingClientRect();
+            userActionMenu.style.top = `${Math.min(window.innerHeight - 95, rect.bottom + 4)}px`;
+            userActionMenu.style.left = `${Math.max(12, rect.right - 176)}px`;
+            userActionMenu.classList.remove("hidden");
+        }
+
+        document.addEventListener("click", () => userActionMenu.classList.add("hidden"));
+
+        document.getElementById("ctxOpenDmBtn")?.addEventListener("click", () => {
+            if (contextMenuTargetUser) switchToDirectMessage(contextMenuTargetUser);
+        });
+
+        document.getElementById("ctxMentionUserBtn")?.addEventListener("click", () => {
+            if (contextMenuTargetUser) {
+                messageInput.value = `${messageInput.value} @${contextMenuTargetUser.displayName} `.trimStart();
+                messageInput.focus();
+            }
+        });
+
+        // =========================================================
+        // TOP BAR GLOBAL SEARCH ("Search... users")
+        // =========================================================
+        const globalUserSearchInput = document.getElementById("globalUserSearchInput");
+        const globalSearchDropdown = document.getElementById("globalSearchDropdown");
+        const globalSearchResults = document.getElementById("globalSearchResults");
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+                e.preventDefault();
+                globalUserSearchInput.focus();
+            }
+        });
+
+        globalUserSearchInput?.addEventListener("input", () => {
+            const q = globalUserSearchInput.value.trim().toLowerCase();
+            if (!q) {
+                globalSearchDropdown.classList.add("hidden");
+                return;
+            }
+
+            const matchedUsers = directoryUsers.filter(u =>
+                (!currentUser || u.uid !== currentUser.uid) &&
+                ((u.displayName || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q))
+            );
+
+            globalSearchResults.innerHTML = "";
+
+            if (matchedUsers.length === 0) {
+                globalSearchResults.innerHTML = `<div class="px-3 py-2 text-xs text-zinc-400">No registered users match "${escapeHtml(q)}".</div>`;
+            } else {
+                matchedUsers.forEach(u => {
+                    const item = document.createElement("button");
+                    item.type = "button";
+                    item.className = "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-white/[0.08] text-left text-xs";
+                    item.innerHTML = `
+                        <span class="flex items-center gap-2 font-semibold text-white">
+                            <span class="w-2 h-2 rounded-full ${getStatusDotClass(u.status)}"></span>
+                            ${escapeHtml(u.displayName)}
+                        </span>
+                        <span class="text-[10px] text-pink-300">Direct Message</span>
+                    `;
+                    item.addEventListener("click", () => {
+                        switchToDirectMessage(u);
+                        globalUserSearchInput.value = "";
+                        globalSearchDropdown.classList.add("hidden");
+                    });
+                    globalSearchResults.appendChild(item);
+                });
+            }
+
+            globalSearchDropdown.classList.remove("hidden");
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest("#globalUserSearchInput") && !e.target.closest("#globalSearchDropdown")) {
+                globalSearchDropdown.classList.add("hidden");
+            }
+        });
+
+        // =========================================================
+        // FIRESTORE REALTIME MESSAGES
+        // =========================================================
         function getMessagesCollectionRef() {
             return collection(db, "artifacts", appId, "public", "data", "chat_messages");
         }
@@ -357,7 +1505,7 @@
             if (!currentUser) return;
 
             connectionStatus.textContent = "Live";
-            connectionStatus.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300";
+            connectionStatus.className = "inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300";
 
             unsubscribeMessages = onSnapshot(
                 getMessagesCollectionRef(),
@@ -374,16 +1522,35 @@
                     });
 
                     allMessages = docs;
-                    renderChannelMessages();
+
+                    if (currentUser) {
+                        docs.forEach(m => {
+                            const ch = m.channel || "general";
+                            if (ch.startsWith("dm_") && ch.includes(currentUser.uid) && m.uid && m.uid !== currentUser.uid) {
+                                if (!activeDmPartners.has(m.uid)) {
+                                    activeDmPartners.set(m.uid, {
+                                        uid: m.uid,
+                                        displayName: m.displayName || "Member",
+                                        photoURL: m.photoURL || "",
+                                        isAdmin: Boolean(m.isAdmin),
+                                        status: "offline"
+                                    });
+                                }
+                            }
+                        });
+                        renderLeftActiveDms();
+                    }
+
+                    renderRoomMessages();
                 },
                 (error) => {
                     console.error("Chat listener error:", error);
                     connectionStatus.textContent = "Error";
-                    connectionStatus.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300";
+                    connectionStatus.className = "inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300";
                     messagesContainer.innerHTML = `
                         <div class="h-full flex flex-col items-center justify-center text-center p-4">
                             <p class="text-sm text-rose-300 font-medium mb-1">Unable to load messages</p>
-                            <p class="text-xs text-white/50 max-w-md">${error.message}</p>
+                            <p class="text-xs text-zinc-400 max-w-md">${escapeHtml(error.message)}</p>
                         </div>
                     `;
                 }
@@ -397,25 +1564,25 @@
             return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         }
 
-        function escapeHtml(str) {
-            return String(str || "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
-        }
+        function renderRoomMessages() {
+            const targetKey = activeRoom.roomKey;
+            const roomMsgs = allMessages.filter(m => (m.channel || "general") === targetKey);
+            messageCountBadge.textContent = `${roomMsgs.length} ${roomMsgs.length === 1 ? "message" : "messages"}`;
 
-        // Discord-style borderless rows: Avatar on left, Username + Timestamp on top, plain text/media below
-        function renderChannelMessages() {
-            const channelMsgs = allMessages.filter(m => (m.channel || "general") === activeChannel);
-            messageCountBadge.textContent = `${channelMsgs.length} ${channelMsgs.length === 1 ? "message" : "messages"}`;
-
-            if (channelMsgs.length === 0) {
+            if (roomMsgs.length === 0) {
+                const isDm = activeRoom.mode === "dm";
+                const label = isDm ? `@${activeRoom.targetUser?.displayName || "user"}` : `#${activeChannelTitle.textContent}`;
                 messagesContainer.innerHTML = `
-                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
-                        <div class="w-12 h-12 rounded-full bg-pink-500/15 border border-pink-400/30 flex items-center justify-center text-pink-300 font-bold text-lg mb-3">#</div>
-                        <p class="text-sm font-semibold text-white">Welcome to #${escapeHtml(activeChannel)}</p>
-                        <p class="text-xs text-white/50 mt-1">No messages here yet. Start the conversation!</p>
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+                        <div class="w-12 h-12 rounded-2xl bg-pink-500/15 border border-pink-400/30 flex items-center justify-center text-pink-300 font-extrabold text-lg mb-3">
+                            ${isDm ? "@" : "#"}
+                        </div>
+                        <p class="text-sm font-bold text-white">
+                            ${isDm ? `Direct message with ${escapeHtml(label)}` : `Welcome to ${escapeHtml(label)}`}
+                        </p>
+                        <p class="text-xs text-zinc-300/75 mt-1 max-w-sm">
+                            No messages here yet. Start the conversation!
+                        </p>
                     </div>
                 `;
                 return;
@@ -426,13 +1593,13 @@
             messagesContainer.innerHTML = "";
             const fragment = document.createDocumentFragment();
 
-            channelMsgs.forEach(msg => {
+            roomMsgs.forEach(msg => {
                 const isOwn = currentUser && msg.uid === currentUser.uid;
                 const msgIsAdmin = Boolean(msg.isAdmin) || isAdminEmail(msg.email);
                 const canDelete = isOwn || currentIsAdmin;
 
                 const row = document.createElement("div");
-                row.className = "group flex items-start gap-3.5 py-1 px-2 hover:bg-white/[0.025] transition-colors";
+                row.className = "group flex items-start gap-3 py-1.5 px-2.5 rounded-lg hover:bg-white/[0.04] transition-colors";
 
                 const initials = (msg.displayName || "U").slice(0, 2).toUpperCase();
                 const avatarHtml = msg.photoURL
@@ -444,22 +1611,21 @@
                     : "";
 
                 const deleteBtnHtml = canDelete
-                    ? `<button type="button" data-delete-id="${escapeHtml(msg.id)}" title="Delete message" class="opacity-0 group-hover:opacity-100 text-[11px] text-white/40 hover:text-rose-400 px-1.5 transition-opacity">✕</button>`
+                    ? `<button type="button" data-delete-id="${escapeHtml(msg.id)}" title="Delete message" class="opacity-0 group-hover:opacity-100 text-[11px] text-zinc-400 hover:text-rose-400 px-1.5 transition-opacity">✕</button>`
                     : "";
 
                 let bodyContentHtml = "";
 
                 if (msg.type === "html_code" && msg.htmlCode) {
-                    // Very small, completely squared iframe viewer for HTML code
                     bodyContentHtml = `
-                        <div class="mt-1.5 inline-block border border-pink-500/40 bg-black rounded-none overflow-hidden">
-                            <div class="px-2 py-0.5 bg-zinc-900 border-b border-white/10 flex items-center justify-between text-[9px] font-mono text-pink-300 rounded-none">
-                                <span>HTML PREVIEW</span>
+                        <div class="mt-1.5 inline-block border border-pink-500/40 bg-black rounded-lg overflow-hidden">
+                            <div class="px-2.5 py-1 bg-zinc-900 border-b border-white/10 flex items-center justify-between text-[9px] font-mono text-pink-300">
+                                <span>HTML LIVE PREVIEW</span>
                             </div>
                             <iframe
                                 sandbox="allow-scripts"
                                 srcdoc="${escapeHtml(msg.htmlCode)}"
-                                class="w-60 h-36 border-0 bg-white block rounded-none"
+                                class="w-64 h-36 border-0 bg-white block"
                             ></iframe>
                         </div>
                     `;
@@ -467,7 +1633,7 @@
                     bodyContentHtml = `
                         <div class="mt-1.5 inline-block">
                             <img src="${escapeHtml(msg.gifUrl)}" alt="KLIPY GIF" loading="lazy" class="max-w-[230px] max-h-44 rounded-lg border border-white/10 object-contain" />
-                            ${msg.isAd ? `<div class="text-[9px] text-white/40 mt-0.5">Sponsored • KLIPY</div>` : ""}
+                            ${msg.isAd ? `<div class="text-[9px] text-zinc-400 mt-0.5">Sponsored • KLIPY</div>` : ""}
                         </div>
                     `;
                 } else if (msg.type === "file" && msg.fileName) {
@@ -488,11 +1654,11 @@
                     bodyContentHtml = `
                         <div class="mt-1.5">
                             ${mediaPreview}
-                            <div class="inline-flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10">
+                            <div class="inline-flex items-center gap-2.5 px-3 py-2 rounded-lg bg-black/50 border border-white/10">
                                 <span class="text-xs font-bold text-pink-300">FILE</span>
                                 <div class="min-w-0">
                                     <div class="text-xs font-semibold text-white truncate max-w-[210px]">${escapeHtml(msg.fileName)}</div>
-                                    <div class="text-[10px] text-white/50">${escapeHtml(formatFileSize(msg.fileSize || 0))}</div>
+                                    <div class="text-[10px] text-zinc-400">${escapeHtml(formatFileSize(msg.fileSize || 0))}</div>
                                 </div>
                                 ${resolvedUrl ? `<a href="${escapeHtml(resolvedUrl)}" download="${escapeHtml(msg.fileName)}" target="_blank" class="px-2 py-1 rounded bg-pink-500/20 hover:bg-pink-500/35 text-[10px] font-bold text-pink-200">Download</a>` : ""}
                             </div>
@@ -500,7 +1666,7 @@
                     `;
                 } else {
                     bodyContentHtml = `
-                        <p class="selectable-text text-xs sm:text-sm text-white/90 mt-0.5 break-words leading-snug whitespace-pre-wrap">${escapeHtml(msg.text)}</p>
+                        <p class="selectable-text text-xs sm:text-sm text-zinc-100 mt-0.5 break-words leading-snug whitespace-pre-wrap">${escapeHtml(msg.text)}</p>
                     `;
                 }
 
@@ -515,7 +1681,7 @@
                                     ${escapeHtml(msg.displayName || "Player")}
                                 </span>
                                 ${adminBadgeHtml}
-                                <span class="text-[10px] text-white/40">${formatTimestamp(msg)}</span>
+                                <span class="text-[10px] text-zinc-400">${formatTimestamp(msg)}</span>
                             </div>
                             ${deleteBtnHtml}
                         </div>
@@ -539,7 +1705,7 @@
 
             messagesContainer.appendChild(fragment);
 
-            if (wasNearBottom || channelMsgs.length <= 15) {
+            if (wasNearBottom || roomMsgs.length <= 15) {
                 messagesContainer.scrollTop = messagesContainer.scrollHeight;
             }
         }
@@ -547,7 +1713,9 @@
         async function sendChatPayload(extraFields) {
             if (!currentUser) return;
             await addDoc(getMessagesCollectionRef(), {
-                channel: activeChannel,
+                channel: activeRoom.roomKey,
+                serverId: activeRoom.mode === "channel" ? activeRoom.serverId : null,
+                roomMode: activeRoom.mode,
                 uid: currentUser.uid,
                 email: currentUser.email || "",
                 displayName: currentDisplayName,
@@ -723,7 +1891,7 @@
         });
 
         async function fetchKlipyGifs(query) {
-            gifResultsGrid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-white/50">Loading KLIPY GIFs...</div>`;
+            gifResultsGrid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-zinc-400">Loading KLIPY GIFs...</div>`;
             const customerId = encodeURIComponent(currentUser?.uid || "guest_user");
             const endpoints = query
                 ? [
@@ -755,7 +1923,7 @@
                 const rawItems = json?.data?.data || json?.data || json?.results || [];
 
                 if (!Array.isArray(rawItems) || rawItems.length === 0) {
-                    gifResultsGrid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-white/50">No GIFs found.</div>`;
+                    gifResultsGrid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-zinc-400">No GIFs found.</div>`;
                     return;
                 }
 
@@ -778,7 +1946,7 @@
 
                     const btn = document.createElement("button");
                     btn.type = "button";
-                    btn.className = "relative group bg-black/60 border border-white/10 hover:border-pink-400 overflow-hidden h-24 flex items-center justify-center";
+                    btn.className = "relative group bg-black/60 border border-white/10 hover:border-pink-400 rounded-md overflow-hidden h-24 flex items-center justify-center";
                     btn.innerHTML = `
                         <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(item.title || "GIF")}" loading="lazy" class="w-full h-full object-cover" />
                         ${isAd ? `<span class="absolute top-1 right-1 px-1 py-0.2 bg-black/80 text-[9px] font-bold text-amber-300 border border-amber-400/40">AD</span>` : ""}
@@ -803,31 +1971,62 @@
             }
         }
 
+        // =========================================================
+        // AUTHENTICATION & ADMIN/DEVELOPER VERIFICATION
+        // =========================================================
         async function applyAuthenticatedUser(user) {
             currentUser = user;
 
             if (!user) {
                 if (unsubscribeMessages) unsubscribeMessages();
+                if (unsubscribeUsersDir) unsubscribeUsersDir();
+                if (unsubscribeServers) unsubscribeServers();
+                clearInterval(presenceHeartbeat);
+
                 connectionStatus.textContent = "Offline";
-                connectionStatus.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 border border-white/20 text-white/60";
+                connectionStatus.className = "inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-zinc-400";
                 messagesContainer.innerHTML = "";
                 signedOutNotice.classList.remove("hidden");
                 messageForm.classList.add("hidden");
+                renderServersList();
+                renderLeftServerChannels();
+                renderDirectoryLists();
                 return;
             }
 
             signedOutNotice.classList.add("hidden");
             messageForm.classList.remove("hidden");
 
-            currentIsAdmin = isAdminEmail(user.email);
-            currentDisplayName = user.displayName || (user.email ? user.email.split("@")[0] : "Player");
-
+            let profileData = {};
             try {
                 const profileSnap = await getDoc(doc(db, "artifacts", appId, "users", user.uid, "profile", "main"));
-                if (profileSnap.exists() && profileSnap.data().displayName) {
-                    currentDisplayName = profileSnap.data().displayName;
+                if (profileSnap.exists()) {
+                    profileData = profileSnap.data() || {};
                 }
             } catch (e) {}
+
+            let parentIsAdmin = false;
+            let parentIsDev = false;
+            try {
+                if (window.parent && window.parent !== window) {
+                    parentIsAdmin = window.parent.justiceUserDocData?.isAdmin === true;
+                    parentIsDev = window.parent.justiceUserDocData?.isDeveloper === true;
+                }
+            } catch (e) {}
+
+            currentIsAdmin =
+                isPrimaryAdminEmail(user.email) ||
+                isAdminEmail(user.email) ||
+                profileData.isAdmin === true ||
+                parentIsAdmin;
+
+            currentIsDeveloper =
+                currentIsAdmin ||
+                profileData.isDeveloper === true ||
+                parentIsDev ||
+                profileData.role === "developer";
+
+            currentDisplayName = profileData.displayName || user.displayName || (user.email ? user.email.split("@")[0] : "Player");
 
             document.getElementById("sidebarUsername").textContent = currentDisplayName;
             document.getElementById("sidebarEmail").textContent = user.email || "Signed in";
@@ -846,6 +2045,15 @@
                 adminBadge.classList.add("hidden");
             }
 
+            renderServersList();
+            renderLeftServerChannels();
+
+            await updateMyPresence();
+            clearInterval(presenceHeartbeat);
+            presenceHeartbeat = setInterval(updateMyPresence, 45000);
+
+            subscribeAllDirectoryUsers();
+            subscribeToServers();
             subscribeToChat();
         }
 
@@ -865,6 +2073,10 @@
                 window.parent.postMessage({ type: "JUSTICE_REQUEST_SESSION" }, "*");
             }
         } catch (e) {}
+
+        // Render initial GENERAL server & channels immediately while auth resolves
+        renderServersList();
+        renderLeftServerChannels();
 
         onAuthStateChanged(auth, async (user) => {
             await applyAuthenticatedUser(user);
