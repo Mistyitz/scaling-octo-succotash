@@ -119,6 +119,34 @@
             <!-- DYNAMIC CUSTOM APPS CONTAINER (Created in ModBoard or Dev Dashboard) -->
             <div id="customAppsNavContainer" class="flex flex-col items-center gap-1.5 sm:gap-2 w-full"></div>
 
+            <!-- OVERFLOW CUSTOM APPS FOLDER BUTTON & POPOVER -->
+            <div id="customAppsFolderWrapper" class="relative hidden w-full flex flex-col items-center">
+                <button
+                    id="customAppsFolderBtn"
+                    type="button"
+                    title="More Apps"
+                    aria-label="More Apps"
+                    aria-expanded="false"
+                    class="group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 bg-pink-500/10 hover:bg-pink-500/20 border border-pink-400/35"
+                >
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-300 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span id="customAppsFolderCount" class="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-pink-500 text-[9px] font-black text-white flex items-center justify-center leading-none shadow">0</span>
+                </button>
+
+                <!-- Popover Menu for Overflow Apps -->
+                <div
+                    id="customAppsFolderMenu"
+                    class="hidden fixed left-12 sm:left-13 z-[65] w-56 max-h-[70vh] overflow-y-auto custom-scrollbar rounded-2xl bg-zinc-950/95 backdrop-blur-xl border border-pink-500/35 shadow-[0_10px_40px_rgba(0,0,0,0.85)] p-2 space-y-1"
+                >
+                    <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-pink-300/80 border-b border-pink-500/20">
+                        More Apps
+                    </div>
+                    <div id="customAppsFolderItems" class="flex flex-col gap-1 pt-1"></div>
+                </div>
+            </div>
+
             <!-- ADMIN ONLY: MODBOARD (YELLOW/AMBER) -->
             <button id="navModBoardBtn" data-section="modboard" title="ModBoard (Admin)" aria-label="ModBoard" class="nav-btn hidden group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35">
                 <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -258,7 +286,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { initializeFirestore, getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
@@ -272,7 +300,17 @@
         const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
         const fbApp = initializeApp(firebaseConfig);
         const fbAuth = getAuth(fbApp);
-        const fbDb = getFirestore(fbApp);
+
+        // Force long-polling so Firestore works reliably inside Google Sites sandboxed iframes
+        let fbDb;
+        try {
+            fbDb = initializeFirestore(fbApp, {
+                experimentalForceLongPolling: true,
+                useFetchStreams: false
+            });
+        } catch (e) {
+            fbDb = getFirestore(fbApp);
+        }
 
         window.justiceAuthReady = false;
         window.justiceCurrentUser = null;
@@ -285,6 +323,17 @@
                 const parsed = JSON.parse(rawSession);
                 if (parsed && parsed.uid) {
                     window.justiceCurrentUser = parsed;
+                }
+            }
+        } catch (e) {}
+
+        // Hydrate cached custom apps immediately so Google Sites & slow connections never show an empty sidebar
+        try {
+            const cachedMod = localStorage.getItem("justice_plus_global_mod_cache");
+            if (cachedMod) {
+                const parsedMod = JSON.parse(cachedMod);
+                if (parsedMod && typeof parsedMod === "object") {
+                    window.justiceGlobalSettings = parsedMod;
                 }
             }
         } catch (e) {}
@@ -303,26 +352,47 @@
             }
         });
 
+        function applyGlobalModerationPayload(data) {
+            window.justiceGlobalSettings = data || {};
+            try {
+                localStorage.setItem("justice_plus_global_mod_cache", JSON.stringify(window.justiceGlobalSettings));
+            } catch (e) {}
+
+            if (typeof window.renderDynamicCustomApps === "function") {
+                window.renderDynamicCustomApps(window.justiceGlobalSettings.customApps || []);
+            }
+            if (typeof window.applyJusticeModerationState === "function") {
+                window.applyJusticeModerationState();
+            }
+            const alertObj = window.justiceGlobalSettings?.liveAlert;
+            if (alertObj && alertObj.id && alertObj.id !== lastBroadcastToastId && alertObj.text) {
+                const isFirstLoad = lastBroadcastToastId === null;
+                lastBroadcastToastId = alertObj.id;
+                if (!isFirstLoad && typeof showToast === "function") {
+                    showToast("📢 " + alertObj.text);
+                }
+            }
+        }
+
         function attachGlobalModListener() {
             if (unsubGlobalDoc) unsubGlobalDoc();
             const globalRef = doc(fbDb, "artifacts", appId, "public", "data", "system", "moderation");
+
+            // Immediate one-shot read + real-time listener (fixes Google Sites iframe WebChannel delays)
+            getDoc(globalRef).then((snap) => {
+                if (snap.exists()) applyGlobalModerationPayload(snap.data());
+            }).catch(() => {});
+
             unsubGlobalDoc = onSnapshot(globalRef, (snap) => {
-                window.justiceGlobalSettings = snap.exists() ? snap.data() : {};
-                if (typeof window.renderDynamicCustomApps === "function") {
-                    window.renderDynamicCustomApps(window.justiceGlobalSettings.customApps || []);
-                }
-                if (typeof window.applyJusticeModerationState === "function") {
-                    window.applyJusticeModerationState();
-                }
-                const alertObj = window.justiceGlobalSettings?.liveAlert;
-                if (alertObj && alertObj.id && alertObj.id !== lastBroadcastToastId && alertObj.text) {
-                    const isFirstLoad = lastBroadcastToastId === null;
-                    lastBroadcastToastId = alertObj.id;
-                    if (!isFirstLoad && typeof showToast === "function") {
-                        showToast("📢 " + alertObj.text);
-                    }
-                }
-            }, () => {});
+                applyGlobalModerationPayload(snap.exists() ? snap.data() : {});
+            }, () => {
+                // Fallback polling every 12s if real-time stream is blocked by host iframe policy
+                setInterval(() => {
+                    getDoc(globalRef).then((snap) => {
+                        if (snap.exists()) applyGlobalModerationPayload(snap.data());
+                    }).catch(() => {});
+                }, 12000);
+            });
         }
 
         function attachUserModListener(uid) {
@@ -335,6 +405,18 @@
                 return;
             }
             const userRef = doc(fbDb, "artifacts", appId, "users", uid, "profile", "main");
+            getDoc(userRef).then((snap) => {
+                if (snap.exists()) {
+                    window.justiceUserDocData = snap.data();
+                    if (typeof window.renderDynamicCustomApps === "function") {
+                        window.renderDynamicCustomApps(window.justiceGlobalSettings?.customApps || []);
+                    }
+                    if (typeof window.applyJusticeModerationState === "function") {
+                        window.applyJusticeModerationState();
+                    }
+                }
+            }).catch(() => {});
+
             unsubUserDoc = onSnapshot(userRef, (snap) => {
                 window.justiceUserDocData = snap.exists() ? snap.data() : {};
                 if (typeof window.renderDynamicCustomApps === "function") {
@@ -347,6 +429,9 @@
         }
 
         attachGlobalModListener();
+        if (window.justiceGlobalSettings?.customApps && typeof window.renderDynamicCustomApps === "function") {
+            window.renderDynamicCustomApps(window.justiceGlobalSettings.customApps);
+        }
         if (window.justiceCurrentUser?.uid) {
             attachUserModListener(window.justiceCurrentUser.uid);
         }
@@ -524,16 +609,84 @@
                 .replace(/"/g, "&quot;");
         }
 
-        // --- Dynamic Custom Apps Renderer (from ModBoard & Developer Dashboard) ---
+        // --- Dynamic Custom Apps Renderer with Automatic Sidebar Overflow Folder ---
+        let lastRenderedCustomApps = [];
+
+        function getMaxVisibleCustomAppSlots() {
+            const sidebar = document.querySelector('aside[aria-label="Primary Navigation"]');
+            if (!sidebar) return 4;
+
+            const viewportH = window.innerHeight || 720;
+            const isSmall = window.innerWidth < 640;
+            const buttonPitch = isSmall ? 34 : 40; // 28px/32px button + 6px/8px gap
+            const adminVisible = !document.getElementById("navModBoardBtn")?.classList.contains("hidden");
+            const devVisible = !document.getElementById("navDevBoardBtn")?.classList.contains("hidden");
+
+            // Reserve space for: 7 base top buttons + 2 bottom buttons + padding + role buttons + 1 folder button
+            const reservedButtons = 9 + (adminVisible ? 1 : 0) + (devVisible ? 1 : 0) + 1;
+            const verticalPadding = 36;
+            const availableForCustom = viewportH - verticalPadding - (reservedButtons * buttonPitch);
+            return Math.max(0, Math.floor(availableForCustom / buttonPitch));
+        }
+
+        function closeCustomAppsFolderMenu() {
+            const menu = document.getElementById("customAppsFolderMenu");
+            const btn = document.getElementById("customAppsFolderBtn");
+            if (menu) menu.classList.add("hidden");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+        }
+
+        function toggleCustomAppsFolderMenu() {
+            const menu = document.getElementById("customAppsFolderMenu");
+            const btn = document.getElementById("customAppsFolderBtn");
+            if (!menu || !btn) return;
+            const willOpen = menu.classList.contains("hidden");
+            if (willOpen) {
+                const rect = btn.getBoundingClientRect();
+                const topPos = Math.min(rect.top, window.innerHeight - 240);
+                menu.style.top = `${Math.max(12, topPos)}px`;
+                menu.classList.remove("hidden");
+                btn.setAttribute("aria-expanded", "true");
+            } else {
+                closeCustomAppsFolderMenu();
+            }
+        }
+
+        document.getElementById("customAppsFolderBtn")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleCustomAppsFolderMenu();
+        });
+
+        document.addEventListener("click", (e) => {
+            const wrapper = document.getElementById("customAppsFolderWrapper");
+            if (wrapper && !wrapper.contains(e.target)) {
+                closeCustomAppsFolderMenu();
+            }
+        });
+
+        window.addEventListener("resize", () => {
+            if (lastRenderedCustomApps.length > 0) {
+                window.renderDynamicCustomApps(lastRenderedCustomApps);
+            }
+        });
+
         window.renderDynamicCustomApps = function(customAppsList) {
+            if (Array.isArray(customAppsList)) {
+                lastRenderedCustomApps = customAppsList;
+            }
+            const sourceList = Array.isArray(customAppsList) ? customAppsList : lastRenderedCustomApps;
+
             const navContainer = document.getElementById("customAppsNavContainer");
+            const folderWrapper = document.getElementById("customAppsFolderWrapper");
+            const folderItemsContainer = document.getElementById("customAppsFolderItems");
+            const folderCountBadge = document.getElementById("customAppsFolderCount");
             const sectionsContainer = document.getElementById("customAppsSectionsContainer");
             if (!navContainer || !sectionsContainer) return;
 
             const admin = isCurrentUserAdmin();
             const dev = isCurrentUserDev();
             const currentSec = getActivePrimarySectionKey();
-            const validApps = (Array.isArray(customAppsList) ? customAppsList : []).filter(appItem => {
+            const validApps = sourceList.filter(appItem => {
                 if (!appItem || !appItem.id) return false;
                 if (appItem.visibility === "admin_dev" && !admin && !dev) return false;
                 if (appItem.visibility === "admin" && !admin) return false;
@@ -553,7 +706,13 @@
                 }
             });
 
-            navContainer.innerHTML = validApps.map(appItem => {
+            // Split apps into direct sidebar slots vs overflow folder
+            const maxSlots = getMaxVisibleCustomAppSlots();
+            const needsFolder = validApps.length > maxSlots;
+            const directApps = needsFolder ? validApps.slice(0, maxSlots) : validApps;
+            const overflowApps = needsFolder ? validApps.slice(maxSlots) : [];
+
+            navContainer.innerHTML = directApps.map(appItem => {
                 const isAdminDev = appItem.visibility === "admin_dev";
                 const isAdminOnly = appItem.visibility === "admin";
                 const iconColor = isAdminDev ? "text-blue-400" : isAdminOnly ? "text-amber-300" : "text-pink-400";
@@ -573,6 +732,43 @@
                     </button>
                 `;
             }).join("");
+
+            if (folderWrapper && folderItemsContainer && folderCountBadge) {
+                if (overflowApps.length > 0) {
+                    folderWrapper.classList.remove("hidden");
+                    folderCountBadge.textContent = overflowApps.length;
+                    folderItemsContainer.innerHTML = overflowApps.map(appItem => {
+                        const isAdminDev = appItem.visibility === "admin_dev";
+                        const isAdminOnly = appItem.visibility === "admin";
+                        const iconColor = isAdminDev ? "text-blue-400" : isAdminOnly ? "text-amber-300" : "text-pink-400";
+                        const roleTag = isAdminDev
+                            ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300">Dev</span>`
+                            : isAdminOnly
+                                ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Admin</span>`
+                                : "";
+
+                        return `
+                            <button
+                                type="button"
+                                data-section="${escapeNavHtml(appItem.id)}"
+                                class="nav-btn folder-app-item w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left hover:bg-pink-500/15 transition-colors"
+                            >
+                                <span class="flex items-center gap-2.5 min-w-0">
+                                    <svg class="w-4 h-4 ${iconColor} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        ${appItem.logoSvg || `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>`}
+                                    </svg>
+                                    <span class="text-xs font-semibold text-white truncate">${escapeNavHtml(appItem.name)}</span>
+                                </span>
+                                ${roleTag}
+                            </button>
+                        `;
+                    }).join("");
+                } else {
+                    folderWrapper.classList.add("hidden");
+                    folderItemsContainer.innerHTML = "";
+                    closeCustomAppsFolderMenu();
+                }
+            }
 
             validApps.forEach(appItem => {
                 const prev = customAppsRegistry.get(appItem.id);
@@ -903,10 +1099,17 @@
 
         // --- Primary Section & Overlay Navigation ---
         function setActiveNavButton(sectionKey) {
+            const folderBtn = document.getElementById("customAppsFolderBtn");
+            let activeInsideFolder = false;
+
             getAllNavButtons().forEach(btn => {
                 const btnSec = btn.getAttribute("data-section");
                 const isMatch = activeOverlayKey ? btnSec === activeOverlayKey : btnSec === sectionKey;
                 btn.classList.toggle("active", isMatch);
+
+                if (isMatch && btn.classList.contains("folder-app-item")) {
+                    activeInsideFolder = true;
+                }
 
                 btn.classList.remove(
                     "bg-pink-500/15", "ring-1", "ring-pink-400/50", "shadow-[0_0_12px_rgba(244,114,182,0.25)]",
@@ -924,10 +1127,19 @@
                     }
                 }
             });
+
+            if (folderBtn) {
+                if (activeInsideFolder) {
+                    folderBtn.classList.add("bg-pink-500/25", "ring-1", "ring-pink-400/60", "shadow-[0_0_12px_rgba(244,114,182,0.3)]");
+                } else {
+                    folderBtn.classList.remove("bg-pink-500/25", "ring-1", "ring-pink-400/60", "shadow-[0_0_12px_rgba(244,114,182,0.3)]");
+                }
+            }
         }
 
         function navigateToPrimarySection(sectionKey) {
             closeOverlayPage();
+            closeCustomAppsFolderMenu();
             const targetId = `section-${sectionKey}`;
             const targetSec = document.getElementById(targetId);
             if (!targetSec) return;
@@ -1001,6 +1213,8 @@
             if (!btn) return;
             const secKey = btn.getAttribute("data-section");
             if (!secKey) return;
+
+            closeCustomAppsFolderMenu();
 
             if (OVERLAY_CONFIG[secKey]) {
                 if (activeOverlayKey === secKey) {
