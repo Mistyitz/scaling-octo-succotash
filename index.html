@@ -498,7 +498,7 @@
             if (!repoPath) return;
 
             const isDev = sectionKey === "devboard";
-            const isChat = sectionKey === "chat";
+            const isBrowse = sectionKey === "browse";
             const spinnerBorder = isDev ? "border-blue-500/30 border-t-blue-400" : "border-pink-500/30 border-t-pink-400";
 
             sectionEl.innerHTML = `
@@ -516,7 +516,7 @@
                 iframe.setAttribute("allowfullscreen", "true");
                 iframe.setAttribute(
                     "sandbox",
-                    isChat
+                    isBrowse
                         ? "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals"
                         : "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-popups allow-popups-to-escape-sandbox"
                 );
@@ -527,9 +527,9 @@
 
                 const doc = iframe.contentDocument || iframe.contentWindow.document;
                 doc.open();
-                doc.write(injectShieldIntoHtml(rawHtml, { blockPopups: isChat }));
+                doc.write(injectShieldIntoHtml(rawHtml, { blockPopups: isBrowse }));
                 doc.close();
-                attachSecurityShield(doc, { blockPopups: isChat });
+                attachSecurityShield(doc, { blockPopups: isBrowse });
 
                 loadedRemoteSections.add(sectionKey);
                 setTimeout(broadcastSessionToFrames, 150);
