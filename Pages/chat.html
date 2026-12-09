@@ -2059,4 +2059,700 @@
             if (!/^https?:\/\//i.test(cleanUrl)) return;
             pendingExternalUrl = cleanUrl;
             if (externalLinkTargetDisplay) externalLinkTargetDisplay.textContent = cleanUrl;
-            externalLinkModal?.classList.remove("
+            externalLinkModal?.classList.remove("hidden");
+        }
+
+        window.__justiceConfirmExternalLink = promptExternalLinkConfirmation;
+
+        [document.getElementById("closeExternalLinkModalBtn"), document.getElementById("cancelExternalLinkBtn")].forEach(btn => {
+            btn?.addEventListener("click", () => {
+                pendingExternalUrl = "";
+                externalLinkModal?.classList.add("hidden");
+            });
+        });
+
+        document.getElementById("confirmExternalLinkBtn")?.addEventListener("click", () => {
+            const urlToOpen = pendingExternalUrl;
+            pendingExternalUrl = "";
+            externalLinkModal?.classList.add("hidden");
+            if (!urlToOpen) return;
+
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "JUSTICE_OPEN_VERIFIED_LINK", url: urlToOpen }, "*");
+            } else {
+                const a = document.createElement("a");
+                a.href = urlToOpen;
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+                a.click();
+            }
+        });
+
+        function extractUrlsFromText(rawText) {
+            const matches = String(rawText || "").match(/https?:\/\/[^\s<>"')]+/gi) || [];
+            return Array.from(new Set(matches.map(u => u.replace(/[.,!?;:]+$/, ""))));
+        }
+
+        function buildLinkPreviewsHtml(urls) {
+            if (!urls || urls.length === 0) return "";
+            return urls.slice(0, 3).map(rawUrl => {
+                let parsed;
+                try {
+                    parsed = new URL(rawUrl);
+                } catch (e) {
+                    return "";
+                }
+                const domain = parsed.hostname.replace(/^www\./i, "");
+                const pathSummary = (parsed.pathname && parsed.pathname !== "/")
+                    ? decodeURIComponent(parsed.pathname).replace(/[-_/]+/g, " ").trim().slice(0, 64)
+                    : domain;
+                const faviconUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+                const isDirectImage = /\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i.test(parsed.pathname);
+                const ytMatch = parsed.hostname.includes("youtube.com")
+                    ? parsed.searchParams.get("v")
+                    : parsed.hostname === "youtu.be"
+                        ? parsed.pathname.slice(1).split("/")[0]
+                        : null;
+
+                let mediaBannerHtml = "";
+                if (isDirectImage) {
+                    mediaBannerHtml = `
+                        <div class="mt-2 rounded-lg overflow-hidden border border-white/10 bg-black/60 max-h-44 flex items-center justify-center">
+                            <img src="${escapeHtml(rawUrl)}" alt="${escapeHtml(domain)}" loading="lazy" class="max-h-44 w-auto object-contain" onerror="this.parentElement.remove()" />
+                        </div>
+                    `;
+                } else if (ytMatch && /^[a-zA-Z0-9_-]{6,15}$/.test(ytMatch)) {
+                    mediaBannerHtml = `
+                        <div class="mt-2 rounded-lg overflow-hidden border border-white/10 bg-black/60 relative">
+                            <img src="https://i.ytimg.com/vi/${escapeHtml(ytMatch)}/hqdefault.jpg" alt="YouTube Preview" loading="lazy" class="w-full max-h-40 object-cover" />
+                            <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/85 text-[9px] font-bold text-rose-300 border border-rose-400/40">YouTube Video</span>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div
+                        role="button"
+                        tabindex="0"
+                        data-external-link="${escapeHtml(rawUrl)}"
+                        class="chat-link-preview-card mt-1.5 max-w-sm rounded-xl bg-black/55 hover:bg-black/75 border border-white/12 hover:border-pink-400/45 border-l-4 border-l-pink-500 p-2.5 cursor-pointer transition-all group/card"
+                    >
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <img src="${escapeHtml(faviconUrl)}" alt="" class="w-4 h-4 rounded-sm shrink-0 bg-white/10" onerror="this.style.display='none'" />
+                                <span class="text-[11px] font-bold text-zinc-300 truncate">${escapeHtml(domain)}</span>
+                            </div>
+                            <span class="text-[10px] font-semibold text-pink-300 opacity-80 group-hover/card:opacity-100 shrink-0">Open ↗</span>
+                        </div>
+                        <div class="text-xs font-semibold text-white truncate mt-1 capitalize">${escapeHtml(pathSummary || domain)}</div>
+                        <div class="text-[10px] text-zinc-400 truncate mt-0.5 font-mono">${escapeHtml(rawUrl)}</div>
+                        ${mediaBannerHtml}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function formatMessageTextWithMentions(rawText) {
+            const urlRegex = /(https?:\/\/[^\s<>"')]+)/gi;
+            const parts = String(rawText || "").split(urlRegex);
+            return parts.map((part, i) => {
+                if (i % 2 === 1) {
+                    const cleanUrl = part.replace(/[.,!?;:]+$/, "");
+                    const trailing = part.slice(cleanUrl.length);
+                    return `<a href="${escapeHtml(cleanUrl)}" data-external-link="${escapeHtml(cleanUrl)}" class="chat-inline-link text-sky-400 hover:text-sky-300 underline decoration-sky-400/50 break-all">${escapeHtml(cleanUrl)}</a>${escapeHtml(trailing)}`;
+                }
+                return escapeHtml(part).replace(/(^|\s)(@[a-zA-Z0-9_.-]+)/g, (match, prefix, mention) => {
+                    return `${prefix}<span class="px-1 py-0.2 rounded bg-pink-500/25 text-pink-200 font-semibold">${mention}</span>`;
+                });
+            }).join("");
+        }
+
+        function renderRoomMessages() {
+            const targetKey = activeRoom.roomKey;
+            const roomMsgs = allMessages.filter(m => (m.channel || "general") === targetKey);
+            messageCountBadge.textContent = `${roomMsgs.length} ${roomMsgs.length === 1 ? "message" : "messages"}`;
+
+            const roomChanged = lastRenderedRoomKey !== targetKey;
+            const newMessagesArrived = !roomChanged && roomMsgs.length > lastRenderedRoomMsgCount;
+            const addedCount = newMessagesArrived ? (roomMsgs.length - lastRenderedRoomMsgCount) : 0;
+
+            lastRenderedRoomKey = targetKey;
+            lastRenderedRoomMsgCount = roomMsgs.length;
+
+            if (roomMsgs.length === 0) {
+                const isDm = activeRoom.mode === "dm";
+                const label = isDm ? `@${activeRoom.targetUser?.displayName || "user"}` : `#${activeChannelTitle.textContent}`;
+                isAtBottom = true;
+                unseenBelowCount = 0;
+                updateScrollDownBannerUI();
+                messagesContainer.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+                        <div class="w-12 h-12 rounded-2xl bg-pink-500/15 border border-pink-400/30 flex items-center justify-center text-pink-300 font-extrabold text-lg mb-3">
+                            ${isDm ? "@" : "#"}
+                        </div>
+                        <p class="text-sm font-bold text-white">
+                            ${isDm ? `Direct message with ${escapeHtml(label)}` : `Welcome to ${escapeHtml(label)}`}
+                        </p>
+                        <p class="text-xs text-zinc-300/75 mt-1 max-w-sm">
+                            No messages here yet. Start the conversation!
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            const shouldAutoFollow = roomChanged || isAtBottom;
+            const preservedScrollTop = messagesContainer.scrollTop;
+
+            messagesContainer.innerHTML = "";
+            const fragment = document.createDocumentFragment();
+
+            roomMsgs.forEach((msg, idx) => {
+                const prevMsg = idx > 0 ? roomMsgs[idx - 1] : null;
+                const msgMs = getMessageMillis(msg);
+                const prevMs = prevMsg ? getMessageMillis(prevMsg) : 0;
+
+                // Discord/Magma 30-minute message stacking:
+                // Stack when same user AND time gap <= 30 minutes (1,800,000 ms)
+                const isSameUser = Boolean(prevMsg && prevMsg.uid && msg.uid && prevMsg.uid === msg.uid);
+                const isWithin30Mins = Boolean(prevMsg && msgMs && prevMs && (msgMs - prevMs) <= STACK_WINDOW_MS);
+                const isStacked = isSameUser && isWithin30Mins;
+
+                const isOwn = currentUser && msg.uid === currentUser.uid;
+                const msgIsAdmin = Boolean(msg.isAdmin) || isAdminEmail(msg.email);
+                const canDelete = isOwn || currentIsAdmin;
+
+                const row = document.createElement("div");
+                row.className = isStacked
+                    ? "group flex items-start gap-3 py-0.5 px-2.5 rounded-lg hover:bg-white/[0.04] transition-colors"
+                    : `group flex items-start gap-3 ${idx === 0 ? "pt-0.5" : "mt-3 pt-1"} pb-0.5 px-2.5 rounded-lg hover:bg-white/[0.04] transition-colors`;
+
+                const deleteBtnHtml = canDelete
+                    ? `<button type="button" data-delete-id="${escapeHtml(msg.id)}" title="Delete message" class="opacity-0 group-hover:opacity-100 text-[11px] text-zinc-400 hover:text-rose-400 px-1.5 transition-opacity shrink-0">✕</button>`
+                    : "";
+
+                let bodyContentHtml = "";
+
+                if (msg.type === "html_code" && msg.htmlCode) {
+                    bodyContentHtml = `
+                        <div class="${isStacked ? "my-0.5" : "mt-1.5"} inline-block border border-pink-500/40 bg-black rounded-lg overflow-hidden">
+                            <div class="px-2.5 py-1 bg-zinc-900 border-b border-white/10 flex items-center justify-between text-[9px] font-mono text-pink-300">
+                                <span>HTML LIVE PREVIEW</span>
+                            </div>
+                            <iframe
+                                sandbox="allow-scripts"
+                                srcdoc="${escapeHtml(msg.htmlCode)}"
+                                class="w-64 h-36 border-0 bg-white block"
+                            ></iframe>
+                        </div>
+                    `;
+                } else if (msg.type === "gif" && msg.gifUrl) {
+                    bodyContentHtml = `
+                        <div class="${isStacked ? "my-0.5" : "mt-1.5"} inline-block">
+                            <img src="${escapeHtml(msg.gifUrl)}" alt="KLIPY GIF" loading="lazy" class="max-w-[230px] max-h-44 rounded-lg border border-white/10 object-contain" />
+                            ${msg.isAd ? `<div class="text-[9px] text-zinc-400 mt-0.5">Sponsored • KLIPY</div>` : ""}
+                        </div>
+                    `;
+                } else if (msg.type === "file" && msg.fileName) {
+                    const resolvedUrl = msg.fileUrl || sessionLocalFileUrls.get(msg.localFileKey) || "";
+                    const isImage = (msg.fileMime || "").startsWith("image/");
+                    const isVideo = (msg.fileMime || "").startsWith("video/");
+                    const isAudio = (msg.fileMime || "").startsWith("audio/");
+
+                    let mediaPreview = "";
+                    if (resolvedUrl && isImage) {
+                        mediaPreview = `<img src="${escapeHtml(resolvedUrl)}" alt="${escapeHtml(msg.fileName)}" class="max-w-[240px] max-h-48 rounded-lg border border-white/10 mb-1.5 object-contain" />`;
+                    } else if (resolvedUrl && isVideo) {
+                        mediaPreview = `<video src="${escapeHtml(resolvedUrl)}" controls class="max-w-[260px] max-h-48 rounded-lg border border-white/10 mb-1.5"></video>`;
+                    } else if (resolvedUrl && isAudio) {
+                        mediaPreview = `<audio src="${escapeHtml(resolvedUrl)}" controls class="max-w-[260px] h-8 mb-1.5"></audio>`;
+                    }
+
+                    bodyContentHtml = `
+                        <div class="${isStacked ? "my-0.5" : "mt-1.5"}">
+                            ${mediaPreview}
+                            <div class="inline-flex items-center gap-2.5 px-3 py-2 rounded-lg bg-black/50 border border-white/10">
+                                <span class="text-xs font-bold text-pink-300">FILE</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold text-white truncate max-w-[210px]">${escapeHtml(msg.fileName)}</div>
+                                    <div class="text-[10px] text-zinc-400">${escapeHtml(formatFileSize(msg.fileSize || 0))}</div>
+                                </div>
+                                ${resolvedUrl ? `<a href="${escapeHtml(resolvedUrl)}" download="${escapeHtml(msg.fileName)}" target="_blank" class="px-2 py-1 rounded bg-pink-500/20 hover:bg-pink-500/35 text-[10px] font-bold text-pink-200">Download</a>` : ""}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const detectedUrls = extractUrlsFromText(msg.text);
+                    const previewsHtml = buildLinkPreviewsHtml(detectedUrls);
+                    bodyContentHtml = `
+                        <p class="selectable-text text-xs sm:text-sm text-zinc-100 ${isStacked ? "" : "mt-0.5"} break-words leading-snug whitespace-pre-wrap">${formatMessageTextWithMentions(msg.text)}</p>
+                        ${previewsHtml}
+                    `;
+                }
+
+                if (isStacked) {
+                    // Stacked row: No PFP or username; compact hover timestamp in the 36px left gutter
+                    row.innerHTML = `
+                        <div class="w-9 shrink-0 flex items-center justify-end pr-0.5 pt-0.5 select-none">
+                            <span class="opacity-0 group-hover:opacity-100 text-[9px] text-zinc-500 font-mono transition-opacity">
+                                ${escapeHtml(formatShortTime(msg))}
+                            </span>
+                        </div>
+                        <div class="min-w-0 flex-1 flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">${bodyContentHtml}</div>
+                            ${deleteBtnHtml}
+                        </div>
+                    `;
+                } else {
+                    // Full header row with avatar, username, badge, and timestamp
+                    const initials = (msg.displayName || "U").slice(0, 2).toUpperCase();
+                    const avatarHtml = msg.photoURL
+                        ? `<img src="${escapeHtml(msg.photoURL)}" alt="" class="w-full h-full object-cover" />`
+                        : escapeHtml(initials);
+
+                    const adminBadgeHtml = msgIsAdmin
+                        ? `<span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300">★ Admin</span>`
+                        : "";
+
+                    row.innerHTML = `
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-pink-500/35 to-rose-500/25 border border-pink-400/40 flex items-center justify-center text-xs font-bold text-pink-200 shrink-0 overflow-hidden mt-0.5">
+                            ${avatarHtml}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs sm:text-sm font-bold ${msgIsAdmin ? "text-amber-300" : isOwn ? "text-pink-300" : "text-white"}">
+                                        ${escapeHtml(msg.displayName || "Player")}
+                                    </span>
+                                    ${adminBadgeHtml}
+                                    <span class="text-[10px] text-zinc-400">${formatTimestamp(msg)}</span>
+                                </div>
+                                ${deleteBtnHtml}
+                            </div>
+                            ${bodyContentHtml}
+                        </div>
+                    `;
+                }
+
+                const delBtn = row.querySelector("[data-delete-id]");
+                if (delBtn) {
+                    delBtn.addEventListener("click", async () => {
+                        try {
+                            await deleteDoc(doc(db, "artifacts", appId, "public", "data", "chat_messages", msg.id));
+                        } catch (err) {
+                            console.error("Failed to delete message:", err);
+                        }
+                    });
+                }
+
+                row.querySelectorAll("[data-external-link]").forEach(linkEl => {
+                    linkEl.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const href = linkEl.getAttribute("data-external-link");
+                        if (href) promptExternalLinkConfirmation(href);
+                    });
+                });
+
+                fragment.appendChild(row);
+            });
+
+            messagesContainer.appendChild(fragment);
+
+            // Re-pin to bottom when images/GIFs finish loading if user is following latest messages
+            messagesContainer.querySelectorAll("img").forEach(img => {
+                if (!img.complete) {
+                    img.addEventListener("load", () => {
+                        if (isAtBottom) {
+                            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                        }
+                    }, { once: true });
+                }
+            });
+
+            if (shouldAutoFollow) {
+                scrollToLatestMessage(false);
+            } else {
+                messagesContainer.scrollTop = preservedScrollTop;
+                if (newMessagesArrived && addedCount > 0) {
+                    unseenBelowCount += addedCount;
+                }
+                updateScrollDownBannerUI();
+            }
+        }
+
+        async function sendChatPayload(extraFields) {
+            if (!currentUser) return;
+            await addDoc(getMessagesCollectionRef(), {
+                channel: activeRoom.roomKey,
+                serverId: activeRoom.mode === "channel" ? activeRoom.serverId : null,
+                roomMode: activeRoom.mode,
+                uid: currentUser.uid,
+                email: currentUser.email || "",
+                displayName: currentDisplayName,
+                photoURL: currentUser.photoURL || "",
+                isAdmin: currentIsAdmin,
+                createdAtMs: Date.now(),
+                createdAt: serverTimestamp(),
+                ...extraFields
+            });
+            scrollToLatestMessage(false);
+        }
+
+        // Standard Text Message Send
+        messageForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const text = messageInput.value.trim();
+            if (!text) return;
+
+            messageInput.value = "";
+            sendBtn.disabled = true;
+
+            try {
+                await sendChatPayload({ type: "text", text });
+            } catch (err) {
+                console.error("Send error:", err);
+                showChatToast("Failed to send message: " + err.message);
+                messageInput.value = text;
+            } finally {
+                sendBtn.disabled = false;
+                messageInput.focus();
+            }
+        });
+
+        // HTML Code Sender Modal Logic
+        const codeSenderModal = document.getElementById("codeSenderModal");
+        const openCodeSenderBtn = document.getElementById("openCodeSenderBtn");
+        const closeCodeModalBtn = document.getElementById("closeCodeModalBtn");
+        const cancelCodeModalBtn = document.getElementById("cancelCodeModalBtn");
+        const submitCodeModalBtn = document.getElementById("submitCodeModalBtn");
+        const htmlCodeInput = document.getElementById("htmlCodeInput");
+
+        openCodeSenderBtn?.addEventListener("click", () => {
+            if (!currentUser) return;
+            htmlCodeInput.value = "";
+            codeSenderModal.classList.remove("hidden");
+            htmlCodeInput.focus();
+        });
+
+        [closeCodeModalBtn, cancelCodeModalBtn].forEach(btn => {
+            btn?.addEventListener("click", () => codeSenderModal.classList.add("hidden"));
+        });
+
+        submitCodeModalBtn?.addEventListener("click", async () => {
+            if (!currentUser) return;
+            const code = htmlCodeInput.value.trim();
+            if (!code) {
+                showChatToast("Please enter HTML code first.");
+                return;
+            }
+            codeSenderModal.classList.add("hidden");
+            try {
+                await sendChatPayload({
+                    type: "html_code",
+                    text: "[HTML Code Snippet]",
+                    htmlCode: code
+                });
+            } catch (err) {
+                showChatToast("Failed to send HTML snippet: " + err.message);
+            }
+        });
+
+        // File Attachment Upload (< 4GB)
+        const chatFileInput = document.getElementById("chatFileInput");
+        const uploadFileBtn = document.getElementById("uploadFileBtn");
+
+        uploadFileBtn?.addEventListener("click", () => {
+            if (!currentUser) return;
+            chatFileInput.value = "";
+            chatFileInput.click();
+        });
+
+        chatFileInput?.addEventListener("change", async (e) => {
+            const file = e.target.files?.[0];
+            if (!file || !currentUser) return;
+
+            if (file.size > MAX_FILE_BYTES) {
+                showChatToast("File exceeds the 4 GB maximum limit.");
+                return;
+            }
+
+            const localKey = `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            const localBlobUrl = URL.createObjectURL(file);
+            sessionLocalFileUrls.set(localKey, localBlobUrl);
+
+            showChatToast(`Uploading ${file.name}...`);
+            try {
+                const fileRef = storageRef(storage, `artifacts/${appId}/public/chat_uploads/${currentUser.uid}/${Date.now()}_${file.name}`);
+                const uploadTask = uploadBytesResumable(fileRef, file);
+
+                const downloadUrl = await new Promise((resolve, reject) => {
+                    uploadTask.on(
+                        "state_changed",
+                        null,
+                        (err) => reject(err),
+                        async () => {
+                            try {
+                                resolve(await getDownloadURL(uploadTask.snapshot.ref));
+                            } catch (urlErr) {
+                                reject(urlErr);
+                            }
+                        }
+                    );
+                });
+
+                await sendChatPayload({
+                    type: "file",
+                    text: `[File: ${file.name}]`,
+                    fileName: file.name,
+                    fileSize: file.size,
+                    fileMime: file.type || "application/octet-stream",
+                    fileUrl: downloadUrl,
+                    localFileKey: localKey
+                });
+                showChatToast(`Sent ${file.name}`);
+            } catch (err) {
+                console.warn("Storage upload fallback:", err);
+                try {
+                    await sendChatPayload({
+                        type: "file",
+                        text: `[File: ${file.name}]`,
+                        fileName: file.name,
+                        fileSize: file.size,
+                        fileMime: file.type || "application/octet-stream",
+                        fileUrl: "",
+                        localFileKey: localKey
+                    });
+                    showChatToast(`Shared ${file.name} (local session)`);
+                } catch (sendErr) {
+                    showChatToast("Failed to share file: " + sendErr.message);
+                }
+            }
+        });
+
+        // Klipy GIF Picker Logic
+        const gifPickerPopover = document.getElementById("gifPickerPopover");
+        const toggleGifPickerBtn = document.getElementById("toggleGifPickerBtn");
+        const closeGifPickerBtn = document.getElementById("closeGifPickerBtn");
+        const gifSearchInput = document.getElementById("gifSearchInput");
+        const gifResultsGrid = document.getElementById("gifResultsGrid");
+        let gifSearchTimer = null;
+
+        toggleGifPickerBtn?.addEventListener("click", () => {
+            if (!currentUser) return;
+            const willOpen = gifPickerPopover.classList.contains("hidden");
+            gifPickerPopover.classList.toggle("hidden");
+            if (willOpen) {
+                gifSearchInput.value = "";
+                fetchKlipyGifs("");
+                gifSearchInput.focus();
+            }
+        });
+
+        closeGifPickerBtn?.addEventListener("click", () => {
+            gifPickerPopover.classList.add("hidden");
+        });
+
+        gifSearchInput?.addEventListener("input", (e) => {
+            clearTimeout(gifSearchTimer);
+            const q = e.target.value.trim();
+            gifSearchTimer = setTimeout(() => fetchKlipyGifs(q), 280);
+        });
+
+        async function fetchKlipyGifs(query) {
+            gifResultsGrid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-zinc-400">Loading KLIPY GIFs...</div>`;
+            const customerId = encodeURIComponent(currentUser?.uid || "guest_user");
+            const endpoints = query
+                ? [
+                    `https://api.klipy.com/api/v1/${KLIPY_API_KEY}/gifs/search?q=${encodeURIComponent(query)}&customer_id=${customerId}&per_page=24&ad_enabled=true`,
+                    `https://api.klipy.co/api/v1/${KLIPY_API_KEY}/gifs/search?q=${encodeURIComponent(query)}&customer_id=${customerId}&per_page=24&ad_enabled=true`
+                ]
+                : [
+                    `https://api.klipy.com/api/v1/${KLIPY_API_KEY}/gifs/trending?customer_id=${customerId}&per_page=24&ad_enabled=true`,
+                    `https://api.klipy.co/api/v1/${KLIPY_API_KEY}/gifs/trending?customer_id=${customerId}&per_page=24&ad_enabled=true`
+                ];
+
+            try {
+                let json = null;
+                let lastErr = null;
+                for (const endpoint of endpoints) {
+                    try {
+                        const res = await fetch(endpoint);
+                        if (res.ok) {
+                            json = await res.json();
+                            break;
+                        }
+                        lastErr = new Error(`KLIPY HTTP ${res.status}`);
+                    } catch (e) {
+                        lastErr = e;
+                    }
+                }
+                if (!json) throw lastErr || new Error("KLIPY unreachable");
+
+                const rawItems = json?.data?.data || json?.data || json?.results || [];
+
+                if (!Array.isArray(rawItems) || rawItems.length === 0) {
+                    gifResultsGrid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-zinc-400">No GIFs found.</div>`;
+                    return;
+                }
+
+                gifResultsGrid.innerHTML = "";
+                rawItems.forEach(item => {
+                    const gifUrl =
+                        item?.file?.hd?.gif?.url ||
+                        item?.file?.md?.gif?.url ||
+                        item?.file?.sm?.gif?.url ||
+                        item?.images?.fixed_height?.url ||
+                        item?.url ||
+                        "";
+                    const thumbUrl =
+                        item?.file?.sm?.gif?.url ||
+                        item?.file?.xs?.gif?.url ||
+                        gifUrl;
+
+                    if (!gifUrl) return;
+                    const isAd = Boolean(item?.is_ad || item?.type === "ad" || item?.sponsored);
+
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "relative group bg-black/60 border border-white/10 hover:border-pink-400 rounded-md overflow-hidden h-24 flex items-center justify-center";
+                    btn.innerHTML = `
+                        <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(item.title || "GIF")}" loading="lazy" class="w-full h-full object-cover" />
+                        ${isAd ? `<span class="absolute top-1 right-1 px-1 py-0.2 bg-black/80 text-[9px] font-bold text-amber-300 border border-amber-400/40">AD</span>` : ""}
+                    `;
+                    btn.addEventListener("click", async () => {
+                        gifPickerPopover.classList.add("hidden");
+                        try {
+                            await sendChatPayload({
+                                type: "gif",
+                                text: "[GIF]",
+                                gifUrl,
+                                isAd
+                            });
+                        } catch (err) {
+                            showChatToast("Failed to send GIF: " + err.message);
+                        }
+                    });
+                    gifResultsGrid.appendChild(btn);
+                });
+            } catch (err) {
+                gifResultsGrid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-rose-300">Could not load KLIPY GIFs: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        // =========================================================
+        // AUTHENTICATION & ADMIN/DEVELOPER VERIFICATION
+        // =========================================================
+        async function applyAuthenticatedUser(user) {
+            currentUser = user;
+
+            if (!user) {
+                if (unsubscribeMessages) unsubscribeMessages();
+                if (unsubscribeUsersDir) unsubscribeUsersDir();
+                if (unsubscribeServers) unsubscribeServers();
+                clearInterval(presenceHeartbeat);
+
+                connectionStatus.textContent = "Offline";
+                connectionStatus.className = "inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-zinc-400";
+                messagesContainer.innerHTML = "";
+                signedOutNotice.classList.remove("hidden");
+                messageForm.classList.add("hidden");
+                renderServersList();
+                renderLeftServerChannels();
+                renderDirectoryLists();
+                return;
+            }
+
+            sessionStartMs = Date.now();
+            signedOutNotice.classList.add("hidden");
+            messageForm.classList.remove("hidden");
+
+            let profileData = {};
+            try {
+                const profileSnap = await getDoc(doc(db, "artifacts", appId, "users", user.uid, "profile", "main"));
+                if (profileSnap.exists()) {
+                    profileData = profileSnap.data() || {};
+                }
+            } catch (e) {}
+
+            let parentIsAdmin = false;
+            let parentIsDev = false;
+            try {
+                if (window.parent && window.parent !== window) {
+                    parentIsAdmin = window.parent.justiceUserDocData?.isAdmin === true;
+                    parentIsDev = window.parent.justiceUserDocData?.isDeveloper === true;
+                }
+            } catch (e) {}
+
+            currentIsAdmin =
+                isPrimaryAdminEmail(user.email) ||
+                isAdminEmail(user.email) ||
+                profileData.isAdmin === true ||
+                parentIsAdmin;
+
+            currentIsDeveloper =
+                currentIsAdmin ||
+                profileData.isDeveloper === true ||
+                parentIsDev ||
+                profileData.role === "developer";
+
+            currentDisplayName = profileData.displayName || user.displayName || (user.email ? user.email.split("@")[0] : "Player");
+
+            document.getElementById("sidebarUsername").textContent = currentDisplayName;
+
+            const avatarEl = document.getElementById("sidebarAvatar");
+            if (user.photoURL) {
+                avatarEl.innerHTML = `<img src="${escapeHtml(user.photoURL)}" alt="" class="w-full h-full object-cover" />`;
+            } else {
+                avatarEl.textContent = currentDisplayName.slice(0, 2).toUpperCase();
+            }
+
+            const adminBadge = document.getElementById("sidebarAdminBadge");
+            if (currentIsAdmin) {
+                adminBadge.classList.remove("hidden");
+            } else {
+                adminBadge.classList.add("hidden");
+            }
+
+            renderServersList();
+            renderLeftServerChannels();
+
+            isTabFocused = document.visibilityState === "visible" && document.hasFocus();
+            await syncAutomaticPresence(false);
+            clearInterval(presenceHeartbeat);
+            presenceHeartbeat = setInterval(() => syncAutomaticPresence(false), 45000);
+
+            subscribeAllDirectoryUsers();
+            subscribeToServers();
+            subscribeToChat();
+        }
+
+        // Sync session from parent frame if embedded
+        window.addEventListener("message", (event) => {
+            if (event.data && event.data.type === "JUSTICE_SYNC_SESSION") {
+                if (event.data.session && !currentUser) {
+                    applyAuthenticatedUser(event.data.session);
+                } else if (!event.data.session && !auth.currentUser) {
+                    applyAuthenticatedUser(null);
+                }
+            }
+        });
+
+        try {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "JUSTICE_REQUEST_SESSION" }, "*");
+            }
+        } catch (e) {}
+
+        updateNotificationButtonUI();
+        renderServersList();
+        renderLeftServerChannels();
+
+        onAuthStateChanged(auth, async (user) => {
+            await applyAuthenticatedUser(user);
+        });
+    </script>
+</body>
+</html>
