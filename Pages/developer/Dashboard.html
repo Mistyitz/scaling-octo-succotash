@@ -1,27 +1,854 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>In Development</title>
-  <style>
-    body {
-      font-family: system-ui, sans-serif;
-      max-width: 600px;
-      margin: 60px auto;
-      padding: 0 20px;
-      line-height: 1.6;
-      color: #222;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JUSTICE+ Developer Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        input, textarea {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.35);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.65);
+        }
+    </style>
 </head>
-<body>
-  <h1>This page is still in development...</h1>
-  <p>Please reload this page later.</p>
+<body class="bg-black text-white h-screen w-full overflow-hidden flex flex-col relative">
 
-  <h2>Facts for when you're bored or the page won't load</h2>
-  <p>This takes a lot of time and effort and is currently a nine (9) week old project.</p>
-  <p>Thanks to my wonderful team of 3 people.</p>
-  <p>See ya!</p>
+    <!-- Blue Ambient Glows -->
+    <div class="pointer-events-none fixed -bottom-32 -left-32 w-[75vw] h-[75vw] max-w-[700px] max-h-[700px] rounded-full bg-blue-600/20 blur-[140px]"></div>
+    <div class="pointer-events-none fixed -top-32 -right-32 w-[60vw] h-[60vw] max-w-[550px] max-h-[550px] rounded-full bg-sky-500/15 blur-[130px]"></div>
+
+    <!-- Unauthorized Fallback -->
+    <div id="unauthorizedScreen" class="hidden relative z-20 w-full h-full flex flex-col items-center justify-center p-6 text-center">
+        <div class="max-w-md rounded-3xl bg-blue-950/30 border border-blue-500/40 p-8 space-y-3 shadow-[0_0_50px_rgba(59,130,246,0.2)]">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-500/20 border border-blue-400/45 flex items-center justify-center text-blue-300 font-black text-lg">&lt;/&gt;</div>
+            <h1 class="text-xl font-extrabold text-white">Restricted Developer Area</h1>
+            <p class="text-xs sm:text-sm text-blue-200/75">Developer Dashboard is restricted strictly to authorized JUSTICE+ developers.</p>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="relative z-20 w-full h-full flex flex-col items-center justify-center p-6 text-center">
+        <div class="w-9 h-9 rounded-full border-2 border-blue-400/30 border-t-blue-400 animate-spin mb-3"></div>
+        <p class="text-xs sm:text-sm text-blue-200/80 font-medium">Verifying Developer Credentials...</p>
+    </div>
+
+    <!-- Main Developer Console -->
+    <div id="devConsole" class="hidden relative z-10 flex-1 flex flex-col h-full overflow-hidden">
+
+        <!-- Sticky Top Header -->
+        <header class="px-4 sm:px-6 py-3.5 bg-black/60 backdrop-blur-xl border-b border-blue-500/25 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-blue-500/20 border border-blue-400/45 flex items-center justify-center text-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.25)]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 18 22 12 16 6" />
+                        <polyline points="8 6 2 12 8 18" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-black tracking-tight text-white">JUSTICE+ DevBoard</h1>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/45 text-blue-300">&lt;/&gt; Dev</span>
+                    </div>
+                    <p id="devIdentityLabel" class="text-[11px] text-blue-200/60">Connected to justice-58f2f</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex items-center gap-1.5 bg-white/[0.04] p-1 rounded-2xl border border-blue-500/20 overflow-x-auto">
+                <button type="button" data-tab="createapp" class="dev-tab-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-500/25 text-blue-200 border border-blue-400/45 transition-all shrink-0">
+                    Build an App (<span id="tabCustomAppCount">0</span>)
+                </button>
+                <button type="button" data-tab="sandbox" class="dev-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-white/65 hover:text-white border border-transparent transition-all shrink-0">
+                    Live Sandbox
+                </button>
+                <button type="button" data-tab="endpoints" class="dev-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-white/65 hover:text-white border border-transparent transition-all shrink-0">
+                    System &amp; Endpoints
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Workspace -->
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6">
+
+            <!-- TAB 1: BUILD AN APP & CUSTOM APPS DIRECTORY -->
+            <section id="tab-createapp" class="dev-tab-panel space-y-6 max-w-5xl mx-auto">
+                <div class="rounded-3xl bg-white/[0.04] border border-blue-500/30 p-5 sm:p-6 space-y-5 shadow-[0_0_35px_rgba(59,130,246,0.14)]">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-blue-500/20">
+                        <div>
+                            <h2 id="createAppFormHeading" class="text-base sm:text-lg font-extrabold text-white">Build an App</h2>
+                            <p class="text-xs text-blue-200/65 mt-0.5">Name your app, pick from 50 logos, write the HTML/JS code it runs, and set Public or Admin &amp; Developer Only access.</p>
+                        </div>
+                        <button type="button" id="cancelEditAppBtn" class="hidden px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white/80 transition-colors">
+                            Cancel Edit
+                        </button>
+                    </div>
+
+                    <input type="hidden" id="editingCustomAppId" value="" />
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-blue-200/80 mb-1.5">1. App Name</label>
+                            <input
+                                type="text"
+                                id="customAppNameInput"
+                                maxlength="32"
+                                placeholder="e.g., Dev Tools, Soundboard, Mini Arcade"
+                                class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-black/60 border border-blue-500/30 text-white placeholder-white/40 focus:outline-none focus:border-blue-400"
+                            />
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-semibold text-blue-200/80 mb-1.5">4. Visibility Access</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button
+                                    type="button"
+                                    data-visibility="public"
+                                    class="app-visibility-btn active py-2.5 px-3 rounded-xl border border-blue-400/60 bg-blue-500/25 text-xs font-bold text-white transition-all"
+                                >
+                                    Public (Everyone)
+                                </button>
+                                <button
+                                    type="button"
+                                    data-visibility="admin_dev"
+                                    class="app-visibility-btn py-2.5 px-3 rounded-xl border border-white/15 bg-black/60 text-xs font-bold text-white/65 hover:text-white transition-all"
+                                >
+                                    Admin &amp; Dev Only
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Select Logo from 50 Options -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="block text-[11px] font-semibold text-blue-200/80">2. Select a Logo (50 Choices)</label>
+                            <span id="selectedLogoLabel" class="text-[11px] font-bold text-blue-300">Selected: #1 Star</span>
+                        </div>
+                        <div id="logoPickerGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 p-3 rounded-2xl bg-black/60 border border-blue-500/20 max-h-52 overflow-y-auto custom-scrollbar"></div>
+                    </div>
+
+                    <!-- 3. Code the App Runs -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <label class="block text-[11px] font-semibold text-blue-200/80">3. App Code (HTML / CSS / JavaScript)</label>
+                            <button type="button" id="testInSandboxBtn" class="text-[11px] font-bold text-sky-400 hover:text-sky-300 transition-colors">
+                                Test Code in Sandbox →
+                            </button>
+                        </div>
+                        <textarea
+                            id="customAppCodeInput"
+                            rows="8"
+                            placeholder="<!DOCTYPE html>&#10;<html>&#10;<body style='background:#09090b;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'>&#10;  <h1>My Custom JUSTICE+ App</h1>&#10;</body>&#10;</html>"
+                            class="w-full p-3.5 text-xs font-mono rounded-2xl bg-black/70 border border-blue-500/25 text-blue-100 placeholder-white/30 focus:outline-none focus:border-blue-400 custom-scrollbar"
+                        ></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2.5 pt-1">
+                        <button
+                            type="button"
+                            id="saveCustomAppBtn"
+                            class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-xs sm:text-sm font-bold text-white shadow-[0_0_20px_rgba(59,130,246,0.4)] transition-all"
+                        >
+                            Create App
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Created Apps Directory with Edit & Delete -->
+                <div class="space-y-3">
+                    <div>
+                        <h3 class="text-base font-extrabold text-white">Published Sidebar Apps</h3>
+                        <p class="text-xs text-blue-200/60">Click Edit on any app to update its name, logo, code, or visibility access.</p>
+                    </div>
+                    <div id="createdAppsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <div class="col-span-full py-10 text-center text-xs text-white/50">No custom apps created yet.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: LIVE SANDBOX -->
+            <section id="tab-sandbox" class="dev-tab-panel hidden space-y-4 max-w-5xl mx-auto">
+                <div class="rounded-3xl bg-white/[0.04] border border-blue-500/30 p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-white">Isolated Component Sandbox</h2>
+                            <p class="text-xs text-blue-200/65 mt-0.5">Preview HTML/CSS/JS widgets safely before publishing them to the sidebar.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="pushSandboxToBuilderBtn" class="px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-blue-500/20 border border-blue-400/35 text-xs font-bold text-blue-200 transition-colors">
+                                Copy to App Builder
+                            </button>
+                            <button type="button" id="runSandboxBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-[0_0_15px_rgba(37,99,235,0.4)] transition-all">
+                                Run Preview
+                            </button>
+                        </div>
+                    </div>
+
+                    <textarea id="sandboxCodeInput" rows="7" class="w-full rounded-2xl bg-black/75 border border-blue-500/30 focus:border-blue-400 focus:outline-none p-3.5 text-xs font-mono text-blue-100 custom-scrollbar"><!DOCTYPE html>
+<html>
+<body style="margin:0;background:#09090b;color:#93c5fd;font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;">
+  <div style="text-align:center;padding:24px;border:1px solid rgba(59,130,246,0.35);border-radius:16px;background:rgba(59,130,246,0.08);">
+    <h2 style="margin:0 0 8px;color:#fff;">JUSTICE+ Dev Sandbox</h2>
+    <p style="margin:0;font-size:13px;">Ready for prototyping modules.</p>
+  </div>
+</body>
+</html></textarea>
+
+                    <div class="h-80 rounded-2xl overflow-hidden border border-blue-500/35 bg-zinc-950">
+                        <iframe id="sandboxPreviewFrame" title="Dev Sandbox Preview" class="w-full h-full border-0"></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: SYSTEM & GITHUB ENDPOINTS -->
+            <section id="tab-endpoints" class="dev-tab-panel hidden space-y-6 max-w-5xl mx-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="rounded-2xl bg-white/[0.04] border border-blue-500/25 p-5">
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-300/80">Authorized Developers</div>
+                        <div class="text-2xl font-black text-white mt-1">2 Verified</div>
+                        <div class="text-[11px] text-white/55 mt-1 truncate">bcarter9 &bull; shpersinger</div>
+                    </div>
+                    <div class="rounded-2xl bg-white/[0.04] border border-blue-500/25 p-5">
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-300/80">GitHub Repository</div>
+                        <div class="text-lg font-extrabold text-white mt-1 truncate">scaling-octo-succotash</div>
+                        <div id="repoBranchStatus" class="text-[11px] text-sky-400 mt-1">Branch: main &bull; Checking...</div>
+                    </div>
+                    <div class="rounded-2xl bg-white/[0.04] border border-blue-500/25 p-5">
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-300/80">Firestore Sync</div>
+                        <div class="text-lg font-extrabold text-white mt-1">justice-58f2f</div>
+                        <div class="text-[11px] text-sky-400 mt-1">Live Connected</div>
+                    </div>
+                </div>
+
+                <div class="rounded-3xl bg-white/[0.04] border border-blue-500/25 p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-base font-extrabold text-white">GitHub Page Endpoints</h2>
+                            <p class="text-xs text-blue-200/60">Live raw availability and hot-reload controls for each page.</p>
+                        </div>
+                        <button id="refreshRepoBtn" type="button" class="px-3.5 py-2 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/40 text-xs font-bold text-blue-200 transition-colors">
+                            Refresh Status
+                        </button>
+                    </div>
+                    <div id="endpointList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <div class="rounded-3xl bg-white/[0.04] border border-blue-500/25 p-5 sm:p-6 space-y-3">
+                    <h2 class="text-base font-extrabold text-white">Authorized Developer Accounts</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-blue-500/10 border border-blue-400/30">
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-white">bcarter9@students.wcpss.net</div>
+                                <div class="text-[11px] text-blue-300/80">Lead Developer &amp; Primary Admin</div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-[10px] font-bold text-blue-200 border border-blue-400/35">VERIFIED</span>
+                        </div>
+                        <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-blue-500/10 border border-blue-400/30">
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-white">shpersinger@students.wcpss.net</div>
+                                <div class="text-[11px] text-blue-300/80">Developer</div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-[10px] font-bold text-blue-200 border border-blue-400/35">VERIFIED</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="devToast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-900/95 border border-blue-400/50 text-xs font-semibold text-blue-200 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const DEV_EMAILS = [
+            "bcarter9@students.wcpss.net",
+            "shpersinger@students.wcpss.net"
+        ];
+
+        function isDevEmail(email) {
+            return Boolean(email && DEV_EMAILS.includes(email.trim().toLowerCase()));
+        }
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
+            authDomain: "justice-58f2f.firebaseapp.com",
+            projectId: "justice-58f2f",
+            storageBucket: "justice-58f2f.firebasestorage.app",
+            messagingSenderId: "797966299171",
+            appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
+        };
+
+        const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // 50 Distinct Vector Logos for Custom Apps
+        const APP_LOGO_CATALOG = [
+            { id: "star", name: "Star", svg: `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>` },
+            { id: "bolt", name: "Bolt", svg: `<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>` },
+            { id: "flame", name: "Flame", svg: `<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>` },
+            { id: "rocket", name: "Rocket", svg: `<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>` },
+            { id: "gamepad", name: "Gamepad", svg: `<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/>` },
+            { id: "terminal", name: "Terminal", svg: `<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>` },
+            { id: "code", name: "Code", svg: `<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>` },
+            { id: "cpu", name: "Chip", svg: `<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>` },
+            { id: "globe", name: "Globe", svg: `<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>` },
+            { id: "compass", name: "Compass", svg: `<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>` },
+            { id: "music", name: "Music", svg: `<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>` },
+            { id: "headphones", name: "Headphones", svg: `<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>` },
+            { id: "video", name: "Video", svg: `<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>` },
+            { id: "tv", name: "Screen", svg: `<rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/>` },
+            { id: "camera", name: "Camera", svg: `<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>` },
+            { id: "heart", name: "Heart", svg: `<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>` },
+            { id: "sparkles", name: "Sparkles", svg: `<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>` },
+            { id: "crown", name: "Crown", svg: `<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>` },
+            { id: "trophy", name: "Trophy", svg: `<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>` },
+            { id: "medal", name: "Medal", svg: `<circle cx="12" cy="15" r="6"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/><path d="M8 2h8l2 7H6l2-7Z"/>` },
+            { id: "shield", name: "Shield", svg: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>` },
+            { id: "lock", name: "Lock", svg: `<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>` },
+            { id: "key", name: "Key", svg: `<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>` },
+            { id: "eye", name: "Eye", svg: `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>` },
+            { id: "ghost", name: "Ghost", svg: `<path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/>` },
+            { id: "skull", name: "Skull", svg: `<circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M8 20v2h8v-2"/><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/>` },
+            { id: "smile", name: "Smile", svg: `<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>` },
+            { id: "bot", name: "Robot", svg: `<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/>` },
+            { id: "book", name: "Book", svg: `<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>` },
+            { id: "bookmark", name: "Bookmark", svg: `<path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>` },
+            { id: "folder", name: "Folder", svg: `<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>` },
+            { id: "file", name: "Document", svg: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>` },
+            { id: "cloud", name: "Cloud", svg: `<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>` },
+            { id: "sun", name: "Sun", svg: `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>` },
+            { id: "moon", name: "Moon", svg: `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>` },
+            { id: "palette", name: "Palette", svg: `<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>` },
+            { id: "brush", name: "Brush", svg: `<path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>` },
+            { id: "wrench", name: "Wrench", svg: `<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>` },
+            { id: "hammer", name: "Hammer", svg: `<path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/>` },
+            { id: "layers", name: "Layers", svg: `<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>` },
+            { id: "box", name: "Cube", svg: `<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>` },
+            { id: "gift", name: "Gift", svg: `<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>` },
+            { id: "bell", name: "Bell", svg: `<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>` },
+            { id: "calendar", name: "Calendar", svg: `<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>` },
+            { id: "clock", name: "Clock", svg: `<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>` },
+            { id: "map", name: "Pin", svg: `<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>` },
+            { id: "plane", name: "Plane", svg: `<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>` },
+            { id: "wifi", name: "Signal", svg: `<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>` },
+            { id: "database", name: "Database", svg: `<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>` },
+            { id: "infinity", name: "Infinity", svg: `<path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/>` }
+        ];
+
+        const REPO_PAGES = [
+            { label: "Games Catalog", path: "Pages/game", section: "play" },
+            { label: "Apps", path: "Pages/apps.html", section: "apps" },
+            { label: "Chat", path: "Pages/chat.html", section: "chat" },
+            { label: "SongSparrow (Listen)", path: "Pages/SongSparrow.html", section: "listen" },
+            { label: "Watch", path: "Pages/Watch.html", section: "watch" },
+            { label: "Browser", path: "Pages/Browser.html", section: "browse" },
+            { label: "ModBoard (Admin)", path: "Pages/ModBoard.html", section: "modboard" },
+            { label: "Developer Dashboard", path: "Pages/developer/Dashboard.html", section: "devboard" },
+            { label: "Account", path: "Pages/account.html", section: null },
+            { label: "Settings", path: "Pages/Settings.html", section: null }
+        ];
+
+        let globalModData = { disabledApps: {}, updateLog: {}, customApps: [] };
+        let selectedLogoId = APP_LOGO_CATALOG[0].id;
+        let selectedAppVisibility = "public";
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("devToast");
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.style.opacity = "1";
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => { toast.style.opacity = "0"; }, 3200);
+        }
+
+        // Tab Switching
+        function switchDevTab(targetTab) {
+            document.querySelectorAll(".dev-tab-btn").forEach(b => {
+                const active = b.getAttribute("data-tab") === targetTab;
+                b.classList.toggle("active", active);
+                if (active) {
+                    b.classList.add("bg-blue-500/25", "text-blue-200", "border-blue-400/45");
+                    b.classList.remove("text-white/65", "border-transparent");
+                } else {
+                    b.classList.remove("bg-blue-500/25", "text-blue-200", "border-blue-400/45");
+                    b.classList.add("text-white/65", "border-transparent");
+                }
+            });
+            document.querySelectorAll(".dev-tab-panel").forEach(panel => {
+                panel.classList.toggle("hidden", panel.id !== `tab-${targetTab}`);
+            });
+        }
+
+        document.querySelectorAll(".dev-tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => switchDevTab(btn.getAttribute("data-tab")));
+        });
+
+        // 50-Logo Picker Renderer (Blue Theme)
+        function renderLogoPickerGrid() {
+            const grid = document.getElementById("logoPickerGrid");
+            const label = document.getElementById("selectedLogoLabel");
+            if (!grid) return;
+
+            const currentObj = APP_LOGO_CATALOG.find(l => l.id === selectedLogoId) || APP_LOGO_CATALOG[0];
+            const idxNum = APP_LOGO_CATALOG.findIndex(l => l.id === currentObj.id) + 1;
+            if (label) label.textContent = `Selected: #${idxNum} ${currentObj.name}`;
+
+            grid.innerHTML = APP_LOGO_CATALOG.map((logo, idx) => {
+                const isSelected = logo.id === selectedLogoId;
+                return `
+                    <button
+                        type="button"
+                        data-logo-id="${logo.id}"
+                        title="#${idx + 1} ${logo.name}"
+                        class="logo-choice-btn flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
+                            isSelected
+                                ? "bg-blue-500/25 border-blue-400 text-blue-200 shadow-[0_0_12px_rgba(59,130,246,0.4)]"
+                                : "bg-white/[0.03] border-white/10 hover:border-blue-400/45 text-white/70 hover:text-white"
+                        }"
+                    >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            ${logo.svg}
+                        </svg>
+                        <span class="text-[9px] mt-1 truncate max-w-full">${logo.name}</span>
+                    </button>
+                `;
+            }).join("");
+
+            grid.querySelectorAll(".logo-choice-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    selectedLogoId = btn.getAttribute("data-logo-id");
+                    renderLogoPickerGrid();
+                });
+            });
+        }
+
+        // Visibility Selector: Public vs Admin & Developer Only
+        function setAppVisibilitySelection(vis) {
+            selectedAppVisibility = (vis === "admin_dev" || vis === "admin") ? "admin_dev" : "public";
+            document.querySelectorAll(".app-visibility-btn").forEach(btn => {
+                const isMatch = btn.getAttribute("data-visibility") === selectedAppVisibility;
+                if (isMatch) {
+                    btn.classList.add("active", "border-blue-400/60", "bg-blue-500/25", "text-white");
+                    btn.classList.remove("border-white/15", "bg-black/60", "text-white/65");
+                } else {
+                    btn.classList.remove("active", "border-blue-400/60", "bg-blue-500/25", "text-white");
+                    btn.classList.add("border-white/15", "bg-black/60", "text-white/65");
+                }
+            });
+        }
+
+        document.querySelectorAll(".app-visibility-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                setAppVisibilitySelection(btn.getAttribute("data-visibility"));
+            });
+        });
+
+        function resetCreateAppForm() {
+            document.getElementById("editingCustomAppId").value = "";
+            document.getElementById("createAppFormHeading").textContent = "Build an App";
+            document.getElementById("saveCustomAppBtn").textContent = "Create App";
+            document.getElementById("cancelEditAppBtn").classList.add("hidden");
+            document.getElementById("customAppNameInput").value = "";
+            document.getElementById("customAppCodeInput").value = "";
+            selectedLogoId = APP_LOGO_CATALOG[0].id;
+            renderLogoPickerGrid();
+            setAppVisibilitySelection("public");
+        }
+
+        document.getElementById("cancelEditAppBtn")?.addEventListener("click", resetCreateAppForm);
+
+        document.getElementById("saveCustomAppBtn")?.addEventListener("click", async () => {
+            const name = document.getElementById("customAppNameInput").value.trim();
+            const code = document.getElementById("customAppCodeInput").value;
+            const editingId = document.getElementById("editingCustomAppId").value.trim();
+
+            if (!name) {
+                showToast("Please enter an app name.");
+                return;
+            }
+            if (!code.trim()) {
+                showToast("Please enter the HTML/JS code for this app.");
+                return;
+            }
+
+            const logoObj = APP_LOGO_CATALOG.find(l => l.id === selectedLogoId) || APP_LOGO_CATALOG[0];
+            const existingApps = Array.isArray(globalModData.customApps) ? [...globalModData.customApps] : [];
+            const appKey = editingId || `custom_${Date.now()}`;
+
+            const newEntry = {
+                id: appKey,
+                name,
+                logoId: logoObj.id,
+                logoSvg: logoObj.svg,
+                code,
+                visibility: selectedAppVisibility,
+                updatedAtMs: Date.now()
+            };
+
+            const existingIdx = existingApps.findIndex(a => a.id === appKey);
+            if (existingIdx >= 0) {
+                existingApps[existingIdx] = newEntry;
+            } else {
+                existingApps.push(newEntry);
+            }
+
+            try {
+                await setDoc(doc(db, "artifacts", appId, "public", "data", "system", "moderation"), {
+                    customApps: existingApps,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                showToast(editingId ? `Updated "${name}"!` : `Created "${name}"!`);
+                resetCreateAppForm();
+            } catch (err) {
+                showToast("Error saving app: " + err.message);
+            }
+        });
+
+        window.startEditCustomApp = function(appKey) {
+            const target = (globalModData.customApps || []).find(a => a.id === appKey);
+            if (!target) return;
+
+            document.getElementById("editingCustomAppId").value = target.id;
+            document.getElementById("createAppFormHeading").textContent = `Edit App: ${target.name}`;
+            document.getElementById("saveCustomAppBtn").textContent = "Save App Changes";
+            document.getElementById("cancelEditAppBtn").classList.remove("hidden");
+            document.getElementById("customAppNameInput").value = target.name || "";
+            document.getElementById("customAppCodeInput").value = target.code || "";
+            selectedLogoId = target.logoId || APP_LOGO_CATALOG[0].id;
+            renderLogoPickerGrid();
+            setAppVisibilitySelection(target.visibility || "public");
+            document.getElementById("tab-createapp")?.scrollIntoView({ behavior: "smooth" });
+        };
+
+        window.deleteCustomApp = async function(appKey) {
+            const existingApps = Array.isArray(globalModData.customApps) ? globalModData.customApps : [];
+            const target = existingApps.find(a => a.id === appKey);
+            if (!target) return;
+
+            const filtered = existingApps.filter(a => a.id !== appKey);
+            const nextDisabled = { ...(globalModData.disabledApps || {}) };
+            delete nextDisabled[appKey];
+
+            try {
+                await setDoc(doc(db, "artifacts", appId, "public", "data", "system", "moderation"), {
+                    customApps: filtered,
+                    disabledApps: nextDisabled,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                if (document.getElementById("editingCustomAppId").value === appKey) {
+                    resetCreateAppForm();
+                }
+                showToast(`Deleted "${target.name}"`);
+            } catch (err) {
+                showToast("Delete failed: " + err.message);
+            }
+        };
+
+        function renderCreatedAppsList() {
+            const container = document.getElementById("createdAppsListContainer");
+            const countBadge = document.getElementById("tabCustomAppCount");
+            const appsList = Array.isArray(globalModData.customApps) ? globalModData.customApps : [];
+            if (countBadge) countBadge.textContent = appsList.length;
+            if (!container) return;
+
+            if (appsList.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-white/50">No custom apps created yet.</div>`;
+                return;
+            }
+
+            const disabledMap = globalModData.disabledApps || {};
+            container.innerHTML = appsList.map(ca => {
+                const isLocked = Boolean(disabledMap[ca.id]);
+                const logoObj = APP_LOGO_CATALOG.find(l => l.id === ca.logoId) || APP_LOGO_CATALOG[0];
+                const isRestricted = ca.visibility === "admin_dev" || ca.visibility === "admin";
+                const visLabel = ca.visibility === "admin_dev"
+                    ? "Admin & Dev Only"
+                    : ca.visibility === "admin"
+                        ? "Admin Only"
+                        : "Public";
+
+                return `
+                    <div class="rounded-2xl bg-white/[0.04] border border-blue-500/20 p-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/40 flex items-center justify-center text-blue-300 shrink-0">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    ${ca.logoSvg || logoObj.svg}
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-sm font-bold text-white truncate">${escapeHtml(ca.name)}</span>
+                                    <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                                        isRestricted
+                                            ? "bg-blue-500/20 border border-blue-400/45 text-blue-300"
+                                            : "bg-sky-500/15 border border-sky-400/40 text-sky-200"
+                                    }">
+                                        ${visLabel}
+                                    </span>
+                                    ${isLocked ? `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-300">OFF</span>` : ""}
+                                </div>
+                                <div class="text-[10px] text-white/45 font-mono truncate mt-0.5">ID: ${escapeHtml(ca.id)}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button
+                                type="button"
+                                onclick="window.startEditCustomApp('${escapeHtml(ca.id)}')"
+                                class="px-3 py-1.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/35 border border-blue-400/45 text-xs font-bold text-blue-200 transition-colors"
+                            >
+                                Edit
+                            </button>
+                            <button
+                                type="button"
+                                onclick="window.deleteCustomApp('${escapeHtml(ca.id)}')"
+                                class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-xs font-bold text-rose-200 transition-colors"
+                                title="Delete App"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        renderLogoPickerGrid();
+
+        // Sandbox Bridge Buttons
+        function runSandbox() {
+            const code = document.getElementById("sandboxCodeInput").value;
+            const frame = document.getElementById("sandboxPreviewFrame");
+            if (frame) frame.srcdoc = code;
+        }
+
+        document.getElementById("runSandboxBtn")?.addEventListener("click", runSandbox);
+
+        document.getElementById("testInSandboxBtn")?.addEventListener("click", () => {
+            const code = document.getElementById("customAppCodeInput").value;
+            if (code.trim()) {
+                document.getElementById("sandboxCodeInput").value = code;
+            }
+            switchDevTab("sandbox");
+            runSandbox();
+        });
+
+        document.getElementById("pushSandboxToBuilderBtn")?.addEventListener("click", () => {
+            document.getElementById("customAppCodeInput").value = document.getElementById("sandboxCodeInput").value;
+            switchDevTab("createapp");
+            showToast("Copied sandbox code into Build an App!");
+        });
+
+        // GitHub Endpoints Health Check
+        async function checkEndpoints() {
+            const listEl = document.getElementById("endpointList");
+            const branchEl = document.getElementById("repoBranchStatus");
+            if (!listEl) return;
+            listEl.innerHTML = `<div class="col-span-full text-xs text-blue-300/75">Checking GitHub raw endpoints...</div>`;
+
+            const base = "https://raw.githubusercontent.com/Mistyitz/scaling-octo-succotash/main/";
+            let okCount = 0;
+
+            const rows = await Promise.all(REPO_PAGES.map(async (item) => {
+                const start = performance.now();
+                try {
+                    const res = await fetch(`${base}${item.path}?t=${Date.now()}`);
+                    const ms = Math.round(performance.now() - start);
+                    if (res.ok) okCount++;
+                    return { ...item, ok: res.ok, status: res.status, ms };
+                } catch (e) {
+                    return { ...item, ok: false, status: "ERR", ms: 0 };
+                }
+            }));
+
+            if (branchEl) branchEl.textContent = `Branch: main • ${okCount}/${REPO_PAGES.length} Online`;
+
+            listEl.innerHTML = rows.map(r => `
+                <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-black/55 border border-blue-500/20">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-white truncate">${r.label}</div>
+                        <div class="text-[10px] font-mono text-blue-300/70 truncate">${r.path}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${r.ok ? "bg-blue-500/20 text-blue-300 border border-blue-400/40" : "bg-rose-500/20 text-rose-300 border border-rose-400/40"}">
+                            ${r.ok ? `${r.status} (${r.ms}ms)` : r.status}
+                        </span>
+                        ${r.section ? `
+                            <button type="button" onclick="window.parent?.reloadGitHubSection?.('${r.section}')" class="px-2 py-0.5 rounded-md bg-blue-600/30 hover:bg-blue-500/40 border border-blue-400/35 text-[10px] font-semibold text-white">
+                                Reload
+                            </button>
+                        ` : ""}
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        document.getElementById("refreshRepoBtn")?.addEventListener("click", checkEndpoints);
+
+        // Firestore Sync & Dev Auth Gate
+        let consoleBooted = false;
+        let authCheckFallbackTimer = null;
+
+        function subscribeGlobalModeration() {
+            const globalRef = doc(db, "artifacts", appId, "public", "data", "system", "moderation");
+            onSnapshot(globalRef, (snap) => {
+                globalModData = snap.exists() ? snap.data() : { disabledApps: {}, updateLog: {}, customApps: [] };
+                renderCreatedAppsList();
+            });
+        }
+
+        function activateDevConsole(emailLabel) {
+            clearTimeout(authCheckFallbackTimer);
+            document.getElementById("loadingScreen").classList.add("hidden");
+            document.getElementById("unauthorizedScreen").classList.add("hidden");
+            document.getElementById("devConsole").classList.remove("hidden");
+            document.getElementById("devIdentityLabel").textContent = `Signed in as ${emailLabel} • Live Firestore Control`;
+
+            if (!consoleBooted) {
+                consoleBooted = true;
+                subscribeGlobalModeration();
+                checkEndpoints();
+                runSandbox();
+            }
+        }
+
+        function showUnauthorizedState() {
+            consoleBooted = false;
+            document.getElementById("loadingScreen").classList.add("hidden");
+            document.getElementById("devConsole").classList.add("hidden");
+            document.getElementById("unauthorizedScreen").classList.remove("hidden");
+        }
+
+        async function evaluateDevAccess(candidateUser) {
+            const liveUser = candidateUser || auth.currentUser;
+            let email = liveUser?.email || "";
+            let uid = liveUser?.uid || "";
+            let profileIsDev = false;
+
+            if (isDevEmail(email)) {
+                activateDevConsole(email);
+                return true;
+            }
+
+            try {
+                if (!uid && window.parent && window.parent !== window) {
+                    const parentUser = window.parent.justiceCurrentUser;
+                    email = parentUser?.email || email;
+                    uid = parentUser?.uid || uid;
+                    profileIsDev = window.parent.justiceUserDocData?.isDev === true || isDevEmail(email);
+                }
+            } catch (e) {}
+
+            if (isDevEmail(email) || profileIsDev) {
+                activateDevConsole(email || "Developer");
+                return true;
+            }
+
+            try {
+                const raw = localStorage.getItem("justice_plus_session_backup");
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (isDevEmail(parsed?.email)) {
+                        activateDevConsole(parsed.email);
+                        return true;
+                    }
+                }
+            } catch (e) {}
+
+            if (uid) {
+                try {
+                    const profileSnap = await getDoc(doc(db, "artifacts", appId, "users", uid, "profile", "main"));
+                    profileIsDev = profileSnap.exists() && profileSnap.data()?.isDev === true;
+                } catch (e) {}
+            }
+
+            if (profileIsDev) {
+                activateDevConsole(email || "Developer");
+                return true;
+            }
+
+            return false;
+        }
+
+        window.addEventListener("message", (event) => {
+            if (event.data && event.data.type === "JUSTICE_SYNC_SESSION") {
+                evaluateDevAccess(auth.currentUser);
+                if (!event.data.session && !auth.currentUser) {
+                    evaluateDevAccess(null).then(ok => { if (!ok) showUnauthorizedState(); });
+                }
+            }
+        });
+
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) evaluateDevAccess(auth.currentUser);
+        });
+        window.addEventListener("focus", () => {
+            evaluateDevAccess(auth.currentUser);
+        });
+
+        try {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "JUSTICE_REQUEST_SESSION" }, "*");
+            }
+        } catch (e) {}
+
+        evaluateDevAccess(null).then(allowed => {
+            if (!allowed && !auth.currentUser) {
+                authCheckFallbackTimer = setTimeout(() => showUnauthorizedState(), 1500);
+            }
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            const allowed = await evaluateDevAccess(user);
+            if (allowed) return;
+            clearTimeout(authCheckFallbackTimer);
+            authCheckFallbackTimer = setTimeout(async () => {
+                if (!(await evaluateDevAccess(auth.currentUser))) showUnauthorizedState();
+            }, 1500);
+        });
+    </script>
 </body>
 </html>
