@@ -35,8 +35,8 @@
 </head>
 <body class="bg-transparent text-zinc-100 h-screen w-full overflow-hidden flex flex-col relative">
 
-    <!-- TOP BAR: Global User Search (No Logo / No Solid Background) -->
-    <header class="relative z-30 h-11 shrink-0 bg-black/35 backdrop-blur-md border-b border-white/[0.08] px-3 flex items-center justify-between gap-3">
+    <!-- TOP BAR: Connection Status, Global Search & Device Alert Controls (No Logo / Transparent) -->
+    <header class="relative z-30 h-11 shrink-0 bg-black/35 backdrop-blur-md border-b border-white/[0.08] px-3 flex items-center justify-between gap-2 sm:gap-3">
         <!-- Connection Pill -->
         <div class="flex items-center gap-2 shrink-0">
             <span id="connectionStatus" class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-300">
@@ -44,7 +44,7 @@
             </span>
         </div>
 
-        <!-- Global Search Users Input -->
+        <!-- Global Search Users & Channels Input -->
         <div class="relative flex-1 max-w-md mx-auto">
             <div class="flex items-center gap-2 px-3 py-1 rounded-lg bg-black/45 border border-white/10 focus-within:border-pink-400/60 transition-colors">
                 <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" viewBox="0 0 16 16" fill="currentColor">
@@ -55,7 +55,7 @@
                 <input
                     type="text"
                     id="globalUserSearchInput"
-                    placeholder="Search... users"
+                    placeholder="Search... users or channels"
                     autocomplete="off"
                     class="w-full bg-transparent text-xs text-zinc-100 placeholder-zinc-400 focus:outline-none"
                 />
@@ -68,7 +68,39 @@
             </div>
         </div>
 
-        <div class="w-14 shrink-0 hidden sm:block"></div>
+        <!-- Device Notification Permission & Chime Toggle -->
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button
+                type="button"
+                id="enableNotificationsBtn"
+                title="Enable Device Notifications for DMs & @Pings"
+                class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-[10px] font-bold text-pink-200 transition-colors"
+            >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span id="notifyBtnLabel" class="hidden sm:inline">Enable Alerts</span>
+            </button>
+
+            <button
+                type="button"
+                id="toggleSoundBtn"
+                title="Mute / Unmute Notification Chime"
+                class="p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-200 transition-colors"
+            >
+                <svg id="soundOnIcon" class="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg id="soundOffIcon" class="hidden w-3.5 h-3.5 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+            </button>
+        </div>
     </header>
 
     <!-- PERMANENT 3-COLUMN WORKSPACE (Channels Left | Chat Center | DMs & Servers Right) -->
@@ -127,9 +159,9 @@
                 </div>
             </div>
 
-            <!-- Current User Footer Bar -->
+            <!-- Current User Footer Bar (Automatic Online/Idle Presence — No Manual Switcher) -->
             <div class="p-2.5 bg-black/50 border-t border-white/[0.08] flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
                     <div class="relative shrink-0">
                         <div id="sidebarAvatar" class="w-8 h-8 rounded-full bg-pink-500/25 border border-pink-400/40 flex items-center justify-center text-xs font-bold text-pink-200 overflow-hidden">
                             ?
@@ -141,15 +173,9 @@
                             <p id="sidebarUsername" class="text-xs font-bold text-white truncate">Loading...</p>
                             <span id="sidebarAdminBadge" class="hidden text-[9px] font-bold uppercase px-1 py-0.2 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 shrink-0">★</span>
                         </div>
-                        <p id="sidebarEmail" class="text-[10px] text-zinc-400 truncate">Authenticating...</p>
+                        <p id="sidebarAutoStatusText" class="text-[10px] font-medium text-emerald-400 truncate">Online</p>
                     </div>
                 </div>
-
-                <select id="myStatusSelect" title="Set Online Status" class="bg-black/60 border border-white/10 rounded-md px-1.5 py-1 text-[10px] font-semibold text-zinc-200 focus:outline-none focus:border-pink-400">
-                    <option value="online">Online</option>
-                    <option value="idle">Idle</option>
-                    <option value="dnd">DND</option>
-                </select>
             </div>
         </aside>
 
@@ -181,7 +207,7 @@
             <div class="flex-1 flex flex-col min-h-0 m-2 sm:m-3 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.1] overflow-hidden">
 
                 <!-- Messages Feed -->
-                <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scrollbar px-3 sm:px-5 py-4 space-y-3">
+                <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scrollbar px-3 sm:px-5 py-4">
                     <div id="chatLoader" class="h-full flex flex-col items-center justify-center text-center">
                         <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
                         <p class="text-xs sm:text-sm text-zinc-300">Loading live messages...</p>
@@ -303,7 +329,7 @@
                 </div>
             </div>
 
-            <!-- Scrollable ONLINE / OFFLINE Real Users List (from users_directory) -->
+            <!-- Scrollable ONLINE (Online + Idle) / OFFLINE Real Users List (from users_directory) -->
             <div class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-4">
                 <div>
                     <div class="flex items-center justify-between px-1 mb-1.5">
@@ -513,12 +539,15 @@
         <button type="button" id="ctxMentionUserBtn" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-zinc-300 font-medium flex items-center gap-2">
             <span>@</span> Mention in Chat
         </button>
+        <button type="button" id="ctxCopyUidBtn" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-zinc-400 font-medium flex items-center gap-2">
+            <span>📋</span> Copy User ID
+        </button>
     </div>
 
     <!-- Chat Toast Notification -->
     <div id="chatToast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-zinc-950/95 border border-pink-500/40 text-xs font-semibold text-pink-200 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
-    <!-- Firebase Realtime Chat + Users Directory + Verified Servers Script -->
+    <!-- Firebase Realtime Chat + Users Directory + Verified Servers + Notifications Script -->
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -540,7 +569,7 @@
             getDownloadURL
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
-        // Admin & Developer Verification Rules (aligned with ModBoard)
+        // Admin & Developer Verification Rules
         const PRIMARY_ADMIN_EMAIL = "bcarter9@students.wcpss.net";
         const ADMIN_EMAILS = [
             "bcarter9@students.wcpss.net",
@@ -550,6 +579,7 @@
 
         const KLIPY_API_KEY = "vojV6peofi18WXFDYBlnttf1QaF5YD03rIzRma4Nh01mB452FySAagiNSrfGn4Gt";
         const MAX_FILE_BYTES = 4 * 1024 * 1024 * 1024; // 4 GB strict limit
+        const STACK_WINDOW_MS = 30 * 60 * 1000; // 30 minutes message stacking threshold
 
         function isPrimaryAdminEmail(email) {
             return Boolean(email && email.trim().toLowerCase() === PRIMARY_ADMIN_EMAIL);
@@ -596,6 +626,14 @@
         let currentIsAdmin = false;
         let currentIsDeveloper = false;
         let currentStatus = "online";
+        let isTabFocused = document.visibilityState === "visible" && document.hasFocus();
+
+        // Notification & Unread Tracking State
+        let sessionStartMs = Date.now();
+        let soundMuted = false;
+        const notifiedMessageIds = new Set();
+        const unreadDmCounts = new Map();       // senderUid -> count
+        const unreadChannelPings = new Map();   // roomKey -> count
 
         // Servers state
         let customServersMap = new Map();
@@ -607,7 +645,7 @@
             mode: "channel", // "channel" | "dm"
             serverId: GENERAL_SERVER_ID,
             channelId: "general",
-            roomKey: "general", // For GENERAL default channels, keeps exact channel name for backwards compatibility
+            roomKey: "general",
             targetUser: null
         };
 
@@ -676,7 +714,6 @@
             return "dm_" + [String(uid1), String(uid2)].sort().join("__");
         }
 
-        // Compute storage channel key so GENERAL's channels stay 100% compatible with existing messages
         function computeStorageRoomKey(serverId, channelId) {
             if (serverId === GENERAL_SERVER_ID) {
                 return channelId;
@@ -691,10 +728,8 @@
         function canEditServer(serverObj) {
             if (!currentUser || !serverObj) return false;
             if (serverObj.id === GENERAL_SERVER_ID) {
-                // Only site admins can edit GENERAL's channels and name
                 return currentIsAdmin;
             }
-            // Only the owner of a custom server can edit its channels and name
             return serverObj.ownerUid === currentUser.uid;
         }
 
@@ -710,6 +745,299 @@
             if (activeServerId === GENERAL_SERVER_ID) return generalServerConfig;
             return customServersMap.get(activeServerId) || generalServerConfig;
         }
+
+        // =========================================================
+        // DEVICE NOTIFICATIONS (WEB NOTIFICATION API + AUDIO CHIME)
+        // =========================================================
+        function updateNotificationButtonUI() {
+            const btn = document.getElementById("enableNotificationsBtn");
+            const label = document.getElementById("notifyBtnLabel");
+            if (!btn || !label) return;
+
+            if (!("Notification" in window)) {
+                label.textContent = "Alerts N/A";
+                return;
+            }
+
+            if (Notification.permission === "granted") {
+                label.textContent = "Notify: ON";
+                btn.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[10px] font-bold text-emerald-200 transition-colors";
+            } else if (Notification.permission === "denied") {
+                label.textContent = "Blocked";
+                btn.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/30 text-[10px] font-bold text-rose-300";
+            } else {
+                label.textContent = "Enable Alerts";
+                btn.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-[10px] font-bold text-pink-200 transition-colors";
+            }
+        }
+
+        document.getElementById("enableNotificationsBtn")?.addEventListener("click", async () => {
+            if (!("Notification" in window)) {
+                showChatToast("Your browser does not support desktop notifications.");
+                return;
+            }
+            if (Notification.permission === "granted") {
+                showChatToast("Device notifications are already active for DMs & @pings!");
+                return;
+            }
+            if (Notification.permission === "denied") {
+                showChatToast("Notifications are blocked in your browser site settings.");
+                return;
+            }
+            try {
+                const perm = await Notification.requestPermission();
+                updateNotificationButtonUI();
+                if (perm === "granted") {
+                    playNotificationChime();
+                    showChatToast("Device notifications enabled!");
+                }
+            } catch (e) {
+                showChatToast("Could not request notification permission.");
+            }
+        });
+
+        document.getElementById("toggleSoundBtn")?.addEventListener("click", () => {
+            soundMuted = !soundMuted;
+            document.getElementById("soundOnIcon")?.classList.toggle("hidden", soundMuted);
+            document.getElementById("soundOffIcon")?.classList.toggle("hidden", !soundMuted);
+            showChatToast(soundMuted ? "Notification chime muted" : "Notification chime unmuted");
+        });
+
+        function playNotificationChime() {
+            if (soundMuted) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                const osc1 = ctx.createOscillator();
+                const gain1 = ctx.createGain();
+                osc1.type = "sine";
+                osc1.frequency.setValueAtTime(587.33, now); // D5
+                osc1.frequency.exponentialRampToValueAtTime(880, now + 0.14); // A5
+                gain1.gain.setValueAtTime(0.001, now);
+                gain1.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+                gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+                osc1.connect(gain1);
+                gain1.connect(ctx.destination);
+                osc1.start(now);
+                osc1.stop(now + 0.3);
+            } catch (e) {}
+        }
+
+        function doesMessagePingMe(msg) {
+            if (!currentUser) return false;
+            const rawText = String(msg.text || "").toLowerCase();
+            if (!rawText) return false;
+
+            if (rawText.includes("@everyone") || rawText.includes("@here")) return true;
+
+            const candidates = new Set();
+            if (currentDisplayName) {
+                const cleanName = currentDisplayName.trim().toLowerCase();
+                candidates.add(`@${cleanName}`);
+                candidates.add(`@${cleanName.replace(/\s+/g, "")}`);
+            }
+            if (currentUser.displayName) {
+                candidates.add(`@${currentUser.displayName.trim().toLowerCase()}`);
+            }
+            if (currentUser.email) {
+                const prefix = currentUser.email.split("@")[0].trim().toLowerCase();
+                if (prefix) candidates.add(`@${prefix}`);
+            }
+
+            for (const tag of candidates) {
+                if (tag.length > 1 && rawText.includes(tag)) return true;
+            }
+            return false;
+        }
+
+        function resolveServerAndChannelFromRoomKey(roomKey) {
+            if (!roomKey) return { serverId: GENERAL_SERVER_ID, channelId: "general", channelName: "general" };
+            if (roomKey.startsWith("srv_")) {
+                const parts = roomKey.split("__");
+                const srvId = parts[0];
+                const chId = parts[1] || "general";
+                const srvObj = customServersMap.get(srvId) || generalServerConfig;
+                const chObj = (srvObj.channels || []).find(c => c.id === chId);
+                return { serverId: srvId, channelId: chId, channelName: chObj?.name || chId, serverName: srvObj.name };
+            }
+            const chObj = (generalServerConfig.channels || []).find(c => c.id === roomKey);
+            return {
+                serverId: GENERAL_SERVER_ID,
+                channelId: roomKey,
+                channelName: chObj?.name || roomKey,
+                serverName: generalServerConfig.name
+            };
+        }
+
+        function triggerDeviceAlertForMessage(msg) {
+            if (!currentUser || !msg || !msg.id) return;
+            if (msg.uid === currentUser.uid) return;
+            if (notifiedMessageIds.has(msg.id)) return;
+
+            const msgTime = msg.createdAtMs || (msg.createdAt?.toMillis ? msg.createdAt.toMillis() : 0);
+            if (msgTime <= sessionStartMs) return;
+
+            notifiedMessageIds.add(msg.id);
+
+            const roomKey = msg.channel || "general";
+            const isDirectMessageToMe = roomKey.startsWith("dm_") && roomKey.includes(currentUser.uid);
+            const isPingInChannel = !roomKey.startsWith("dm_") && doesMessagePingMe(msg);
+
+            if (!isDirectMessageToMe && !isPingInChannel) return;
+
+            const userIsActivelyViewingThisRoom =
+                isTabFocused &&
+                document.visibilityState === "visible" &&
+                activeRoom.roomKey === roomKey;
+
+            if (userIsActivelyViewingThisRoom) return;
+
+            // Update unread badges
+            if (isDirectMessageToMe && msg.uid) {
+                unreadDmCounts.set(msg.uid, (unreadDmCounts.get(msg.uid) || 0) + 1);
+                renderDirectoryLists();
+                renderLeftActiveDms();
+            } else if (isPingInChannel) {
+                unreadChannelPings.set(roomKey, (unreadChannelPings.get(roomKey) || 0) + 1);
+                renderServersList();
+                renderLeftServerChannels();
+            }
+
+            // Play chime + show in-app toast
+            playNotificationChime();
+
+            const senderName = msg.displayName || "Someone";
+            const previewText = msg.type === "gif"
+                ? "Sent a GIF"
+                : msg.type === "html_code"
+                    ? "Sent an HTML snippet"
+                    : msg.type === "file"
+                        ? `Sent file: ${msg.fileName || "attachment"}`
+                        : String(msg.text || "").slice(0, 120);
+
+            const channelMeta = isDirectMessageToMe ? null : resolveServerAndChannelFromRoomKey(roomKey);
+            const title = isDirectMessageToMe
+                ? `DM from ${senderName}`
+                : `${senderName} pinged you in #${channelMeta.channelName}`;
+
+            showChatToast(`${title}: ${previewText}`);
+
+            // Native Device Notification (Web Notifications API)
+            if ("Notification" in window && Notification.permission === "granted") {
+                try {
+                    const notif = new Notification(title, {
+                        body: previewText || "New message on JUSTICE+ Chat",
+                        icon: msg.photoURL || undefined,
+                        tag: isDirectMessageToMe ? `dm_${msg.uid}` : `ping_${roomKey}`
+                    });
+
+                    notif.onclick = () => {
+                        try { window.focus(); } catch (e) {}
+                        if (isDirectMessageToMe) {
+                            const userObj = directoryUsers.find(u => u.uid === msg.uid) || {
+                                uid: msg.uid,
+                                displayName: senderName,
+                                photoURL: msg.photoURL || "",
+                                isAdmin: Boolean(msg.isAdmin),
+                                status: "online"
+                            };
+                            switchToDirectMessage(userObj);
+                        } else if (channelMeta) {
+                            switchToServerChannel(channelMeta.serverId, channelMeta.channelId);
+                        }
+                        notif.close();
+                    };
+                } catch (e) {}
+            }
+        }
+
+        function clearUnreadForCurrentRoom() {
+            if (activeRoom.mode === "dm" && activeRoom.targetUser?.uid) {
+                if (unreadDmCounts.has(activeRoom.targetUser.uid)) {
+                    unreadDmCounts.delete(activeRoom.targetUser.uid);
+                    renderDirectoryLists();
+                    renderLeftActiveDms();
+                }
+            } else if (activeRoom.mode === "channel" && activeRoom.roomKey) {
+                if (unreadChannelPings.has(activeRoom.roomKey)) {
+                    unreadChannelPings.delete(activeRoom.roomKey);
+                    renderServersList();
+                    renderLeftServerChannels();
+                }
+            }
+        }
+
+        // =========================================================
+        // AUTOMATIC TAB PRESENCE (ONLINE <-> IDLE, NO MANUAL TOGGLE)
+        // =========================================================
+        function computeAutomaticStatus() {
+            const visible = document.visibilityState === "visible";
+            return visible && isTabFocused ? "online" : "idle";
+        }
+
+        function updateMyLocalStatusBadge(status) {
+            const dot = document.getElementById("myAvatarStatusDot");
+            const label = document.getElementById("sidebarAutoStatusText");
+            if (dot) {
+                dot.className = `absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${getStatusDotClass(status)} border-2 border-black`;
+            }
+            if (label) {
+                if (status === "idle") {
+                    label.textContent = "Idle";
+                    label.className = "text-[10px] font-medium text-amber-400 truncate";
+                } else {
+                    label.textContent = "Online";
+                    label.className = "text-[10px] font-medium text-emerald-400 truncate";
+                }
+            }
+        }
+
+        async function syncAutomaticPresence(forceOffline = false) {
+            if (!currentUser) return;
+            const nextStatus = forceOffline ? "offline" : computeAutomaticStatus();
+            currentStatus = nextStatus;
+            updateMyLocalStatusBadge(nextStatus);
+
+            try {
+                await setDoc(doc(db, "artifacts", appId, "public", "data", "users_directory", currentUser.uid), {
+                    uid: currentUser.uid,
+                    displayName: currentDisplayName,
+                    email: currentUser.email || "",
+                    photoURL: currentUser.photoURL || "",
+                    isAdmin: currentIsAdmin,
+                    isDeveloper: currentIsDeveloper,
+                    chatStatus: nextStatus,
+                    lastSeenMs: forceOffline ? (Date.now() - 360000) : Date.now()
+                }, { merge: true });
+            } catch (e) {}
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            isTabFocused = document.visibilityState === "visible";
+            if (isTabFocused) {
+                clearUnreadForCurrentRoom();
+            }
+            syncAutomaticPresence(false);
+        });
+
+        window.addEventListener("focus", () => {
+            isTabFocused = true;
+            clearUnreadForCurrentRoom();
+            syncAutomaticPresence(false);
+        });
+
+        window.addEventListener("blur", () => {
+            isTabFocused = false;
+            syncAutomaticPresence(false);
+        });
+
+        window.addEventListener("beforeunload", () => {
+            syncAutomaticPresence(true);
+        });
 
         // =========================================================
         // SERVERS & CHANNELS RENDERING + MANAGEMENT
@@ -731,6 +1059,12 @@
                 const isOwner = currentUser && srv.ownerUid === currentUser.uid;
                 const iconText = srv.icon || (srv.name || "S").slice(0, 2).toUpperCase();
 
+                let serverUnreadPings = 0;
+                (srv.channels || []).forEach(ch => {
+                    const rk = computeStorageRoomKey(srv.id, ch.id);
+                    serverUnreadPings += (unreadChannelPings.get(rk) || 0);
+                });
+
                 const btn = document.createElement("button");
                 btn.type = "button";
                 btn.className = `w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-left group transition-all ${
@@ -751,9 +1085,12 @@
                         <span class="text-xs font-semibold truncate">${escapeHtml(srv.name)}</span>
                         ${srv.verified ? `<span class="text-[9px] text-emerald-400 shrink-0" title="Verified Server">✓</span>` : ""}
                     </div>
-                    <span class="text-[10px] text-zinc-400 shrink-0">
-                        ${srv.id === GENERAL_SERVER_ID ? "PINNED" : isOwner ? "OWNER" : ""}
-                    </span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        ${serverUnreadPings > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-black">${serverUnreadPings}</span>` : ""}
+                        <span class="text-[10px] text-zinc-400">
+                            ${srv.id === GENERAL_SERVER_ID ? "PINNED" : isOwner ? "OWNER" : ""}
+                        </span>
+                    </div>
                 `;
 
                 btn.addEventListener("click", () => {
@@ -787,6 +1124,8 @@
                 : [{ id: "general", name: "general", desc: "" }];
 
             channels.forEach(ch => {
+                const roomKey = computeStorageRoomKey(srv.id, ch.id);
+                const pingCount = unreadChannelPings.get(roomKey) || 0;
                 const isSelected =
                     activeRoom.mode === "channel" &&
                     activeRoom.serverId === srv.id &&
@@ -805,7 +1144,11 @@
                         <span class="${isSelected ? "text-pink-400" : "text-zinc-400"} font-bold text-sm">#</span>
                         <span class="truncate">${escapeHtml(ch.name)}</span>
                     </span>
-                    ${isSelected ? `<span class="w-1.5 h-1.5 rounded-full bg-pink-400 shrink-0"></span>` : ""}
+                    ${pingCount > 0
+                        ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-black shrink-0">@${pingCount}</span>`
+                        : isSelected
+                            ? `<span class="w-1.5 h-1.5 rounded-full bg-pink-400 shrink-0"></span>`
+                            : ""}
                 `;
 
                 btn.addEventListener("click", () => {
@@ -837,6 +1180,8 @@
                 targetUser: null
             };
 
+            unreadChannelPings.delete(roomKey);
+
             roomHeaderSymbol.textContent = "#";
             activeChannelTitle.textContent = chObj.name;
             activeChannelDesc.textContent = chObj.desc || `${srv.name} • #${chObj.name}`;
@@ -866,6 +1211,7 @@
             };
 
             activeDmPartners.set(userObj.uid, userObj);
+            unreadDmCounts.delete(userObj.uid);
 
             roomHeaderSymbol.textContent = "@";
             activeChannelTitle.textContent = userObj.displayName || "Direct Message";
@@ -876,6 +1222,7 @@
             renderServersList();
             renderLeftServerChannels();
             renderLeftActiveDms();
+            renderDirectoryLists();
             renderRoomMessages();
         }
 
@@ -932,7 +1279,6 @@
                         }
                     });
 
-                    // Ensure active server still exists (in case owner deleted it)
                     if (activeServerId !== GENERAL_SERVER_ID && !customServersMap.has(activeServerId)) {
                         activeServerId = GENERAL_SERVER_ID;
                         if (activeRoom.mode === "channel") {
@@ -944,7 +1290,6 @@
                     renderServersList();
                     renderLeftServerChannels();
 
-                    // Refresh header if currently viewing a channel in the updated server
                     if (activeRoom.mode === "channel") {
                         const srv = getActiveServerObject();
                         const chObj = (srv.channels || []).find(c => c.id === activeRoom.channelId);
@@ -955,8 +1300,7 @@
                         }
                     }
                 },
-                (err) => {
-                    console.warn("Servers listener fallback:", err.message);
+                () => {
                     renderServersList();
                     renderLeftServerChannels();
                 }
@@ -1029,7 +1373,7 @@
             }
         });
 
-        // Server Settings & Channel Management Modal (Owner-Only or Admin for GENERAL)
+        // Server Settings & Channel Management Modal
         const serverSettingsModal = document.getElementById("serverSettingsModal");
 
         function openServerSettingsModal(focusAddChannel = false) {
@@ -1212,34 +1556,6 @@
             return collection(db, "artifacts", appId, "public", "data", "users_directory");
         }
 
-        async function updateMyPresence() {
-            if (!currentUser) return;
-            try {
-                await setDoc(doc(db, "artifacts", appId, "public", "data", "users_directory", currentUser.uid), {
-                    uid: currentUser.uid,
-                    displayName: currentDisplayName,
-                    email: currentUser.email || "",
-                    photoURL: currentUser.photoURL || "",
-                    isAdmin: currentIsAdmin,
-                    isDeveloper: currentIsDeveloper,
-                    chatStatus: currentStatus,
-                    lastSeenMs: Date.now()
-                }, { merge: true });
-            } catch (e) {
-                console.warn("Directory presence heartbeat skipped:", e.message);
-            }
-        }
-
-        document.getElementById("myStatusSelect")?.addEventListener("change", (e) => {
-            currentStatus = e.target.value;
-            const dot = document.getElementById("myAvatarStatusDot");
-            if (dot) {
-                dot.className = `absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${getStatusDotClass(currentStatus)} border-2 border-black`;
-            }
-            updateMyPresence();
-            showChatToast(`Status set to ${currentStatus.toUpperCase()}`);
-        });
-
         function subscribeAllDirectoryUsers() {
             if (unsubscribeUsersDir) unsubscribeUsersDir();
             if (!currentUser) return;
@@ -1257,8 +1573,9 @@
 
                         const lastActive = Math.max(data.lastSeenMs || 0, data.lastLoginMs || 0);
                         const isRecentlyActive = (now - lastActive) < 300000; // 5 minutes
-                        const computedStatus = isRecentlyActive
-                            ? (data.chatStatus || "online")
+                        const rawStatus = data.chatStatus || "online";
+                        const computedStatus = isRecentlyActive && rawStatus !== "offline"
+                            ? rawStatus
                             : "offline";
 
                         list.push({
@@ -1276,6 +1593,7 @@
                     list.sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
                     directoryUsers = list;
                     renderDirectoryLists();
+                    renderLeftActiveDms();
                 },
                 (err) => {
                     console.error("Failed to load users_directory:", err);
@@ -1285,7 +1603,6 @@
 
         function getStatusDotClass(status) {
             if (status === "idle") return "bg-amber-400";
-            if (status === "dnd") return "bg-rose-500";
             if (status === "online") return "bg-emerald-400";
             return "bg-zinc-500";
         }
@@ -1293,7 +1610,8 @@
         function renderUserDirectoryRow(user) {
             const isSelectedDm = activeRoom.mode === "dm" && activeRoom.targetUser?.uid === user.uid;
             const initials = (user.displayName || "U").slice(0, 2).toUpperCase();
-            const isOnline = user.status && user.status !== "offline";
+            const isOnlineOrIdle = user.status && user.status !== "offline";
+            const unreadCount = unreadDmCounts.get(user.uid) || 0;
 
             const row = document.createElement("div");
             row.className = `group flex items-center justify-between px-2 py-1.5 rounded-lg cursor-pointer transition-colors ${
@@ -1309,24 +1627,28 @@
             row.innerHTML = `
                 <div class="flex items-center gap-2.5 min-w-0 flex-1">
                     <div class="relative shrink-0">
-                        <div class="w-8 h-8 rounded-lg bg-pink-500/25 border border-white/15 flex items-center justify-center overflow-hidden ${!isOnline ? "opacity-65" : ""}">
+                        <div class="w-8 h-8 rounded-lg bg-pink-500/25 border border-white/15 flex items-center justify-center overflow-hidden ${!isOnlineOrIdle ? "opacity-65" : ""}">
                             ${avatarContent}
                         </div>
-                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${getStatusDotClass(user.status)} border-2 border-black"></span>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${getStatusDotClass(user.status)} border-2 border-black" title="${escapeHtml(user.status)}"></span>
                     </div>
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1">
-                            <span class="text-xs font-semibold truncate ${isOnline ? "text-zinc-100" : "text-zinc-400"}">
+                            <span class="text-xs font-semibold truncate ${isOnlineOrIdle ? "text-zinc-100" : "text-zinc-400"}">
                                 ${escapeHtml(user.displayName)}
                             </span>
                             ${user.isAdmin ? `<span class="text-[10px] text-amber-400" title="Admin">🔥</span>` : ""}
                             ${user.isDeveloper ? `<span class="text-[10px] text-pink-400" title="Developer">⚡</span>` : ""}
                         </div>
+                        ${user.status === "idle" ? `<div class="text-[9px] text-amber-400/80 leading-none">Idle</div>` : ""}
                     </div>
                 </div>
-                <button type="button" class="user-more-btn p-1 rounded border border-white/10 bg-white/[0.04] hover:bg-white/[0.14] text-zinc-400 hover:text-white text-[11px] leading-none shrink-0" title="User Options">
-                    ⋮
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    ${unreadCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-pink-500 text-white text-[9px] font-black shadow-[0_0_8px_rgba(244,114,182,0.8)]">${unreadCount}</span>` : ""}
+                    <button type="button" class="user-more-btn p-1 rounded border border-white/10 bg-white/[0.04] hover:bg-white/[0.14] text-zinc-400 hover:text-white text-[11px] leading-none" title="User Options">
+                        ⋮
+                    </button>
+                </div>
             `;
 
             row.addEventListener("click", (e) => {
@@ -1346,12 +1668,12 @@
         function renderDirectoryLists() {
             const filterQuery = (document.getElementById("dmSidebarSearchInput")?.value || "").trim().toLowerCase();
 
-            // Exclude current user from DM list; only real users from users_directory
             const otherUsers = directoryUsers.filter(u =>
                 (!currentUser || u.uid !== currentUser.uid) &&
                 (!filterQuery || (u.displayName || "").toLowerCase().includes(filterQuery) || (u.email || "").toLowerCase().includes(filterQuery))
             );
 
+            // ONLINE includes both active "online" and tab-away "idle" users
             const onlineUsers = otherUsers.filter(u => u.status && u.status !== "offline");
             const offlineUsers = otherUsers.filter(u => !u.status || u.status === "offline");
 
@@ -1393,17 +1715,21 @@
                 const isSelected = activeRoom.mode === "dm" && activeRoom.targetUser?.uid === user.uid;
                 const liveMatch = directoryUsers.find(u => u.uid === user.uid);
                 const status = liveMatch?.status || user.status || "offline";
+                const unreadCount = unreadDmCounts.get(user.uid) || 0;
 
                 const btn = document.createElement("button");
                 btn.type = "button";
-                btn.className = `w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                btn.className = `w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                     isSelected
                         ? "bg-pink-500/20 border border-pink-400/40 text-white"
                         : "text-zinc-300 hover:text-white hover:bg-white/[0.06] border border-transparent"
                 }`;
                 btn.innerHTML = `
-                    <span class="w-2 h-2 rounded-full ${getStatusDotClass(status)} shrink-0"></span>
-                    <span class="truncate">@ ${escapeHtml(liveMatch?.displayName || user.displayName)}</span>
+                    <span class="flex items-center gap-2 min-w-0">
+                        <span class="w-2 h-2 rounded-full ${getStatusDotClass(status)} shrink-0"></span>
+                        <span class="truncate">@ ${escapeHtml(liveMatch?.displayName || user.displayName)}</span>
+                    </span>
+                    ${unreadCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-pink-500 text-white text-[9px] font-black shrink-0">${unreadCount}</span>` : ""}
                 `;
                 btn.addEventListener("click", () => switchToDirectMessage(liveMatch || user));
                 container.appendChild(btn);
@@ -1415,7 +1741,7 @@
         function openUserContextMenu(event, user) {
             contextMenuTargetUser = user;
             const rect = event.currentTarget.getBoundingClientRect();
-            userActionMenu.style.top = `${Math.min(window.innerHeight - 95, rect.bottom + 4)}px`;
+            userActionMenu.style.top = `${Math.min(window.innerHeight - 115, rect.bottom + 4)}px`;
             userActionMenu.style.left = `${Math.max(12, rect.right - 176)}px`;
             userActionMenu.classList.remove("hidden");
         }
@@ -1433,8 +1759,20 @@
             }
         });
 
+        document.getElementById("ctxCopyUidBtn")?.addEventListener("click", () => {
+            if (contextMenuTargetUser?.uid) {
+                const ta = document.createElement("textarea");
+                ta.value = contextMenuTargetUser.uid;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand("copy");
+                document.body.removeChild(ta);
+                showChatToast("Copied User ID");
+            }
+        });
+
         // =========================================================
-        // TOP BAR GLOBAL SEARCH ("Search... users")
+        // TOP BAR GLOBAL SEARCH ("Search... users or channels")
         // =========================================================
         const globalUserSearchInput = document.getElementById("globalUserSearchInput");
         const globalSearchDropdown = document.getElementById("globalSearchDropdown");
@@ -1459,10 +1797,19 @@
                 ((u.displayName || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q))
             );
 
+            const matchedChannels = [];
+            getAllServersOrdered().forEach(srv => {
+                (srv.channels || []).forEach(ch => {
+                    if (ch.name.toLowerCase().includes(q) || srv.name.toLowerCase().includes(q)) {
+                        matchedChannels.push({ srv, ch });
+                    }
+                });
+            });
+
             globalSearchResults.innerHTML = "";
 
-            if (matchedUsers.length === 0) {
-                globalSearchResults.innerHTML = `<div class="px-3 py-2 text-xs text-zinc-400">No registered users match "${escapeHtml(q)}".</div>`;
+            if (matchedUsers.length === 0 && matchedChannels.length === 0) {
+                globalSearchResults.innerHTML = `<div class="px-3 py-2 text-xs text-zinc-400">No users or channels match "${escapeHtml(q)}".</div>`;
             } else {
                 matchedUsers.forEach(u => {
                     const item = document.createElement("button");
@@ -1482,6 +1829,25 @@
                     });
                     globalSearchResults.appendChild(item);
                 });
+
+                matchedChannels.forEach(({ srv, ch }) => {
+                    const item = document.createElement("button");
+                    item.type = "button";
+                    item.className = "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-white/[0.08] text-left text-xs";
+                    item.innerHTML = `
+                        <span class="flex items-center gap-2 font-semibold text-white">
+                            <span class="text-pink-400 font-bold">#</span>
+                            ${escapeHtml(ch.name)}
+                        </span>
+                        <span class="text-[10px] text-zinc-400">${escapeHtml(srv.name)}</span>
+                    `;
+                    item.addEventListener("click", () => {
+                        switchToServerChannel(srv.id, ch.id);
+                        globalUserSearchInput.value = "";
+                        globalSearchDropdown.classList.add("hidden");
+                    });
+                    globalSearchResults.appendChild(item);
+                });
             }
 
             globalSearchDropdown.classList.remove("hidden");
@@ -1494,7 +1860,7 @@
         });
 
         // =========================================================
-        // FIRESTORE REALTIME MESSAGES
+        // FIRESTORE REALTIME MESSAGES + 30-MINUTE STACKING RENDERER
         // =========================================================
         function getMessagesCollectionRef() {
             return collection(db, "artifacts", appId, "public", "data", "chat_messages");
@@ -1537,6 +1903,7 @@
                                     });
                                 }
                             }
+                            triggerDeviceAlertForMessage(m);
                         });
                         renderLeftActiveDms();
                     }
@@ -1557,11 +1924,29 @@
             );
         }
 
+        function getMessageMillis(msg) {
+            return msg.createdAtMs || (msg.createdAt?.toMillis ? msg.createdAt.toMillis() : 0);
+        }
+
         function formatTimestamp(msg) {
-            const ms = msg.createdAtMs || (msg.createdAt?.toMillis ? msg.createdAt.toMillis() : null);
+            const ms = getMessageMillis(msg);
             if (!ms) return "Just now";
             const d = new Date(ms);
             return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        }
+
+        function formatShortTime(msg) {
+            const ms = getMessageMillis(msg);
+            if (!ms) return "";
+            const d = new Date(ms);
+            return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "");
+        }
+
+        function formatMessageTextWithMentions(rawText) {
+            const escaped = escapeHtml(rawText);
+            return escaped.replace(/(^|\s)(@[a-zA-Z0-9_.-]+)/g, (match, prefix, mention) => {
+                return `${prefix}<span class="px-1 py-0.2 rounded bg-pink-500/25 text-pink-200 font-semibold">${mention}</span>`;
+            });
         }
 
         function renderRoomMessages() {
@@ -1593,32 +1978,35 @@
             messagesContainer.innerHTML = "";
             const fragment = document.createDocumentFragment();
 
-            roomMsgs.forEach(msg => {
+            roomMsgs.forEach((msg, idx) => {
+                const prevMsg = idx > 0 ? roomMsgs[idx - 1] : null;
+                const msgMs = getMessageMillis(msg);
+                const prevMs = prevMsg ? getMessageMillis(prevMsg) : 0;
+
+                // Discord/Magma 30-minute message stacking:
+                // Stack when same user AND time gap <= 30 minutes (1,800,000 ms)
+                const isSameUser = Boolean(prevMsg && prevMsg.uid && msg.uid && prevMsg.uid === msg.uid);
+                const isWithin30Mins = Boolean(prevMsg && msgMs && prevMs && (msgMs - prevMs) <= STACK_WINDOW_MS);
+                const isStacked = isSameUser && isWithin30Mins;
+
                 const isOwn = currentUser && msg.uid === currentUser.uid;
                 const msgIsAdmin = Boolean(msg.isAdmin) || isAdminEmail(msg.email);
                 const canDelete = isOwn || currentIsAdmin;
 
                 const row = document.createElement("div");
-                row.className = "group flex items-start gap-3 py-1.5 px-2.5 rounded-lg hover:bg-white/[0.04] transition-colors";
-
-                const initials = (msg.displayName || "U").slice(0, 2).toUpperCase();
-                const avatarHtml = msg.photoURL
-                    ? `<img src="${escapeHtml(msg.photoURL)}" alt="" class="w-full h-full object-cover" />`
-                    : escapeHtml(initials);
-
-                const adminBadgeHtml = msgIsAdmin
-                    ? `<span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300">★ Admin</span>`
-                    : "";
+                row.className = isStacked
+                    ? "group flex items-start gap-3 py-0.5 px-2.5 rounded-lg hover:bg-white/[0.04] transition-colors"
+                    : `group flex items-start gap-3 ${idx === 0 ? "pt-0.5" : "mt-3 pt-1"} pb-0.5 px-2.5 rounded-lg hover:bg-white/[0.04] transition-colors`;
 
                 const deleteBtnHtml = canDelete
-                    ? `<button type="button" data-delete-id="${escapeHtml(msg.id)}" title="Delete message" class="opacity-0 group-hover:opacity-100 text-[11px] text-zinc-400 hover:text-rose-400 px-1.5 transition-opacity">✕</button>`
+                    ? `<button type="button" data-delete-id="${escapeHtml(msg.id)}" title="Delete message" class="opacity-0 group-hover:opacity-100 text-[11px] text-zinc-400 hover:text-rose-400 px-1.5 transition-opacity shrink-0">✕</button>`
                     : "";
 
                 let bodyContentHtml = "";
 
                 if (msg.type === "html_code" && msg.htmlCode) {
                     bodyContentHtml = `
-                        <div class="mt-1.5 inline-block border border-pink-500/40 bg-black rounded-lg overflow-hidden">
+                        <div class="${isStacked ? "my-0.5" : "mt-1.5"} inline-block border border-pink-500/40 bg-black rounded-lg overflow-hidden">
                             <div class="px-2.5 py-1 bg-zinc-900 border-b border-white/10 flex items-center justify-between text-[9px] font-mono text-pink-300">
                                 <span>HTML LIVE PREVIEW</span>
                             </div>
@@ -1631,7 +2019,7 @@
                     `;
                 } else if (msg.type === "gif" && msg.gifUrl) {
                     bodyContentHtml = `
-                        <div class="mt-1.5 inline-block">
+                        <div class="${isStacked ? "my-0.5" : "mt-1.5"} inline-block">
                             <img src="${escapeHtml(msg.gifUrl)}" alt="KLIPY GIF" loading="lazy" class="max-w-[230px] max-h-44 rounded-lg border border-white/10 object-contain" />
                             ${msg.isAd ? `<div class="text-[9px] text-zinc-400 mt-0.5">Sponsored • KLIPY</div>` : ""}
                         </div>
@@ -1652,7 +2040,7 @@
                     }
 
                     bodyContentHtml = `
-                        <div class="mt-1.5">
+                        <div class="${isStacked ? "my-0.5" : "mt-1.5"}">
                             ${mediaPreview}
                             <div class="inline-flex items-center gap-2.5 px-3 py-2 rounded-lg bg-black/50 border border-white/10">
                                 <span class="text-xs font-bold text-pink-300">FILE</span>
@@ -1666,28 +2054,53 @@
                     `;
                 } else {
                     bodyContentHtml = `
-                        <p class="selectable-text text-xs sm:text-sm text-zinc-100 mt-0.5 break-words leading-snug whitespace-pre-wrap">${escapeHtml(msg.text)}</p>
+                        <p class="selectable-text text-xs sm:text-sm text-zinc-100 ${isStacked ? "" : "mt-0.5"} break-words leading-snug whitespace-pre-wrap">${formatMessageTextWithMentions(msg.text)}</p>
                     `;
                 }
 
-                row.innerHTML = `
-                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-pink-500/35 to-rose-500/25 border border-pink-400/40 flex items-center justify-center text-xs font-bold text-pink-200 shrink-0 overflow-hidden mt-0.5">
-                        ${avatarHtml}
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-xs sm:text-sm font-bold ${msgIsAdmin ? "text-amber-300" : isOwn ? "text-pink-300" : "text-white"}">
-                                    ${escapeHtml(msg.displayName || "Player")}
-                                </span>
-                                ${adminBadgeHtml}
-                                <span class="text-[10px] text-zinc-400">${formatTimestamp(msg)}</span>
-                            </div>
+                if (isStacked) {
+                    // Stacked row: No PFP or username; compact hover timestamp in the 36px left gutter
+                    row.innerHTML = `
+                        <div class="w-9 shrink-0 flex items-center justify-end pr-0.5 pt-0.5 select-none">
+                            <span class="opacity-0 group-hover:opacity-100 text-[9px] text-zinc-500 font-mono transition-opacity">
+                                ${escapeHtml(formatShortTime(msg))}
+                            </span>
+                        </div>
+                        <div class="min-w-0 flex-1 flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">${bodyContentHtml}</div>
                             ${deleteBtnHtml}
                         </div>
-                        ${bodyContentHtml}
-                    </div>
-                `;
+                    `;
+                } else {
+                    // Full header row with avatar, username, badge, and timestamp
+                    const initials = (msg.displayName || "U").slice(0, 2).toUpperCase();
+                    const avatarHtml = msg.photoURL
+                        ? `<img src="${escapeHtml(msg.photoURL)}" alt="" class="w-full h-full object-cover" />`
+                        : escapeHtml(initials);
+
+                    const adminBadgeHtml = msgIsAdmin
+                        ? `<span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300">★ Admin</span>`
+                        : "";
+
+                    row.innerHTML = `
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-pink-500/35 to-rose-500/25 border border-pink-400/40 flex items-center justify-center text-xs font-bold text-pink-200 shrink-0 overflow-hidden mt-0.5">
+                            ${avatarHtml}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs sm:text-sm font-bold ${msgIsAdmin ? "text-amber-300" : isOwn ? "text-pink-300" : "text-white"}">
+                                        ${escapeHtml(msg.displayName || "Player")}
+                                    </span>
+                                    ${adminBadgeHtml}
+                                    <span class="text-[10px] text-zinc-400">${formatTimestamp(msg)}</span>
+                                </div>
+                                ${deleteBtnHtml}
+                            </div>
+                            ${bodyContentHtml}
+                        </div>
+                    `;
+                }
 
                 const delBtn = row.querySelector("[data-delete-id]");
                 if (delBtn) {
@@ -1994,6 +2407,7 @@
                 return;
             }
 
+            sessionStartMs = Date.now();
             signedOutNotice.classList.add("hidden");
             messageForm.classList.remove("hidden");
 
@@ -2029,7 +2443,6 @@
             currentDisplayName = profileData.displayName || user.displayName || (user.email ? user.email.split("@")[0] : "Player");
 
             document.getElementById("sidebarUsername").textContent = currentDisplayName;
-            document.getElementById("sidebarEmail").textContent = user.email || "Signed in";
 
             const avatarEl = document.getElementById("sidebarAvatar");
             if (user.photoURL) {
@@ -2048,9 +2461,10 @@
             renderServersList();
             renderLeftServerChannels();
 
-            await updateMyPresence();
+            isTabFocused = document.visibilityState === "visible" && document.hasFocus();
+            await syncAutomaticPresence(false);
             clearInterval(presenceHeartbeat);
-            presenceHeartbeat = setInterval(updateMyPresence, 45000);
+            presenceHeartbeat = setInterval(() => syncAutomaticPresence(false), 45000);
 
             subscribeAllDirectoryUsers();
             subscribeToServers();
@@ -2074,7 +2488,7 @@
             }
         } catch (e) {}
 
-        // Render initial GENERAL server & channels immediately while auth resolves
+        updateNotificationButtonUI();
         renderServersList();
         renderLeftServerChannels();
 
