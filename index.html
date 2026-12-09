@@ -217,7 +217,7 @@
         <section id="section-browse" data-github-path="Pages/Browser.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
         <section id="section-modboard" data-github-path="Pages/ModBoard.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
         <section id="section-devboard" data-github-path="Pages/developer/Dashboard.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
-        <div id="customAppsSectionsContainer" class="contents"></div>
+        <div id="customAppsSectionsContainer" class="hidden w-full h-full"></div>
     </main>
 
     <!-- Broadcast Update Log Modal (Shown to users when enabled in ModBoard) -->
@@ -498,6 +498,7 @@
             if (!repoPath) return;
 
             const isDev = sectionKey === "devboard";
+            const isChat = sectionKey === "chat";
             const spinnerBorder = isDev ? "border-blue-500/30 border-t-blue-400" : "border-pink-500/30 border-t-pink-400";
 
             sectionEl.innerHTML = `
@@ -513,7 +514,12 @@
                 const iframe = document.createElement('iframe');
                 iframe.className = "w-full h-full border-0 bg-transparent";
                 iframe.setAttribute("allowfullscreen", "true");
-                iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals");
+                iframe.setAttribute(
+                    "sandbox",
+                    isChat
+                        ? "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals"
+                        : "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-popups allow-popups-to-escape-sandbox"
+                );
                 iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera");
 
                 sectionEl.innerHTML = "";
@@ -521,9 +527,9 @@
 
                 const doc = iframe.contentDocument || iframe.contentWindow.document;
                 doc.open();
-                doc.write(injectShieldIntoHtml(rawHtml));
+                doc.write(injectShieldIntoHtml(rawHtml, { blockPopups: isChat }));
                 doc.close();
-                attachSecurityShield(doc);
+                attachSecurityShield(doc, { blockPopups: isChat });
 
                 loadedRemoteSections.add(sectionKey);
                 setTimeout(broadcastSessionToFrames, 150);
@@ -618,11 +624,10 @@
 
             const viewportH = window.innerHeight || 720;
             const isSmall = window.innerWidth < 640;
-            const buttonPitch = isSmall ? 34 : 40; // 28px/32px button + 6px/8px gap
+            const buttonPitch = isSmall ? 34 : 40;
             const adminVisible = !document.getElementById("navModBoardBtn")?.classList.contains("hidden");
             const devVisible = !document.getElementById("navDevBoardBtn")?.classList.contains("hidden");
 
-            // Reserve space for: 7 base top buttons + 2 bottom buttons + padding + role buttons + 1 folder button
             const reservedButtons = 9 + (adminVisible ? 1 : 0) + (devVisible ? 1 : 0) + 1;
             const verticalPadding = 36;
             const availableForCustom = viewportH - verticalPadding - (reservedButtons * buttonPitch);
@@ -706,7 +711,6 @@
                 }
             });
 
-            // Split apps into direct sidebar slots vs overflow folder
             const maxSlots = getMaxVisibleCustomAppSlots();
             const needsFolder = validApps.length > maxSlots;
             const directApps = needsFolder ? validApps.slice(0, maxSlots) : validApps;
@@ -798,7 +802,7 @@
             const iframe = document.createElement("iframe");
             iframe.className = "w-full h-full border-0 bg-transparent";
             iframe.setAttribute("allowfullscreen", "true");
-            iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals");
+            iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-popups allow-popups-to-escape-sandbox");
             iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera");
 
             secEl.innerHTML = "";
@@ -806,9 +810,9 @@
 
             const doc = iframe.contentDocument || iframe.contentWindow.document;
             doc.open();
-            doc.write(injectShieldIntoHtml(appItem.code || ""));
+            doc.write(injectShieldIntoHtml(appItem.code || "", { blockPopups: false }));
             doc.close();
-            attachSecurityShield(doc);
+            attachSecurityShield(doc, { blockPopups: false });
             secEl.dataset.loaded = "true";
             setTimeout(broadcastSessionToFrames, 150);
         }
@@ -972,13 +976,16 @@
             });
         };
 
-        function attachSecurityShield(targetDoc) {
+        function attachSecurityShield(targetDoc, options = {}) {
             if (!targetDoc || targetDoc.__justiceShieldAttached) return;
             targetDoc.__justiceShieldAttached = true;
+            const blockPopups = Boolean(options.blockPopups);
             try {
                 const win = targetDoc.defaultView;
                 if (win) {
-                    win.open = function() { return null; };
+                    if (blockPopups) {
+                        win.open = function() { return null; };
+                    }
                     win.__applyJusticeChildBan = function(isBanned, reasonText) {
                         let overlay = targetDoc.getElementById("justice-child-ban-lockout");
                         if (!isBanned) {
@@ -1007,9 +1014,13 @@
             } catch (e) {}
         }
 
-        function injectShieldIntoHtml(rawHtml) {
+        function injectShieldIntoHtml(rawHtml, options = {}) {
+            const blockPopups = Boolean(options.blockPopups);
+            const popupGuardCode = blockPopups
+                ? `window.open = function() { return null; };`
+                : ``;
             const shieldSnippet = `<script>
-                window.open = function() { return null; };
+                ${popupGuardCode}
                 window.addEventListener("message", function(ev) {
                     if (ev.data && ev.data.type === "JUSTICE_MODERATION_STATE" && ev.data.moderation) {
                         if (typeof window.__applyJusticeChildBan === "function") {
@@ -1033,10 +1044,10 @@
             openedChildWindows.add(gameWin);
             const gDoc = gameWin.document;
             gDoc.open();
-            gDoc.write(injectShieldIntoHtml(rawHtml));
+            gDoc.write(injectShieldIntoHtml(rawHtml, { blockPopups: false }));
             gDoc.close();
             try { gDoc.title = title || "JUSTICE+ Game"; } catch (e) {}
-            attachSecurityShield(gDoc);
+            attachSecurityShield(gDoc, { blockPopups: false });
             setTimeout(() => window.syncChildWindowsModerationState(), 150);
         }
 
@@ -1147,6 +1158,12 @@
             getAllPageSections().forEach(sec => {
                 sec.classList.toggle("hidden", sec.id !== targetId);
             });
+
+            const customContainer = document.getElementById("customAppsSectionsContainer");
+            if (customContainer) {
+                customContainer.classList.toggle("hidden", !targetSec.classList.contains("custom-app-section"));
+            }
+
             setActiveNavButton(sectionKey);
 
             if (sectionKey === "play" && !gamesLoaded) {
@@ -1256,6 +1273,11 @@
                 broadcastSessionToFrames();
                 if (typeof window.syncChildWindowsModerationState === "function") {
                     window.syncChildWindowsModerationState();
+                }
+            } else if (event.data && event.data.type === 'JUSTICE_OPEN_VERIFIED_LINK') {
+                const targetUrl = String(event.data.url || "").trim();
+                if (/^https?:\/\//i.test(targetUrl)) {
+                    window.open(targetUrl, "_blank", "noopener,noreferrer");
                 }
             } else if (event.data && event.data.type === 'JUSTICE_BROWSER_CHANGED') {
                 document.querySelectorAll('iframe').forEach(frame => {
