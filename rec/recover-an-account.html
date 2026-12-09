@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            primaryBtn: '#dc2626',
+            primaryBtnHover: '#b91c1c',
+            primaryBtnActive: '#991b1b',
+            inputBorder: '#e2e8f0',
+          },
+          keyframes: {
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%, 60%': { transform: 'translateX(-6px)' },
+              '40%, 80%': { transform: 'translateX(6px)' },
+            },
+            fadeSlideIn: {
+              '0%': { opacity: '0', transform: 'translateY(6px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          },
+          animation: {
+            shake: 'shake 0.35s ease-in-out',
+            fadeSlideIn: 'fadeSlideIn 0.25s ease-out forwards',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html,
+    body {
+      background: transparent !important;
+      background-color: transparent !important;
+    }
+  </style>
+</head>
+<body class="bg-transparent min-h-screen flex items-center justify-center p-4 font-sans antialiased text-gray-800 selection:bg-primaryBtn selection:text-white">
+
+  <!-- Main Centered Container (Transparent background, floating minimal controls) -->
+  <main class="w-full max-w-[360px] bg-transparent">
+
+    <!-- Brand / Portal Heading -->
+    <header class="text-center mb-[14px]">
+      <h1 class="text-[22px] font-bold tracking-tight text-[#1e293b] leading-tight">
+        Justice <span class="text-primaryBtn">Recovery</span>
+      </h1>
+    </header>
+
+    <!-- STEP 0: SESSION CHECK LOADING -->
+    <section id="step-loading" class="flex items-center justify-center gap-2.5 py-4 text-xs font-medium text-[#64748b]" aria-label="Checking session">
+      <span class="w-4 h-4 rounded-full border-2 border-red-200 border-t-primaryBtn animate-spin"></span>
+      <span>Checking session...</span>
+    </section>
+
+    <!-- STEP 1: EMAIL / USERNAME VIEW -->
+    <section id="step-username" class="hidden" aria-label="Email step">
+      <form id="username-form" novalidate class="flex flex-col">
+        <!-- Email / Username Input -->
+        <div class="relative">
+          <label for="username-input" class="sr-only">Email</label>
+          <input
+            id="username-input"
+            type="email"
+            name="email"
+            autocomplete="email"
+            placeholder="Email"
+            autofocus
+            class="w-full h-[44px] bg-white border border-inputBorder rounded-[4px] px-3.5 text-[15px] text-[#333333] placeholder-[#64748b] shadow-sm focus:outline-none focus:border-primaryBtn focus:ring-2 focus:ring-primaryBtn/20 transition-all"
+          />
+        </div>
+
+        <!-- Inline Error Message (Hidden by default) -->
+        <p id="username-error" role="alert" class="hidden text-red-600 text-xs font-medium mt-1.5 pl-0.5">
+          Please enter a valid email address.
+        </p>
+
+        <!-- Compact Red Go Button -->
+        <button
+          type="submit"
+          class="relative mt-3.5 w-full h-[38px] bg-primaryBtn hover:bg-primaryBtnHover active:bg-primaryBtnActive text-white font-semibold text-[15px] tracking-wide rounded-[4px] flex items-center justify-center shadow-sm transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primaryBtn"
+        >
+          <span>Go</span>
+          <!-- Right-pointing crisp white chevron -->
+          <svg
+            class="w-4 h-4 text-white absolute right-3.5 pointer-events-none"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <!-- Subtle Sign-In / Create Account Mode Toggle -->
+        <div class="flex items-center justify-between mt-2.5 px-0.5 text-[11px] text-[#64748b]">
+          <span id="auth-mode-label" class="font-medium">JUSTICE+ Sign In</span>
+          <button
+            type="button"
+            id="toggle-mode-btn"
+            class="text-primaryBtn hover:underline font-medium cursor-pointer focus:outline-none"
+          >
+            Create account
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- STEP 2: PASSWORD VIEW (Identical look and layout) -->
+    <section id="step-password" class="hidden" aria-label="Password step">
+      <!-- Subtle user pill above the input with back option -->
+      <div class="flex items-center justify-between mb-2 px-0.5 text-xs text-[#64748b]">
+        <div class="flex items-center gap-1.5 truncate pr-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-primaryBtn shrink-0"></span>
+          <span class="truncate">
+            <span id="password-mode-prefix">Signing in as</span>
+            <strong id="display-username" class="font-semibold text-[#1e293b]"></strong>
+          </span>
+        </div>
+        <button
+          type="button"
+          id="change-user-btn"
+          class="text-primaryBtn hover:underline font-medium shrink-0 py-0.5 px-1.5 rounded hover:bg-red-500/10 transition-colors cursor-pointer"
+        >
+          Change
+        </button>
+      </div>
+
+      <form id="password-form" novalidate class="flex flex-col">
+        <!-- Password Input matching Email Input styling -->
+        <div class="relative">
+          <label for="password-input" class="sr-only">Password</label>
+          <input
+            id="password-input"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            placeholder="Password"
+            class="w-full h-[44px] bg-white border border-inputBorder rounded-[4px] pl-3.5 pr-10 text-[15px] text-[#333333] placeholder-[#64748b] shadow-sm focus:outline-none focus:border-primaryBtn focus:ring-2 focus:ring-primaryBtn/20 transition-all"
+          />
+          <!-- Show / Hide Password Toggle -->
+          <button
+            type="button"
+            id="toggle-password-btn"
+            aria-label="Show password"
+            class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#64748b] hover:text-primaryBtn rounded focus:outline-none focus:ring-2 focus:ring-primaryBtn/30 transition-colors cursor-pointer"
+          >
+            <!-- Eye Open Icon -->
+            <svg id="eye-open-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <!-- Eye Off Icon -->
+            <svg id="eye-off-icon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Inline Error Message -->
+        <p id="password-error" role="alert" class="hidden text-red-600 text-xs font-medium mt-1.5 pl-0.5">
+          Please enter your password.
+        </p>
+
+        <!-- Identical Compact Red Go Button -->
+        <button
+          type="submit"
+          id="password-submit-btn"
+          class="relative mt-3.5 w-full h-[38px] bg-primaryBtn hover:bg-primaryBtnHover active:bg-primaryBtnActive disabled:opacity-60 text-white font-semibold text-[15px] tracking-wide rounded-[4px] flex items-center justify-center shadow-sm transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primaryBtn"
+        >
+          <span id="password-submit-label">Go</span>
+          <!-- Right-pointing crisp white chevron -->
+          <svg
+            id="password-submit-chevron"
+            class="w-4 h-4 text-white absolute right-3.5 pointer-events-none"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- STEP 3: SIGNED IN CONFIRMATION & PROFILE VIEW -->
+    <section id="step-success" class="hidden" aria-label="Signed in confirmation">
+      <div class="bg-transparent py-1 text-center">
+        <!-- Floating White Profile Pill matching the crisp floating input aesthetic -->
+        <div class="w-full bg-white border border-inputBorder rounded-[4px] px-3.5 py-2.5 shadow-sm flex items-center gap-3 text-left">
+          <div id="profile-avatar-box" class="w-9 h-9 rounded-[4px] bg-red-50 border border-red-200 text-primaryBtn font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+            J+
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <p id="confirmed-display-name" class="text-[14px] font-semibold text-[#1e293b] truncate">Player</p>
+              <span id="confirmed-admin-badge" class="hidden text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">Admin</span>
+            </div>
+            <p id="confirmed-username" class="text-xs text-[#64748b] truncate"></p>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="sign-out-btn"
+        class="relative mt-3.5 w-full h-[38px] bg-primaryBtn hover:bg-primaryBtnHover active:bg-primaryBtnActive text-white font-semibold text-[15px] rounded-[4px] flex items-center justify-center shadow-sm transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primaryBtn"
+      >
+        <span>Sign Out</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Firebase v13.4.0 Modular Integration (JUSTICE+ Configuration & Session Bridge) -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      signOut,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      initializeFirestore,
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    // Admin allowlist from JUSTICE+ Account
+    const ADMIN_EMAILS = [
+      "bcarter9@students.wcpss.net",
+      "pointberry8@gmail.com",
+      "b633003649@gmail.com"
+    ].map(e => e.toLowerCase());
+
+    function isAdminEmail(email) {
+      return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
+    }
+
+    // JUSTICE+ Firebase Project Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
+      authDomain: "justice-58f2f.firebaseapp.com",
+      projectId: "justice-58f2f",
+      storageBucket: "justice-58f2f.firebasestorage.app",
+      messagingSenderId: "797966299171",
+      appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
+    };
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    let db;
+    try {
+      db = initializeFirestore(app, {
+        experimentalForceLongPolling: true,
+        useFetchStreams: false
+      });
+    } catch (e) {
+      db = getFirestore(app);
+    }
+
+    // Persistent Browser Cookie & LocalStorage Helpers (365-day session)
+    const AUTH_COOKIE_NAME = "justice_plus_session";
+    const AUTH_STORAGE_KEY = "justice_plus_session_backup";
+
+    function setSessionCookie(userPayload) {
+      try {
+        const maxAgeSeconds = 60 * 60 * 24 * 365;
+        const sessionData = {
+          uid: userPayload.uid,
+          email: userPayload.email || "",
+          displayName: userPayload.displayName || "Player",
+          photoURL: userPayload.photoURL || "",
+          bio: userPayload.bio || "",
+          role: userPayload.role || (userPayload.isAdmin ? "admin" : "user"),
+          isAdmin: Boolean(userPayload.isAdmin),
+          setupComplete: Boolean(userPayload.setupComplete),
+          provider: userPayload.provider || "Saved Cookie Session",
+          savedAt: Date.now()
+        };
+        const encoded = encodeURIComponent(JSON.stringify(sessionData));
+        const isHttps = window.location.protocol === "https:";
+        const isEmbedded = window.self !== window.top;
+        const cookieAttrs = (isHttps && isEmbedded)
+          ? `; SameSite=None; Secure`
+          : (isHttps ? `; SameSite=Lax; Secure` : `; SameSite=Lax`);
+
+        document.cookie = `${AUTH_COOKIE_NAME}=${encoded}; path=/; max-age=${maxAgeSeconds}${cookieAttrs}`;
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sessionData));
+      } catch (e) {}
+    }
+
+    function getSessionCookie() {
+      try {
+        const match = document.cookie.match(new RegExp("(?:^|; )" + AUTH_COOKIE_NAME + "=([^;]*)"));
+        if (match && match[1]) return JSON.parse(decodeURIComponent(match[1]));
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearSessionCookie() {
+      try {
+        const isHttps = window.location.protocol === "https:";
+        const isEmbedded = window.self !== window.top;
+        const cookieAttrs = (isHttps && isEmbedded)
+          ? `; SameSite=None; Secure`
+          : (isHttps ? `; SameSite=Lax; Secure` : `; SameSite=Lax`);
+        document.cookie = `${AUTH_COOKIE_NAME}=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT${cookieAttrs}`;
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    // Parent iFrame PostMessage Bridge
+    function notifyParentAuthSignedIn(profileObj) {
+      try {
+        window.parent.postMessage({
+          type: "JUSTICE_AUTH_STATE",
+          signedIn: true,
+          user: {
+            uid: profileObj.uid,
+            email: profileObj.email || "",
+            displayName: profileObj.displayName || "Player",
+            photoURL: profileObj.photoURL || "",
+            role: profileObj.role || (profileObj.isAdmin ? "admin" : "user"),
+            isAdmin: Boolean(profileObj.isAdmin),
+            setupComplete: Boolean(profileObj.setupComplete)
+          }
+        }, "*");
+      } catch (e) {}
+    }
+
+    function notifyParentAuthSignedOut() {
+      try {
+        window.parent.postMessage({
+          type: "JUSTICE_AUTH_STATE",
+          signedIn: false,
+          user: null
+        }, "*");
+      } catch (e) {}
+    }
+
+    function getUserProfileDocRef(uid) {
+      return doc(db, "artifacts", appId, "users", uid, "profile", "main");
+    }
+
+    // UI State & DOM Elements
+    let currentEmail = "";
+    let isSignUpMode = false;
+    let currentUser = null;
+    let currentProfileData = null;
+
+    const stepLoading = document.getElementById("step-loading");
+    const stepUsername = document.getElementById("step-username");
+    const stepPassword = document.getElementById("step-password");
+    const stepSuccess = document.getElementById("step-success");
+
+    const usernameForm = document.getElementById("username-form");
+    const usernameInput = document.getElementById("username-input");
+    const usernameError = document.getElementById("username-error");
+    const authModeLabel = document.getElementById("auth-mode-label");
+    const toggleModeBtn = document.getElementById("toggle-mode-btn");
+
+    const passwordForm = document.getElementById("password-form");
+    const passwordInput = document.getElementById("password-input");
+    const passwordError = document.getElementById("password-error");
+    const passwordModePrefix = document.getElementById("password-mode-prefix");
+    const displayUsername = document.getElementById("display-username");
+    const changeUserBtn = document.getElementById("change-user-btn");
+    const passwordSubmitBtn = document.getElementById("password-submit-btn");
+    const passwordSubmitLabel = document.getElementById("password-submit-label");
+
+    const togglePasswordBtn = document.getElementById("toggle-password-btn");
+    const eyeOpenIcon = document.getElementById("eye-open-icon");
+    const eyeOffIcon = document.getElementById("eye-off-icon");
+
+    const profileAvatarBox = document.getElementById("profile-avatar-box");
+    const confirmedDisplayName = document.getElementById("confirmed-display-name");
+    const confirmedAdminBadge = document.getElementById("confirmed-admin-badge");
+    const confirmedUsername = document.getElementById("confirmed-username");
+    const signOutBtn = document.getElementById("sign-out-btn");
+
+    function triggerError(inputEl, errorEl, message) {
+      if (message) errorEl.textContent = message;
+      errorEl.classList.remove("hidden");
+      inputEl.classList.add("border-red-500");
+      inputEl.classList.remove("animate-shake");
+      void inputEl.offsetWidth;
+      inputEl.classList.add("animate-shake");
+      inputEl.focus();
+    }
+
+    function clearError(inputEl, errorEl) {
+      errorEl.classList.add("hidden");
+      inputEl.classList.remove("border-red-500", "animate-shake");
+    }
+
+    function showStep(targetSection) {
+      [stepLoading, stepUsername, stepPassword, stepSuccess].forEach((section) => {
+        section.classList.add("hidden");
+        section.classList.remove("animate-fadeSlideIn");
+      });
+      targetSection.classList.remove("hidden");
+      void targetSection.offsetWidth;
+      targetSection.classList.add("animate-fadeSlideIn");
+    }
+
+    function formatFirebaseError(err) {
+      const code = err?.code || "";
+      switch (code) {
+        case "auth/invalid-email":
+          return "Please enter a valid email address.";
+        case "auth/user-not-found":
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+          return "Incorrect email or password.";
+        case "auth/email-already-in-use":
+          return "An account with this email already exists.";
+        case "auth/weak-password":
+          return "Password must be at least 6 characters.";
+        case "auth/too-many-requests":
+          return "Too many attempts. Please wait a moment and try again.";
+        case "auth/network-request-failed":
+          return "Network error. Check your connection and try again.";
+        default:
+          return err?.message || "Authentication failed. Please try again.";
+      }
+    }
+
+    function renderSignedInView(profile) {
+      const email = profile.email || "";
+      const name = profile.displayName || (email ? email.split("@")[0] : "Player");
+      const photo = profile.photoURL || "";
+      const admin = Boolean(profile.isAdmin) || isAdminEmail(email);
+
+      confirmedDisplayName.textContent = name;
+      confirmedUsername.textContent = email;
+      confirmedAdminBadge.classList.toggle("hidden", !admin);
+
+      profileAvatarBox.innerHTML = "";
+      if (photo) {
+        const img = document.createElement("img");
+        img.src = photo;
+        img.alt = "";
+        img.className = "w-full h-full object-cover";
+        profileAvatarBox.appendChild(img);
+      } else {
+        profileAvatarBox.textContent = name.slice(0, 2).toUpperCase();
+      }
+
+      showStep(stepSuccess);
+    }
+
+    async function syncUserProfile(user) {
+      const admin = isAdminEmail(user.email);
+      const fallbackName = user.displayName || (user.email ? user.email.split("@")[0] : "Player");
+      let existing = {};
+
+      try {
+        const snap = await getDoc(getUserProfileDocRef(user.uid));
+        if (snap.exists()) existing = snap.data();
+      } catch (e) {}
+
+      const mergedProfile = {
+        uid: user.uid,
+        email: user.email || existing.email || "",
+        displayName: existing.displayName || fallbackName,
+        photoURL: user.photoURL || existing.photoURL || "",
+        bio: existing.bio || "",
+        isAdmin: admin,
+        role: admin ? "admin" : "user",
+        setupComplete: Boolean(existing.setupComplete || existing.displayName || fallbackName)
+      };
+
+      try {
+        await Promise.all([
+          setDoc(getUserProfileDocRef(user.uid), {
+            ...mergedProfile,
+            lastLoginMs: Date.now(),
+            updatedAt: serverTimestamp()
+          }, { merge: true }),
+          setDoc(doc(db, "artifacts", appId, "public", "data", "users_directory", user.uid), {
+            uid: mergedProfile.uid,
+            email: mergedProfile.email,
+            displayName: mergedProfile.displayName,
+            photoURL: mergedProfile.photoURL,
+            isAdmin: mergedProfile.isAdmin,
+            lastLoginMs: Date.now(),
+            updatedAt: serverTimestamp()
+          }, { merge: true })
+        ]);
+      } catch (e) {}
+
+      currentProfileData = mergedProfile;
+      setSessionCookie(mergedProfile);
+      notifyParentAuthSignedIn(mergedProfile);
+      renderSignedInView(mergedProfile);
+    }
+
+    // Clear errors as user types
+    usernameInput.addEventListener("input", () => {
+      if (!usernameError.classList.contains("hidden")) {
+        clearError(usernameInput, usernameError);
+      }
+    });
+
+    passwordInput.addEventListener("input", () => {
+      if (!passwordError.classList.contains("hidden")) {
+        clearError(passwordInput, passwordError);
+      }
+    });
+
+    // Toggle Sign In / Create Account Mode
+    toggleModeBtn.addEventListener("click", () => {
+      isSignUpMode = !isSignUpMode;
+      clearError(usernameInput, usernameError);
+      authModeLabel.textContent = isSignUpMode ? "Create JUSTICE+ Account" : "JUSTICE+ Sign In";
+      toggleModeBtn.textContent = isSignUpMode ? "Sign in instead" : "Create account";
+      passwordModePrefix.textContent = isSignUpMode ? "Creating account for" : "Signing in as";
+      passwordInput.setAttribute("autocomplete", isSignUpMode ? "new-password" : "current-password");
+      usernameInput.focus();
+    });
+
+    // Step 1 Submit -> Validate Email & Transition to Step 2 (Password)
+    usernameForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const value = usernameInput.value.trim().toLowerCase();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!value) {
+        triggerError(usernameInput, usernameError, "Please enter your email address.");
+        return;
+      }
+
+      if (!emailRegex.test(value)) {
+        triggerError(usernameInput, usernameError, "Please enter a valid email address.");
+        return;
+      }
+
+      clearError(usernameInput, usernameError);
+      currentEmail = value;
+      displayUsername.textContent = currentEmail;
+      passwordModePrefix.textContent = isSignUpMode ? "Creating account for" : "Signing in as";
+
+      // Reset password field state before showing
+      passwordInput.value = "";
+      passwordInput.type = "password";
+      eyeOpenIcon.classList.remove("hidden");
+      eyeOffIcon.classList.add("hidden");
+      togglePasswordBtn.setAttribute("aria-label", "Show password");
+      clearError(passwordInput, passwordError);
+
+      showStep(stepPassword);
+      setTimeout(() => passwordInput.focus(), 50);
+    });
+
+    // Go back to Step 1 ("Change" button)
+    changeUserBtn.addEventListener("click", () => {
+      clearError(passwordInput, passwordError);
+      showStep(stepUsername);
+      setTimeout(() => {
+        usernameInput.focus();
+        usernameInput.select();
+      }, 50);
+    });
+
+    // Toggle password visibility
+    togglePasswordBtn.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      eyeOpenIcon.classList.toggle("hidden", isHidden);
+      eyeOffIcon.classList.toggle("hidden", !isHidden);
+      togglePasswordBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+      passwordInput.focus();
+    });
+
+    // Step 2 Submit -> Authenticate via Firebase Auth
+    passwordForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const passwordVal = passwordInput.value;
+
+      if (!passwordVal) {
+        triggerError(passwordInput, passwordError, "Please enter your password.");
+        return;
+      }
+
+      if (isSignUpMode && passwordVal.length < 6) {
+        triggerError(passwordInput, passwordError, "Password must be at least 6 characters.");
+        return;
+      }
+
+      clearError(passwordInput, passwordError);
+      passwordSubmitBtn.disabled = true;
+      passwordSubmitLabel.textContent = isSignUpMode ? "Creating..." : "Signing in...";
+
+      try {
+        if (isSignUpMode) {
+          const cred = await createUserWithEmailAndPassword(auth, currentEmail, passwordVal);
+          const defaultName = currentEmail.split("@")[0] || "Player";
+          await updateProfile(cred.user, { displayName: defaultName }).catch(() => {});
+        } else {
+          await signInWithEmailAndPassword(auth, currentEmail, passwordVal);
+        }
+      } catch (err) {
+        triggerError(passwordInput, passwordError, formatFirebaseError(err));
+      } finally {
+        passwordSubmitBtn.disabled = false;
+        passwordSubmitLabel.textContent = "Go";
+      }
+    });
+
+    // Sign Out & Clear Session Cookie + Notify Parent
+    signOutBtn.addEventListener("click", async () => {
+      clearSessionCookie();
+      currentProfileData = null;
+      currentEmail = "";
+      usernameInput.value = "";
+      passwordInput.value = "";
+      try {
+        await signOut(auth);
+      } catch (e) {}
+      notifyParentAuthSignedOut();
+      showStep(stepUsername);
+      setTimeout(() => usernameInput.focus(), 50);
+    });
+
+    // Initialize Local Persistence & Hydrate Existing Session
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    const savedCookieSession = getSessionCookie();
+    if (savedCookieSession && savedCookieSession.uid) {
+      currentProfileData = savedCookieSession;
+      notifyParentAuthSignedIn(savedCookieSession);
+      renderSignedInView(savedCookieSession);
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (!user) {
+        const activeCookie = getSessionCookie();
+        if (activeCookie && activeCookie.uid) {
+          currentProfileData = activeCookie;
+          notifyParentAuthSignedIn(activeCookie);
+          renderSignedInView(activeCookie);
+          return;
+        }
+        currentProfileData = null;
+        showStep(stepUsername);
+        setTimeout(() => usernameInput.focus(), 50);
+        return;
+      }
+      await syncUserProfile(user);
+    });
+  </script>
+</body>
+</html>
