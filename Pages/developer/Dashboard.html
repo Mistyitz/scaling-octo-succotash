@@ -226,8 +226,8 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="rounded-2xl bg-white/[0.04] border border-blue-500/25 p-5">
                         <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-300/80">Authorized Developers</div>
-                        <div class="text-2xl font-black text-white mt-1">2 Verified</div>
-                        <div class="text-[11px] text-white/55 mt-1 truncate">bcarter9 &bull; shpersinger</div>
+                        <div class="text-2xl font-black text-white mt-1">3 Verified</div>
+                        <div class="text-[11px] text-white/55 mt-1 truncate">bcarter9 &bull; shpersinger &bull; abohra2</div>
                     </div>
                     <div class="rounded-2xl bg-white/[0.04] border border-blue-500/25 p-5">
                         <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-300/80">GitHub Repository</div>
@@ -256,20 +256,27 @@
 
                 <div class="rounded-3xl bg-white/[0.04] border border-blue-500/25 p-5 sm:p-6 space-y-3">
                     <h2 class="text-base font-extrabold text-white">Authorized Developer Accounts</h2>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-blue-500/10 border border-blue-400/30">
-                            <div>
-                                <div class="text-xs sm:text-sm font-bold text-white">bcarter9@students.wcpss.net</div>
+                            <div class="min-w-0 pr-2">
+                                <div class="text-xs sm:text-sm font-bold text-white truncate">bcarter9@students.wcpss.net</div>
                                 <div class="text-[11px] text-blue-300/80">Lead Developer &amp; Primary Admin</div>
                             </div>
-                            <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-[10px] font-bold text-blue-200 border border-blue-400/35">VERIFIED</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-[10px] font-bold text-blue-200 border border-blue-400/35 shrink-0">VERIFIED</span>
                         </div>
                         <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-blue-500/10 border border-blue-400/30">
-                            <div>
-                                <div class="text-xs sm:text-sm font-bold text-white">shpersinger@students.wcpss.net</div>
+                            <div class="min-w-0 pr-2">
+                                <div class="text-xs sm:text-sm font-bold text-white truncate">shpersinger@students.wcpss.net</div>
                                 <div class="text-[11px] text-blue-300/80">Developer</div>
                             </div>
-                            <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-[10px] font-bold text-blue-200 border border-blue-400/35">VERIFIED</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-[10px] font-bold text-blue-200 border border-blue-400/35 shrink-0">VERIFIED</span>
+                        </div>
+                        <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-blue-500/10 border border-blue-400/30">
+                            <div class="min-w-0 pr-2">
+                                <div class="text-xs sm:text-sm font-bold text-white truncate">abohra2@students.wcpss.net</div>
+                                <div class="text-[11px] text-blue-300/80">Developer</div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-[10px] font-bold text-blue-200 border border-blue-400/35 shrink-0">VERIFIED</span>
                         </div>
                     </div>
                 </div>
@@ -285,7 +292,6 @@
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
         import {
-            initializeFirestore,
             getFirestore,
             doc,
             getDoc,
@@ -296,7 +302,8 @@
 
         const DEV_EMAILS = [
             "bcarter9@students.wcpss.net",
-            "shpersinger@students.wcpss.net"
+            "shpersinger@students.wcpss.net",
+            "abohra2@students.wcpss.net"
         ];
 
         function isDevEmail(email) {
@@ -315,16 +322,7 @@
         const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
         const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
         const auth = getAuth(app);
-
-        let db;
-        try {
-            db = initializeFirestore(app, {
-                experimentalForceLongPolling: true,
-                useFetchStreams: false
-            });
-        } catch (e) {
-            db = getFirestore(app);
-        }
+        const db = getFirestore(app);
 
         // 50 Distinct Vector Logos for Custom Apps
         const APP_LOGO_CATALOG = [
@@ -551,6 +549,12 @@
                     updatedAt: serverTimestamp()
                 }, { merge: true });
 
+                globalModData.customApps = existingApps;
+                renderCreatedAppsList();
+                try {
+                    window.parent?.postMessage({ type: "JUSTICE_CUSTOM_APPS_UPDATED", customApps: existingApps }, "*");
+                } catch (e) {}
+
                 showToast(editingId ? `Updated "${name}"!` : `Created "${name}"!`);
                 resetCreateAppForm();
             } catch (err) {
@@ -589,6 +593,14 @@
                     disabledApps: nextDisabled,
                     updatedAt: serverTimestamp()
                 }, { merge: true });
+
+                globalModData.customApps = filtered;
+                globalModData.disabledApps = nextDisabled;
+                renderCreatedAppsList();
+                try {
+                    window.parent?.postMessage({ type: "JUSTICE_CUSTOM_APPS_UPDATED", customApps: filtered }, "*");
+                } catch (e) {}
+
                 if (document.getElementById("editingCustomAppId").value === appKey) {
                     resetCreateAppForm();
                 }
