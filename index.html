@@ -116,7 +116,7 @@
                 </svg>
             </button>
 
-            <!-- DYNAMIC CUSTOM APPS CONTAINER (Created in ModBoard or Dev Dashboard) -->
+            <!-- DYNAMIC CUSTOM APPS CONTAINER -->
             <div id="customAppsNavContainer" class="flex flex-col items-center gap-1.5 sm:gap-2 w-full"></div>
 
             <!-- OVERFLOW CUSTOM APPS FOLDER BUTTON & POPOVER -->
@@ -135,7 +135,6 @@
                     <span id="customAppsFolderCount" class="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-pink-500 text-[9px] font-black text-white flex items-center justify-center leading-none shadow">0</span>
                 </button>
 
-                <!-- Popover Menu for Overflow Apps -->
                 <div
                     id="customAppsFolderMenu"
                     class="hidden fixed left-12 sm:left-13 z-[65] w-56 max-h-[70vh] overflow-y-auto custom-scrollbar rounded-2xl bg-zinc-950/95 backdrop-blur-xl border border-pink-500/35 shadow-[0_10px_40px_rgba(0,0,0,0.85)] p-2 space-y-1"
@@ -178,7 +177,7 @@
             <button data-section="settings" title="Settings" aria-label="Settings" class="nav-btn group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 hover:bg-pink-500/10">
                 <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-400 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3" />
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                 </svg>
             </button>
         </div>
@@ -217,213 +216,260 @@
         <section id="section-browse" data-github-path="Pages/Browser.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
         <section id="section-modboard" data-github-path="Pages/ModBoard.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
         <section id="section-devboard" data-github-path="Pages/developer/Dashboard.html" class="page-section github-dynamic-section hidden w-full h-full overflow-hidden"></section>
-        <div id="customAppsSectionsContainer" class="hidden w-full h-full"></div>
+
+        <!-- DYNAMIC CUSTOM APP SECTIONS CONTAINER -->
+        <div id="customAppsSectionsContainer" class="contents"></div>
     </main>
 
-    <!-- Broadcast Update Log Modal (Shown to users when enabled in ModBoard) -->
-    <div id="updateLogModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="w-full max-w-lg rounded-3xl bg-zinc-950/95 border border-pink-500/35 shadow-[0_0_50px_rgba(244,114,182,0.28)] overflow-hidden">
-            <div class="px-6 py-4 bg-gradient-to-r from-pink-500/20 to-amber-500/15 border-b border-pink-500/25 flex items-center justify-between">
+    <!-- Account & Settings Overlay Modal -->
+    <div id="overlayModal" class="hidden fixed inset-0 z-[60] pl-10 sm:pl-11 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+        <div class="relative w-full max-w-4xl h-[85vh] rounded-3xl bg-zinc-950/95 border border-pink-500/30 shadow-[0_0_50px_rgba(244,114,182,0.18)] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-pink-500/20 bg-white/[0.02]">
                 <div class="flex items-center gap-2.5">
-                    <span class="px-2.5 py-0.5 rounded-full bg-pink-500/25 border border-pink-400/50 text-[10px] font-bold uppercase tracking-wider text-pink-200" id="updateLogVersionBadge">UPDATE</span>
-                    <h3 id="updateLogTitle" class="text-base sm:text-lg font-extrabold text-white">What's New on JUSTICE+</h3>
+                    <span class="w-2 h-2 rounded-full bg-pink-400"></span>
+                    <h2 id="overlayTitle" class="text-sm sm:text-base font-bold tracking-wide text-white">Account</h2>
                 </div>
-            </div>
-            <div class="p-6 space-y-4">
-                <div id="updateLogBody" class="text-xs sm:text-sm text-white/85 leading-relaxed whitespace-pre-wrap max-h-64 overflow-y-auto custom-scrollbar"></div>
-                <div class="pt-2 flex justify-end">
-                    <button id="dismissUpdateLogBtn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-xs sm:text-sm font-bold text-white shadow-[0_0_20px_rgba(244,114,182,0.35)] transition-all">
-                        Got It
+                <div class="flex items-center gap-2">
+                    <button id="overlayReloadBtn" title="Reload Page" class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-pink-500/20 border border-white/10 text-xs text-white/75 hover:text-white transition-colors">
+                        Reload
+                    </button>
+                    <button id="overlayCloseBtn" aria-label="Close Modal" class="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-pink-500/20 border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition-colors">
+                        ✕
                     </button>
                 </div>
             </div>
+            <div id="overlayBody" class="flex-1 w-full h-full overflow-hidden relative bg-black"></div>
         </div>
     </div>
 
-    <!-- Banned Account Lockout Screen -->
-    <div id="bannedLockoutScreen" class="hidden fixed inset-0 z-[70] bg-black/95 backdrop-blur-xl flex items-center justify-center p-6">
-        <div class="w-full max-w-md rounded-3xl bg-rose-950/30 border border-rose-500/40 p-8 text-center shadow-[0_0_50px_rgba(244,63,94,0.25)] space-y-4">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-300 text-2xl font-black">
-                !
-            </div>
-            <h2 class="text-2xl font-black text-white">Account Suspended</h2>
-            <p id="bannedReasonText" class="text-xs sm:text-sm text-rose-200/85 leading-relaxed">
-                Your access to JUSTICE+ has been restricted by an administrator.
-            </p>
-            <button id="bannedSignOutBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/40 text-xs sm:text-sm font-semibold text-white transition-all">
+    <!-- BANNED USER LOCKOUT SCREEN -->
+    <div id="bannedLockoutScreen" class="hidden fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex items-center justify-center p-6">
+        <div class="max-w-md w-full rounded-3xl bg-zinc-950 border border-rose-500/45 p-7 text-center space-y-4 shadow-[0_0_60px_rgba(244,63,94,0.25)]">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/45 flex items-center justify-center text-rose-300 text-2xl font-black">!</div>
+            <h2 class="text-xl font-black text-white">Account Suspended</h2>
+            <p id="bannedReasonText" class="text-xs sm:text-sm text-white/70">Your JUSTICE+ account has been restricted by an administrator.</p>
+            <button id="bannedSignOutBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-xs sm:text-sm font-bold text-white transition-colors">
                 Sign Out
             </button>
         </div>
     </div>
 
-    <!-- Overlay Iframe Modal for Account & Settings (covers current open page) -->
-    <div id="overlayModal" class="hidden fixed inset-0 z-40 pl-10 sm:pl-11 bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
-        <div class="relative w-full h-full max-w-5xl max-h-[90vh] rounded-2xl overflow-hidden bg-zinc-950/90 border border-pink-500/30 shadow-[0_0_40px_rgba(244,114,182,0.2)] flex flex-col">
-            <!-- Overlay Top Bar -->
-            <div class="flex items-center justify-between px-4 py-2.5 bg-black/60 border-b border-pink-500/20">
-                <div class="flex items-center gap-2">
-                    <span class="inline-block w-2 h-2 rounded-full bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.8)]"></span>
-                    <span id="overlayTitle" class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-pink-300">Overlay</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <button id="overlayReloadBtn" type="button" title="Reload" class="p-1.5 rounded-lg bg-white/[0.06] hover:bg-pink-500/15 border border-pink-500/25 text-pink-300 transition-colors">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="23 4 23 10 17 10"></polyline>
-                            <polyline points="1 20 1 14 7 14"></polyline>
-                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                        </svg>
-                    </button>
-                    <button id="overlayCloseBtn" type="button" title="Close" class="px-2.5 py-1 rounded-lg bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/40 text-xs font-medium text-pink-200 transition-colors">
-                        ✕ Close
-                    </button>
-                </div>
+    <!-- LOGIN UPDATE LOG FLASH MODAL -->
+    <div id="updateLogModal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-lg w-full rounded-3xl bg-zinc-950 border border-pink-500/40 p-6 sm:p-7 space-y-4 shadow-[0_0_60px_rgba(244,114,182,0.3)]">
+            <div class="flex items-center justify-between gap-2">
+                <span id="updateModalBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-pink-500/20 border border-pink-400/45 text-pink-300">UPDATE</span>
+                <button id="closeUpdateLogBtn" type="button" class="w-7 h-7 rounded-lg bg-white/[0.06] hover:bg-pink-500/20 text-xs text-white/75 hover:text-white">✕</button>
             </div>
-            <!-- Overlay Content Host -->
-            <div id="overlayBody" class="relative flex-1 w-full h-full overflow-hidden"></div>
+            <h2 id="updateModalTitle" class="text-xl sm:text-2xl font-black text-white tracking-tight">What's New on JUSTICE+</h2>
+            <div id="updateModalBody" class="text-xs sm:text-sm text-white/80 whitespace-pre-line leading-relaxed max-h-64 overflow-y-auto custom-scrollbar pr-1"></div>
+            <div class="pt-2 flex justify-end">
+                <button id="ackUpdateLogBtn" type="button" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-xs sm:text-sm font-bold text-white shadow-[0_0_20px_rgba(244,114,182,0.35)]">
+                    Got It!
+                </button>
+            </div>
         </div>
     </div>
 
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-[95] px-4 py-2.5 rounded-xl bg-zinc-950/95 border border-pink-500/40 text-xs sm:text-sm text-pink-200 shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <!-- Shared Firebase Auth & Live Moderation State -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import { initializeFirestore, getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const PRIMARY_ADMIN_EMAIL = "bcarter9@students.wcpss.net";
+        const DEV_EMAILS = [
+            "bcarter9@students.wcpss.net",
+            "shpersinger@students.wcpss.net",
+            "abohra2@students.wcpss.net"
+        ];
+        const SESSION_BACKUP_KEY = "justice_plus_session_backup";
+        const GLOBAL_MOD_CACHE_KEY = "justice_plus_global_mod_cache";
+        const PROJECT_ID = "justice-58f2f";
+        const FIRESTORE_MOD_PATH = `projects/${PROJECT_ID}/databases/(default)/documents/artifacts/${PROJECT_ID}/public/data/system/moderation`;
 
         const firebaseConfig = {
             apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
             authDomain: "justice-58f2f.firebaseapp.com",
-            projectId: "justice-58f2f",
+            projectId: PROJECT_ID,
             storageBucket: "justice-58f2f.firebasestorage.app",
             messagingSenderId: "797966299171",
             appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
         };
 
-        const appId = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
-        const fbApp = initializeApp(firebaseConfig);
+        const appId = typeof __app_id !== "undefined" ? __app_id : PROJECT_ID;
+        const fbApp = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
         const fbAuth = getAuth(fbApp);
+        const fbDb = getFirestore(fbApp);
 
-        // Force long-polling so Firestore works reliably inside Google Sites sandboxed iframes
-        let fbDb;
-        try {
-            fbDb = initializeFirestore(fbApp, {
-                experimentalForceLongPolling: true,
-                useFetchStreams: false
-            });
-        } catch (e) {
-            fbDb = getFirestore(fbApp);
+        function readCachedGlobalMod() {
+            try {
+                const raw = localStorage.getItem(GLOBAL_MOD_CACHE_KEY);
+                return raw ? JSON.parse(raw) : { disabledApps: {}, updateLog: {}, customApps: [] };
+            } catch (e) {
+                return { disabledApps: {}, updateLog: {}, customApps: [] };
+            }
         }
 
-        window.justiceAuthReady = false;
+        function saveCachedGlobalMod(data) {
+            try {
+                localStorage.setItem(GLOBAL_MOD_CACHE_KEY, JSON.stringify(data));
+            } catch (e) {}
+        }
+
+        function decodeFirestoreValue(val) {
+            if (!val || typeof val !== "object") return null;
+            if ("stringValue" in val) return val.stringValue;
+            if ("booleanValue" in val) return Boolean(val.booleanValue);
+            if ("integerValue" in val) return Number(val.integerValue);
+            if ("doubleValue" in val) return Number(val.doubleValue);
+            if ("nullValue" in val) return null;
+            if ("arrayValue" in val) {
+                const arr = val.arrayValue.values || [];
+                return arr.map(decodeFirestoreValue);
+            }
+            if ("mapValue" in val) {
+                const fields = val.mapValue.fields || {};
+                const out = {};
+                for (const k of Object.keys(fields)) {
+                    out[k] = decodeFirestoreValue(fields[k]);
+                }
+                return out;
+            }
+            return null;
+        }
+
+        function applyGlobalModerationPayload(data) {
+            if (!data || typeof data !== "object") return;
+            window.justiceGlobalSettings = {
+                disabledApps: data.disabledApps || {},
+                updateLog: data.updateLog || {},
+                customApps: Array.isArray(data.customApps) ? data.customApps : [],
+                liveAlert: data.liveAlert || null
+            };
+            saveCachedGlobalMod(window.justiceGlobalSettings);
+            if (typeof window.renderDynamicCustomApps === "function") {
+                window.renderDynamicCustomApps(window.justiceGlobalSettings.customApps);
+            }
+            if (typeof window.applyJusticeModerationState === "function") {
+                window.applyJusticeModerationState();
+            }
+            if (typeof window.syncChildWindowsModerationState === "function") {
+                window.syncChildWindowsModerationState();
+            }
+        }
+
+        async function hydrateGlobalModerationViaRest() {
+            const candidatePaths = [FIRESTORE_MOD_PATH];
+            if (appId && appId !== PROJECT_ID) {
+                candidatePaths.push(`projects/${PROJECT_ID}/databases/(default)/documents/artifacts/${appId}/public/data/system/moderation`);
+            }
+
+            let headers = {};
+            try {
+                if (fbAuth.currentUser) {
+                    const idToken = await fbAuth.currentUser.getIdToken();
+                    if (idToken) headers["Authorization"] = `Bearer ${idToken}`;
+                }
+            } catch (e) {}
+
+            for (const docPath of candidatePaths) {
+                try {
+                    const url = `https://firestore.googleapis.com/v1/${docPath}?key=${firebaseConfig.apiKey}`;
+                    const res = await fetch(url, { cache: "no-store", headers });
+                    if (!res.ok) continue;
+                    const json = await res.json();
+                    if (json && json.fields) {
+                        const decoded = decodeFirestoreValue({ mapValue: { fields: json.fields } });
+                        if (decoded) {
+                            applyGlobalModerationPayload(decoded);
+                            return;
+                        }
+                    }
+                } catch (e) {}
+            }
+        }
+
         window.justiceCurrentUser = null;
         window.justiceUserDocData = null;
-        window.justiceGlobalSettings = null;
+        window.justiceGlobalSettings = readCachedGlobalMod();
+        window.justiceSignOutUser = () => signOut(fbAuth);
+
+        document.getElementById("bannedSignOutBtn")?.addEventListener("click", () => {
+            signOut(fbAuth).catch(() => {});
+        });
 
         try {
-            const rawSession = localStorage.getItem("justice_plus_session_backup");
-            if (rawSession) {
-                const parsed = JSON.parse(rawSession);
-                if (parsed && parsed.uid) {
-                    window.justiceCurrentUser = parsed;
-                }
-            }
-        } catch (e) {}
-
-        // Hydrate cached custom apps immediately so Google Sites & slow connections never show an empty sidebar
-        try {
-            const cachedMod = localStorage.getItem("justice_plus_global_mod_cache");
-            if (cachedMod) {
-                const parsedMod = JSON.parse(cachedMod);
-                if (parsedMod && typeof parsedMod === "object") {
-                    window.justiceGlobalSettings = parsedMod;
+            const cachedRaw = localStorage.getItem(SESSION_BACKUP_KEY);
+            if (cachedRaw) {
+                const cached = JSON.parse(cachedRaw);
+                if (cached && cached.uid) {
+                    window.justiceCurrentUser = {
+                        uid: cached.uid,
+                        email: cached.email || "",
+                        displayName: cached.displayName || "",
+                        photoURL: cached.photoURL || ""
+                    };
                 }
             }
         } catch (e) {}
 
         let unsubUserDoc = null;
         let unsubGlobalDoc = null;
-        let lastBroadcastToastId = null;
-
-        document.getElementById("bannedSignOutBtn")?.addEventListener("click", async () => {
-            try { localStorage.removeItem("justice_plus_session_backup"); } catch (e) {}
-            try { await signOut(fbAuth); } catch (e) {}
-            window.justiceCurrentUser = null;
-            document.getElementById("bannedLockoutScreen")?.classList.add("hidden");
-            if (typeof window.handleJusticeAuthUpdate === "function") {
-                window.handleJusticeAuthUpdate(null);
-            }
-        });
-
-        function applyGlobalModerationPayload(data) {
-            window.justiceGlobalSettings = data || {};
-            try {
-                localStorage.setItem("justice_plus_global_mod_cache", JSON.stringify(window.justiceGlobalSettings));
-            } catch (e) {}
-
-            if (typeof window.renderDynamicCustomApps === "function") {
-                window.renderDynamicCustomApps(window.justiceGlobalSettings.customApps || []);
-            }
-            if (typeof window.applyJusticeModerationState === "function") {
-                window.applyJusticeModerationState();
-            }
-            const alertObj = window.justiceGlobalSettings?.liveAlert;
-            if (alertObj && alertObj.id && alertObj.id !== lastBroadcastToastId && alertObj.text) {
-                const isFirstLoad = lastBroadcastToastId === null;
-                lastBroadcastToastId = alertObj.id;
-                if (!isFirstLoad && typeof showToast === "function") {
-                    showToast("📢 " + alertObj.text);
-                }
-            }
-        }
+        let modRestPollInterval = null;
 
         function attachGlobalModListener() {
-            if (unsubGlobalDoc) unsubGlobalDoc();
+            if (unsubGlobalDoc) {
+                try { unsubGlobalDoc(); } catch (e) {}
+            }
             const globalRef = doc(fbDb, "artifacts", appId, "public", "data", "system", "moderation");
 
-            // Immediate one-shot read + real-time listener (fixes Google Sites iframe WebChannel delays)
+            hydrateGlobalModerationViaRest();
+            if (!modRestPollInterval) {
+                modRestPollInterval = setInterval(hydrateGlobalModerationViaRest, 10000);
+            }
+
             getDoc(globalRef).then((snap) => {
                 if (snap.exists()) applyGlobalModerationPayload(snap.data());
             }).catch(() => {});
 
             unsubGlobalDoc = onSnapshot(globalRef, (snap) => {
-                applyGlobalModerationPayload(snap.exists() ? snap.data() : {});
+                if (snap.exists()) {
+                    applyGlobalModerationPayload(snap.data());
+                } else {
+                    applyGlobalModerationPayload({ disabledApps: {}, updateLog: {}, customApps: [] });
+                }
             }, () => {
-                // Fallback polling every 12s if real-time stream is blocked by host iframe policy
-                setInterval(() => {
-                    getDoc(globalRef).then((snap) => {
-                        if (snap.exists()) applyGlobalModerationPayload(snap.data());
-                    }).catch(() => {});
-                }, 12000);
+                hydrateGlobalModerationViaRest();
             });
         }
 
         function attachUserModListener(uid) {
-            if (unsubUserDoc) unsubUserDoc();
+            if (unsubUserDoc) {
+                try { unsubUserDoc(); } catch (e) {}
+                unsubUserDoc = null;
+            }
             if (!uid) {
                 window.justiceUserDocData = null;
                 if (typeof window.applyJusticeModerationState === "function") {
                     window.applyJusticeModerationState();
                 }
+                if (typeof window.syncChildWindowsModerationState === "function") {
+                    window.syncChildWindowsModerationState();
+                }
                 return;
             }
-            const userRef = doc(fbDb, "artifacts", appId, "users", uid, "profile", "main");
-            getDoc(userRef).then((snap) => {
-                if (snap.exists()) {
-                    window.justiceUserDocData = snap.data();
-                    if (typeof window.renderDynamicCustomApps === "function") {
-                        window.renderDynamicCustomApps(window.justiceGlobalSettings?.customApps || []);
-                    }
-                    if (typeof window.applyJusticeModerationState === "function") {
-                        window.applyJusticeModerationState();
-                    }
-                }
-            }).catch(() => {});
-
-            unsubUserDoc = onSnapshot(userRef, (snap) => {
+            const profileRef = doc(fbDb, "artifacts", appId, "users", uid, "profile", "main");
+            unsubUserDoc = onSnapshot(profileRef, (snap) => {
                 window.justiceUserDocData = snap.exists() ? snap.data() : {};
-                if (typeof window.renderDynamicCustomApps === "function") {
-                    window.renderDynamicCustomApps(window.justiceGlobalSettings?.customApps || []);
-                }
                 if (typeof window.applyJusticeModerationState === "function") {
                     window.applyJusticeModerationState();
+                }
+                if (typeof window.syncChildWindowsModerationState === "function") {
+                    window.syncChildWindowsModerationState();
                 }
             }, () => {});
         }
@@ -432,113 +478,144 @@
         if (window.justiceGlobalSettings?.customApps && typeof window.renderDynamicCustomApps === "function") {
             window.renderDynamicCustomApps(window.justiceGlobalSettings.customApps);
         }
-        if (window.justiceCurrentUser?.uid) {
-            attachUserModListener(window.justiceCurrentUser.uid);
-        }
 
         onAuthStateChanged(fbAuth, (user) => {
-            window.justiceAuthReady = true;
-            if (user) {
-                window.justiceCurrentUser = user;
-                setDoc(doc(fbDb, "artifacts", appId, "public", "data", "users_directory", user.uid), {
-                    uid: user.uid,
-                    email: user.email || "",
-                    displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Player"),
-                    photoURL: user.photoURL || "",
-                    lastLoginMs: Date.now(),
-                    updatedAt: serverTimestamp()
-                }, { merge: true }).catch(() => {});
+            window.justiceCurrentUser = user ? {
+                uid: user.uid,
+                email: user.email || "",
+                displayName: user.displayName || "",
+                photoURL: user.photoURL || ""
+            } : null;
+
+            if (window.justiceCurrentUser) {
+                try {
+                    localStorage.setItem(SESSION_BACKUP_KEY, JSON.stringify({
+                        ...window.justiceCurrentUser,
+                        savedAt: Date.now()
+                    }));
+                } catch (e) {}
                 attachUserModListener(user.uid);
             } else {
-                let fallbackCookieUser = null;
-                try {
-                    const raw = localStorage.getItem("justice_plus_session_backup");
-                    if (raw) {
-                        const parsed = JSON.parse(raw);
-                        if (parsed && parsed.uid) fallbackCookieUser = parsed;
-                    }
-                } catch (e) {}
-
-                window.justiceCurrentUser = fallbackCookieUser;
-                attachUserModListener(fallbackCookieUser ? fallbackCookieUser.uid : null);
+                try { localStorage.removeItem(SESSION_BACKUP_KEY); } catch (e) {}
+                attachUserModListener(null);
             }
+
+            attachGlobalModListener();
 
             if (typeof window.handleJusticeAuthUpdate === "function") {
-                window.handleJusticeAuthUpdate(window.justiceCurrentUser);
+                window.handleJusticeAuthUpdate();
             }
         });
+
+        window.addEventListener("storage", (e) => {
+            if (e.key === SESSION_BACKUP_KEY) {
+                try {
+                    const parsed = e.newValue ? JSON.parse(e.newValue) : null;
+                    window.justiceCurrentUser = parsed && parsed.uid ? parsed : null;
+                    attachUserModListener(window.justiceCurrentUser?.uid || null);
+                    attachGlobalModListener();
+                    if (typeof window.handleJusticeAuthUpdate === "function") {
+                        window.handleJusticeAuthUpdate();
+                    }
+                } catch (err) {}
+            } else if (e.key === GLOBAL_MOD_CACHE_KEY && e.newValue) {
+                try {
+                    const cached = JSON.parse(e.newValue);
+                    window.justiceGlobalSettings = cached;
+                    if (typeof window.renderDynamicCustomApps === "function") {
+                        window.renderDynamicCustomApps(cached.customApps || []);
+                    }
+                    if (typeof window.applyJusticeModerationState === "function") {
+                        window.applyJusticeModerationState();
+                    }
+                } catch (err) {}
+            }
+        });
+
+        window.JusticeAuth = {
+            getUser: () => window.justiceCurrentUser,
+            isAdmin: () => {
+                const email = (window.justiceCurrentUser?.email || "").toLowerCase();
+                return email === PRIMARY_ADMIN_EMAIL || Boolean(window.justiceUserDocData?.isAdmin);
+            },
+            isDev: () => {
+                const email = (window.justiceCurrentUser?.email || "").toLowerCase();
+                return DEV_EMAILS.includes(email) || Boolean(window.justiceUserDocData?.isDev);
+            },
+            getModerationState: () => ({
+                user: window.justiceCurrentUser,
+                userDoc: window.justiceUserDocData,
+                global: window.justiceGlobalSettings
+            }),
+            signOut: () => signOut(fbAuth)
+        };
     </script>
 
     <script>
-        window.JUSTICE_GEMINI_API_KEY = "AQ.Ab8RN6LlJurq5ciz7iZJap_1yIh3k3pQlHeLsae6KXFClR6w5Q";
-    </script>
-
-    <script>
-        // --- GitHub Repository Base Configuration ---
+        // --- GitHub Pages Loader ---
         const GITHUB_RAW_BASE = "https://raw.githubusercontent.com/Mistyitz/scaling-octo-succotash/main/";
-        const GITHUB_CDN_BASE = "https://cdn.jsdelivr.net/gh/Mistyitz/scaling-octo-succotash@main/";
+        const GITHUB_PAGE_MAP = {
+            play: "Pages/game",
+            apps: "Pages/apps.html",
+            chat: "Pages/chat.html",
+            listen: "Pages/SongSparrow.html",
+            watch: "Pages/Watch.html",
+            browse: "Pages/Browser.html",
+            modboard: "Pages/ModBoard.html",
+            devboard: "Pages/developer/Dashboard.html",
+            account: "Pages/account.html",
+            settings: "Pages/Settings.html"
+        };
+        const loadedGitHubSections = new Set();
 
-        const loadedRemoteSections = new Set();
-
-        async function fetchGitHubFileRaw(repoRelativePath) {
-            const bust = `?t=${Date.now()}`;
-            try {
-                const res = await fetch(GITHUB_RAW_BASE + repoRelativePath + bust);
-                if (res.ok) return await res.text();
-            } catch (e) {}
-
-            const fallbackRes = await fetch(GITHUB_CDN_BASE + repoRelativePath + bust);
-            if (fallbackRes.ok) return await fallbackRes.text();
-            throw new Error(`Could not fetch ${repoRelativePath} from GitHub.`);
+        async function fetchGitHubFileRaw(repoPath) {
+            const url = `${GITHUB_RAW_BASE}${repoPath}?t=${Date.now()}`;
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status} fetching ${repoPath}`);
+            }
+            return await response.text();
         }
 
-        // --- Dynamic Loader for Apps, Chat, Listen, Watch, Browse, ModBoard & DevBoard ---
-        async function loadGitHubPageSection(sectionKey, sectionEl) {
-            const repoPath = sectionEl.getAttribute('data-github-path');
-            if (!repoPath) return;
+        async function loadGitHubPageSection(sectionKey, forceReload = false) {
+            const repoPath = GITHUB_PAGE_MAP[sectionKey];
+            const sectionEl = document.getElementById(`section-${sectionKey}`);
+            if (!repoPath || !sectionEl) return;
 
-            const isDev = sectionKey === "devboard";
-            const isBrowse = sectionKey === "browse";
-            const spinnerBorder = isDev ? "border-blue-500/30 border-t-blue-400" : "border-pink-500/30 border-t-pink-400";
+            if (loadedGitHubSections.has(sectionKey) && !forceReload) {
+                return;
+            }
 
             sectionEl.innerHTML = `
-                <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                    <div class="w-8 h-8 rounded-full border-2 ${spinnerBorder} animate-spin mb-3"></div>
-                    <p class="text-sm text-white">Loading ${repoPath}...</p>
+                <div class="w-full h-full flex flex-col items-center justify-center text-white/75 gap-3">
+                    <div class="w-7 h-7 rounded-full border-2 border-pink-400/30 border-t-pink-400 animate-spin"></div>
+                    <span class="text-xs sm:text-sm tracking-wide">Loading ${sectionKey.toUpperCase()}...</span>
                 </div>
             `;
 
             try {
                 const rawHtml = await fetchGitHubFileRaw(repoPath);
-
-                const iframe = document.createElement('iframe');
-                iframe.className = "w-full h-full border-0 bg-transparent";
-                iframe.setAttribute("allowfullscreen", "true");
-                iframe.setAttribute(
-                    "sandbox",
-                    isBrowse
-                        ? "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals"
-                        : "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-popups allow-popups-to-escape-sandbox"
-                );
-                iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera");
-
                 sectionEl.innerHTML = "";
+
+                const iframe = document.createElement("iframe");
+                iframe.title = `JUSTICE+ ${sectionKey}`;
+                iframe.className = "w-full h-full border-0 bg-black";
+                iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads");
                 sectionEl.appendChild(iframe);
 
                 const doc = iframe.contentDocument || iframe.contentWindow.document;
                 doc.open();
-                doc.write(injectShieldIntoHtml(rawHtml, { blockPopups: isBrowse }));
+                doc.write(injectShieldIntoHtml(rawHtml));
                 doc.close();
-                attachSecurityShield(doc, { blockPopups: isBrowse });
 
-                loadedRemoteSections.add(sectionKey);
-                setTimeout(broadcastSessionToFrames, 150);
+                attachSecurityShield(iframe);
+                loadedGitHubSections.add(sectionKey);
             } catch (err) {
                 sectionEl.innerHTML = `
-                    <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                        <p class="text-sm text-white font-medium mb-1">Failed to load ${repoPath}</p>
-                        <p class="text-xs text-white/80 max-w-md mb-4">${err.message}</p>
-                        <button type="button" onclick="reloadGitHubSection('${sectionKey}')" class="px-3.5 py-1.5 text-xs font-medium rounded-lg ${isDev ? "bg-blue-500/20 hover:bg-blue-500/30 border-blue-400/40" : "bg-pink-500/20 hover:bg-pink-500/30 border-pink-400/40"} border text-white transition-colors">
+                    <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-3">
+                        <p class="text-sm font-semibold text-pink-300">Unable to load ${repoPath}</p>
+                        <p class="text-xs text-white/60 max-w-md">${err.message}</p>
+                        <button type="button" onclick="window.reloadGitHubSection('${sectionKey}')" class="px-4 py-2 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-xs font-semibold text-pink-200 transition-colors">
                             Retry
                         </button>
                     </div>
@@ -547,9 +624,8 @@
         }
 
         window.reloadGitHubSection = function(sectionKey) {
-            loadedRemoteSections.delete(sectionKey);
-            const secEl = document.getElementById(`section-${sectionKey}`);
-            if (secEl) loadGitHubPageSection(sectionKey, secEl);
+            loadedGitHubSections.delete(sectionKey);
+            loadGitHubPageSection(sectionKey, true);
         };
 
         // --- Sidebar Navigation Logic ---
@@ -558,22 +634,10 @@
         const overlayBody = document.getElementById('overlayBody');
         const overlayCloseBtn = document.getElementById('overlayCloseBtn');
         const overlayReloadBtn = document.getElementById('overlayReloadBtn');
+        const toastEl = document.getElementById('toastNotification');
 
-        const OVERLAY_CONFIG = {
-            account: { title: "Account", repoPath: "Pages/account.html" },
-            settings: { title: "Settings", repoPath: "Pages/Settings.html" }
-        };
-
-        const PRIMARY_ADMIN_EMAIL = "bcarter9@students.wcpss.net";
-        const DEV_EMAILS = [
-            "bcarter9@students.wcpss.net",
-            "shpersinger@students.wcpss.net"
-        ];
-
+        let currentPrimarySection = 'home';
         let activeOverlayKey = null;
-        let pendingSectionAfterAuth = null;
-        let gamesLoaded = false;
-        let customAppsRegistry = new Map();
 
         function getAllNavButtons() {
             return document.querySelectorAll('.nav-btn');
@@ -584,11 +648,8 @@
         }
 
         function getActivePrimarySectionKey() {
-            const visibleSec = Array.from(getAllPageSections()).find(sec => !sec.classList.contains('hidden'));
-            if (visibleSec && visibleSec.id.startsWith('section-')) {
-                return visibleSec.id.slice('section-'.length);
-            }
-            return 'home';
+            const activeSection = document.querySelector('.page-section:not(.hidden)');
+            return activeSection ? activeSection.id.replace('section-', '') : 'home';
         }
 
         function isUserSignedIn() {
@@ -596,15 +657,16 @@
         }
 
         function isCurrentUserAdmin() {
-            const email = window.justiceCurrentUser?.email;
-            const isPrimaryAdmin = Boolean(email && email.trim().toLowerCase() === PRIMARY_ADMIN_EMAIL);
-            return isPrimaryAdmin || window.justiceUserDocData?.isAdmin === true;
+            const email = (window.justiceCurrentUser?.email || "").toLowerCase();
+            return email === "bcarter9@students.wcpss.net" || Boolean(window.justiceUserDocData?.isAdmin);
         }
 
         function isCurrentUserDev() {
-            const email = window.justiceCurrentUser?.email?.trim().toLowerCase() || "";
-            const isListedDev = Boolean(email && DEV_EMAILS.includes(email));
-            return isListedDev || window.justiceUserDocData?.isDev === true;
+            const email = (window.justiceCurrentUser?.email || "").toLowerCase();
+            return email === "bcarter9@students.wcpss.net" ||
+                   email === "shpersinger@students.wcpss.net" ||
+                   email === "abohra2@students.wcpss.net" ||
+                   Boolean(window.justiceUserDocData?.isDev);
         }
 
         function escapeNavHtml(str) {
@@ -615,824 +677,812 @@
                 .replace(/"/g, "&quot;");
         }
 
-        // --- Dynamic Custom Apps Renderer with Automatic Sidebar Overflow Folder ---
-        let lastRenderedCustomApps = [];
+        const mountedCustomAppsMap = new Map();
 
-        function getMaxVisibleCustomAppSlots() {
-            const sidebar = document.querySelector('aside[aria-label="Primary Navigation"]');
-            if (!sidebar) return 4;
+        function mountCustomAppSection(appItem) {
+            const sectionsContainer = document.getElementById("customAppsSectionsContainer");
+            if (!sectionsContainer) return;
 
-            const viewportH = window.innerHeight || 720;
-            const isSmall = window.innerWidth < 640;
-            const buttonPitch = isSmall ? 34 : 40;
-            const adminVisible = !document.getElementById("navModBoardBtn")?.classList.contains("hidden");
-            const devVisible = !document.getElementById("navDevBoardBtn")?.classList.contains("hidden");
+            const sectionId = `section-${appItem.id}`;
+            let sectionEl = document.getElementById(sectionId);
+            const codeHash = `${appItem.name}|${appItem.code || ""}`;
 
-            const reservedButtons = 9 + (adminVisible ? 1 : 0) + (devVisible ? 1 : 0) + 1;
-            const verticalPadding = 36;
-            const availableForCustom = viewportH - verticalPadding - (reservedButtons * buttonPitch);
-            return Math.max(0, Math.floor(availableForCustom / buttonPitch));
-        }
+            if (!sectionEl) {
+                sectionEl = document.createElement("section");
+                sectionEl.id = sectionId;
+                sectionEl.className = "page-section custom-app-section hidden w-full h-full overflow-hidden";
+                sectionsContainer.appendChild(sectionEl);
+            }
 
-        function closeCustomAppsFolderMenu() {
-            const menu = document.getElementById("customAppsFolderMenu");
-            const btn = document.getElementById("customAppsFolderBtn");
-            if (menu) menu.classList.add("hidden");
-            if (btn) btn.setAttribute("aria-expanded", "false");
-        }
+            if (mountedCustomAppsMap.get(appItem.id) !== codeHash) {
+                mountedCustomAppsMap.set(appItem.id, codeHash);
+                sectionEl.innerHTML = "";
+                const iframe = document.createElement("iframe");
+                iframe.title = `JUSTICE+ ${appItem.name}`;
+                iframe.className = "w-full h-full border-0 bg-black";
+                iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads");
+                sectionEl.appendChild(iframe);
 
-        function toggleCustomAppsFolderMenu() {
-            const menu = document.getElementById("customAppsFolderMenu");
-            const btn = document.getElementById("customAppsFolderBtn");
-            if (!menu || !btn) return;
-            const willOpen = menu.classList.contains("hidden");
-            if (willOpen) {
-                const rect = btn.getBoundingClientRect();
-                const topPos = Math.min(rect.top, window.innerHeight - 240);
-                menu.style.top = `${Math.max(12, topPos)}px`;
-                menu.classList.remove("hidden");
-                btn.setAttribute("aria-expanded", "true");
-            } else {
-                closeCustomAppsFolderMenu();
+                const doc = iframe.contentDocument || iframe.contentWindow.document;
+                doc.open();
+                doc.write(injectShieldIntoHtml(appItem.code || "<!DOCTYPE html><html><body style='background:#000;color:#fff;'></body></html>"));
+                doc.close();
+                attachSecurityShield(iframe);
             }
         }
 
-        document.getElementById("customAppsFolderBtn")?.addEventListener("click", (e) => {
+        const customAppsFolderWrapper = document.getElementById("customAppsFolderWrapper");
+        const customAppsFolderBtn = document.getElementById("customAppsFolderBtn");
+        const customAppsFolderMenu = document.getElementById("customAppsFolderMenu");
+        const customAppsFolderItems = document.getElementById("customAppsFolderItems");
+        const customAppsFolderCount = document.getElementById("customAppsFolderCount");
+
+        function toggleCustomAppsFolderMenu(forceOpen) {
+            if (!customAppsFolderMenu || !customAppsFolderBtn) return;
+            const willOpen = typeof forceOpen === "boolean"
+                ? forceOpen
+                : customAppsFolderMenu.classList.contains("hidden");
+
+            if (willOpen) {
+                const rect = customAppsFolderBtn.getBoundingClientRect();
+                customAppsFolderMenu.style.top = `${Math.min(rect.top, window.innerHeight - 280)}px`;
+                customAppsFolderMenu.classList.remove("hidden");
+                customAppsFolderBtn.setAttribute("aria-expanded", "true");
+            } else {
+                customAppsFolderMenu.classList.add("hidden");
+                customAppsFolderBtn.setAttribute("aria-expanded", "false");
+            }
+        }
+
+        customAppsFolderBtn?.addEventListener("click", (e) => {
             e.stopPropagation();
             toggleCustomAppsFolderMenu();
         });
 
         document.addEventListener("click", (e) => {
-            const wrapper = document.getElementById("customAppsFolderWrapper");
-            if (wrapper && !wrapper.contains(e.target)) {
-                closeCustomAppsFolderMenu();
+            if (customAppsFolderMenu && !customAppsFolderMenu.classList.contains("hidden")) {
+                if (!customAppsFolderMenu.contains(e.target) && !customAppsFolderBtn?.contains(e.target)) {
+                    toggleCustomAppsFolderMenu(false);
+                }
             }
         });
 
-        window.addEventListener("resize", () => {
-            if (lastRenderedCustomApps.length > 0) {
-                window.renderDynamicCustomApps(lastRenderedCustomApps);
-            }
-        });
+        function calculateMaxVisibleSidebarCustomApps() {
+            const vh = window.innerHeight || 720;
+            const itemStride = vh >= 640 ? 40 : 34;
+            let fixedSlots = 9;
+            if (isCurrentUserAdmin()) fixedSlots += 1;
+            if (isCurrentUserDev()) fixedSlots += 1;
+            const reservedPadding = 40;
+            const availableSlots = Math.floor((vh - reservedPadding) / itemStride) - fixedSlots;
+            return Math.max(1, availableSlots);
+        }
 
         window.renderDynamicCustomApps = function(customAppsList) {
-            if (Array.isArray(customAppsList)) {
-                lastRenderedCustomApps = customAppsList;
-            }
-            const sourceList = Array.isArray(customAppsList) ? customAppsList : lastRenderedCustomApps;
-
             const navContainer = document.getElementById("customAppsNavContainer");
-            const folderWrapper = document.getElementById("customAppsFolderWrapper");
-            const folderItemsContainer = document.getElementById("customAppsFolderItems");
-            const folderCountBadge = document.getElementById("customAppsFolderCount");
             const sectionsContainer = document.getElementById("customAppsSectionsContainer");
             if (!navContainer || !sectionsContainer) return;
 
-            const admin = isCurrentUserAdmin();
-            const dev = isCurrentUserDev();
-            const currentSec = getActivePrimarySectionKey();
-            const validApps = sourceList.filter(appItem => {
+            const list = Array.isArray(customAppsList) ? customAppsList : [];
+            const isAdmin = isCurrentUserAdmin();
+            const isDev = isCurrentUserDev();
+            const activeKey = getActivePrimarySectionKey();
+
+            const visibleApps = list.filter(appItem => {
                 if (!appItem || !appItem.id) return false;
-                if (appItem.visibility === "admin_dev" && !admin && !dev) return false;
-                if (appItem.visibility === "admin" && !admin) return false;
+                if (appItem.visibility === "admin" && !isAdmin) return false;
+                if (appItem.visibility === "admin_dev" && !isAdmin && !isDev) return false;
                 return true;
             });
 
-            const nextIds = new Set(validApps.map(a => a.id));
+            const validIds = new Set(visibleApps.map(a => a.id));
 
-            Array.from(sectionsContainer.querySelectorAll(".custom-app-section")).forEach(sec => {
-                const key = sec.id.slice("section-".length);
-                if (!nextIds.has(key)) {
+            document.querySelectorAll(".custom-app-section").forEach(sec => {
+                const key = sec.id.replace("section-", "");
+                if (!validIds.has(key)) {
                     sec.remove();
-                    customAppsRegistry.delete(key);
-                    if (currentSec === key) {
-                        navigateToPrimarySection("home");
-                    }
+                    mountedCustomAppsMap.delete(key);
                 }
             });
 
-            const maxSlots = getMaxVisibleCustomAppSlots();
-            const needsFolder = validApps.length > maxSlots;
-            const directApps = needsFolder ? validApps.slice(0, maxSlots) : validApps;
-            const overflowApps = needsFolder ? validApps.slice(maxSlots) : [];
+            const maxDirectSlots = calculateMaxVisibleSidebarCustomApps();
+            let directApps = visibleApps;
+            let folderApps = [];
 
-            navContainer.innerHTML = directApps.map(appItem => {
-                const isAdminDev = appItem.visibility === "admin_dev";
-                const isAdminOnly = appItem.visibility === "admin";
-                const iconColor = isAdminDev ? "text-blue-400" : isAdminOnly ? "text-amber-300" : "text-pink-400";
-                const badgeText = isAdminDev ? " (Admin & Dev Only)" : isAdminOnly ? " (Admin Only)" : "";
+            if (visibleApps.length > maxDirectSlots) {
+                const directCount = Math.max(0, maxDirectSlots - 1);
+                directApps = visibleApps.slice(0, directCount);
+                folderApps = visibleApps.slice(directCount);
+            }
 
+            const renderDirectButton = (appItem) => {
+                const isActive = activeKey === appItem.id;
+                const activeClasses = isActive
+                    ? "active bg-pink-500/15 ring-1 ring-pink-400/50 shadow-[0_0_12px_rgba(244,114,182,0.25)]"
+                    : "hover:bg-pink-500/10";
+                const svgBody = appItem.logoSvg || `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>`;
                 return `
                     <button
-                        type="button"
                         data-section="${escapeNavHtml(appItem.id)}"
-                        title="${escapeNavHtml(appItem.name)}${badgeText}"
+                        data-custom-app="true"
+                        title="${escapeNavHtml(appItem.name)}"
                         aria-label="${escapeNavHtml(appItem.name)}"
-                        class="nav-btn group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 hover:bg-pink-500/10"
+                        class="nav-btn custom-app-nav-btn group relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-all duration-200 ${activeClasses}"
                     >
-                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 ${iconColor} transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            ${appItem.logoSvg || `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>`}
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-400 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            ${svgBody}
                         </svg>
                     </button>
                 `;
-            }).join("");
+            };
 
-            if (folderWrapper && folderItemsContainer && folderCountBadge) {
-                if (overflowApps.length > 0) {
-                    folderWrapper.classList.remove("hidden");
-                    folderCountBadge.textContent = overflowApps.length;
-                    folderItemsContainer.innerHTML = overflowApps.map(appItem => {
-                        const isAdminDev = appItem.visibility === "admin_dev";
-                        const isAdminOnly = appItem.visibility === "admin";
-                        const iconColor = isAdminDev ? "text-blue-400" : isAdminOnly ? "text-amber-300" : "text-pink-400";
-                        const roleTag = isAdminDev
-                            ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300">Dev</span>`
-                            : isAdminOnly
-                                ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Admin</span>`
-                                : "";
+            navContainer.innerHTML = directApps.map(renderDirectButton).join("");
 
+            if (customAppsFolderWrapper && customAppsFolderItems && customAppsFolderCount) {
+                if (folderApps.length > 0) {
+                    customAppsFolderWrapper.classList.remove("hidden");
+                    customAppsFolderCount.textContent = folderApps.length;
+
+                    const folderHasActive = folderApps.some(a => a.id === activeKey);
+                    if (customAppsFolderBtn) {
+                        if (folderHasActive) {
+                            customAppsFolderBtn.classList.add("bg-pink-500/25", "ring-1", "ring-pink-400/60");
+                        } else {
+                            customAppsFolderBtn.classList.remove("bg-pink-500/25", "ring-1", "ring-pink-400/60");
+                        }
+                    }
+
+                    customAppsFolderItems.innerHTML = folderApps.map(appItem => {
+                        const isActive = activeKey === appItem.id;
+                        const svgBody = appItem.logoSvg || `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>`;
                         return `
                             <button
                                 type="button"
                                 data-section="${escapeNavHtml(appItem.id)}"
-                                class="nav-btn folder-app-item w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left hover:bg-pink-500/15 transition-colors"
+                                data-custom-app="true"
+                                class="nav-btn custom-app-folder-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left text-xs font-semibold transition-all ${
+                                    isActive
+                                        ? "active bg-pink-500/20 text-pink-200 border border-pink-400/45"
+                                        : "text-white/80 hover:text-white hover:bg-pink-500/15 border border-transparent"
+                                }"
                             >
-                                <span class="flex items-center gap-2.5 min-w-0">
-                                    <svg class="w-4 h-4 ${iconColor} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                        ${appItem.logoSvg || `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>`}
+                                <span class="w-6 h-6 rounded-lg bg-pink-500/15 border border-pink-400/30 flex items-center justify-center text-pink-400 shrink-0">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        ${svgBody}
                                     </svg>
-                                    <span class="text-xs font-semibold text-white truncate">${escapeNavHtml(appItem.name)}</span>
                                 </span>
-                                ${roleTag}
+                                <span class="truncate">${escapeNavHtml(appItem.name)}</span>
                             </button>
                         `;
                     }).join("");
                 } else {
-                    folderWrapper.classList.add("hidden");
-                    folderItemsContainer.innerHTML = "";
-                    closeCustomAppsFolderMenu();
+                    customAppsFolderWrapper.classList.add("hidden");
+                    toggleCustomAppsFolderMenu(false);
                 }
             }
 
-            validApps.forEach(appItem => {
-                const prev = customAppsRegistry.get(appItem.id);
-                customAppsRegistry.set(appItem.id, appItem);
-
-                let secEl = document.getElementById(`section-${appItem.id}`);
-                if (!secEl) {
-                    secEl = document.createElement("section");
-                    secEl.id = `section-${appItem.id}`;
-                    secEl.className = "page-section custom-app-section hidden w-full h-full overflow-hidden";
-                    sectionsContainer.appendChild(secEl);
-                } else if (prev && prev.code !== appItem.code && secEl.dataset.loaded === "true") {
-                    secEl.dataset.loaded = "false";
-                    if (!secEl.classList.contains("hidden")) {
-                        mountCustomAppSection(appItem.id, secEl);
-                    }
-                }
+            visibleApps.forEach(appItem => {
+                mountCustomAppSection(appItem);
             });
 
-            setActiveNavButton(getActivePrimarySectionKey());
-        };
-
-        function mountCustomAppSection(appKey, secEl) {
-            const appItem = customAppsRegistry.get(appKey);
-            if (!appItem || !secEl) return;
-
-            const iframe = document.createElement("iframe");
-            iframe.className = "w-full h-full border-0 bg-transparent";
-            iframe.setAttribute("allowfullscreen", "true");
-            iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-popups allow-popups-to-escape-sandbox");
-            iframe.setAttribute("allow", "autoplay; clipboard-read; clipboard-write; fullscreen; microphone; camera");
-
-            secEl.innerHTML = "";
-            secEl.appendChild(iframe);
-
-            const doc = iframe.contentDocument || iframe.contentWindow.document;
-            doc.open();
-            doc.write(injectShieldIntoHtml(appItem.code || "", { blockPopups: false }));
-            doc.close();
-            attachSecurityShield(doc, { blockPopups: false });
-            secEl.dataset.loaded = "true";
-            setTimeout(broadcastSessionToFrames, 150);
-        }
-
-        const BASE_CONTROLLABLE_SECTIONS = ["play", "apps", "chat", "listen", "watch", "browse"];
-
-        window.applyJusticeModerationState = function() {
-            const user = window.justiceCurrentUser;
-            const admin = isCurrentUserAdmin();
-            const dev = isCurrentUserDev();
-            const userDoc = window.justiceUserDocData || {};
-            const globalCfg = window.justiceGlobalSettings || {};
-
-            // 1A. Show or hide the Admin-Only ModBoard sidebar button (Yellow)
-            const modBtn = document.getElementById("navModBoardBtn");
-            if (modBtn) {
-                if (user && admin) {
-                    modBtn.classList.remove("hidden");
-                } else {
-                    modBtn.classList.add("hidden");
-                    if (getActivePrimarySectionKey() === "modboard") {
-                        navigateToPrimarySection("home");
-                    }
-                }
-            }
-
-            // 1B. Show or hide the Developer-Only Dashboard sidebar button (Blue)
-            const devBtn = document.getElementById("navDevBoardBtn");
-            if (devBtn) {
-                if (user && dev) {
-                    devBtn.classList.remove("hidden");
-                } else {
-                    devBtn.classList.add("hidden");
-                    if (getActivePrimarySectionKey() === "devboard") {
-                        navigateToPrimarySection("home");
-                    }
-                }
-            }
-
-            // 2. Enforce Ban Lockout (Admins/Devs cannot be locked out)
-            const globalDisabled = globalCfg.disabledApps || {};
-            const userDisabled = userDoc.disabledApps || {};
-            const banScreen = document.getElementById("bannedLockoutScreen");
-            const isUserBanned = Boolean(user && !admin && !dev && userDoc.banned === true);
-            const banReasonMessage = userDoc.banReason
-                ? `Reason: ${userDoc.banReason}`
-                : "Your access to JUSTICE+ has been suspended by an administrator.";
-
-            if (typeof window.syncChildWindowsModerationState === "function") {
-                window.syncChildWindowsModerationState({
-                    banned: isUserBanned,
-                    banReason: banReasonMessage,
-                    signedIn: Boolean(user),
-                    isAdmin: admin,
-                    isDev: dev,
-                    disabledApps: { ...globalDisabled, ...userDisabled }
+            document.querySelectorAll(".custom-app-nav-btn, .custom-app-folder-item").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const target = btn.getAttribute("data-section");
+                    toggleCustomAppsFolderMenu(false);
+                    navigateToPrimarySection(target);
                 });
-            }
-
-            if (isUserBanned) {
-                const reasonEl = document.getElementById("bannedReasonText");
-                if (reasonEl) {
-                    reasonEl.textContent = banReasonMessage;
-                }
-                banScreen?.classList.remove("hidden");
-                return;
-            } else {
-                banScreen?.classList.add("hidden");
-            }
-
-            // 3. Enforce Universal & Per-User App Privileges (Admins & Devs bypass locks)
-            const currentSec = getActivePrimarySectionKey();
-            const customKeys = Array.from(customAppsRegistry.keys());
-            const allControllable = [...BASE_CONTROLLABLE_SECTIONS, ...customKeys];
-
-            allControllable.forEach(secKey => {
-                const isLocked = !admin && !dev && (Boolean(globalDisabled[secKey]) || Boolean(userDisabled[secKey]));
-                const navBtn = document.querySelector(`.nav-btn[data-section="${secKey}"]`);
-                if (navBtn) {
-                    if (isLocked) {
-                        navBtn.classList.add("opacity-35", "cursor-not-allowed");
-                        navBtn.setAttribute("data-locked", "true");
-                    } else {
-                        navBtn.classList.remove("opacity-35", "cursor-not-allowed");
-                        navBtn.removeAttribute("data-locked");
-                    }
-                }
-                if (isLocked && currentSec === secKey) {
-                    navigateToPrimarySection("home");
-                    if (typeof showToast === "function") {
-                        const label = customAppsRegistry.get(secKey)?.name || secKey.toUpperCase();
-                        showToast(`Access to ${label} has been restricted.`);
-                    }
-                }
             });
 
-            // 4. Broadcast Update Log Modal on login if enabled
-            const updateLog = globalCfg.updateLog || {};
-            if (user && updateLog.enabled && updateLog.versionId) {
-                const seenKey = `justice_seen_update_${user.uid}_${updateLog.versionId}`;
-                let alreadySeen = false;
-                try { alreadySeen = localStorage.getItem(seenKey) === "1"; } catch (e) {}
-                if (!alreadySeen) {
-                    const modal = document.getElementById("updateLogModal");
-                    const badge = document.getElementById("updateLogVersionBadge");
-                    const title = document.getElementById("updateLogTitle");
-                    const body = document.getElementById("updateLogBody");
-                    if (badge) badge.textContent = updateLog.versionTag || "UPDATE";
-                    if (title) title.textContent = updateLog.title || "What's New on JUSTICE+";
-                    if (body) body.textContent = updateLog.body || "";
-                    modal?.classList.remove("hidden");
-
-                    const dismissBtn = document.getElementById("dismissUpdateLogBtn");
-                    if (dismissBtn) {
-                        dismissBtn.onclick = () => {
-                            try { localStorage.setItem(seenKey, "1"); } catch (e) {}
-                            modal?.classList.add("hidden");
-                        };
-                    }
-                }
+            if (activeKey.startsWith("custom_") && !validIds.has(activeKey)) {
+                navigateToPrimarySection("home");
             }
         };
 
-        // --- Child Window & About:Blank Tracking + Security Shield ---
-        const openedChildWindows = new Set();
-
-        window.syncChildWindowsModerationState = function(overrideState = null) {
-            const user = window.justiceCurrentUser;
-            const admin = isCurrentUserAdmin();
-            const dev = isCurrentUserDev();
-            const userDoc = window.justiceUserDocData || {};
-            const globalCfg = window.justiceGlobalSettings || {};
-            const modState = overrideState || {
-                banned: Boolean(user && !admin && !dev && userDoc.banned === true),
-                banReason: userDoc.banReason
-                    ? `Reason: ${userDoc.banReason}`
-                    : "Your access to JUSTICE+ has been suspended by an administrator.",
-                signedIn: Boolean(user),
-                isAdmin: admin,
-                isDev: dev,
-                disabledApps: { ...(globalCfg.disabledApps || {}), ...(userDoc.disabledApps || {}) }
-            };
-
-            openedChildWindows.forEach(win => {
-                if (!win || win.closed) {
-                    openedChildWindows.delete(win);
-                    return;
-                }
-                try {
-                    win.postMessage({ type: "JUSTICE_MODERATION_STATE", moderation: modState }, "*");
-                    if (typeof win.__applyJusticeChildBan === "function") {
-                        win.__applyJusticeChildBan(modState.banned, modState.banReason);
-                    }
-                } catch (e) {}
-            });
-
-            document.querySelectorAll("iframe").forEach(frame => {
-                try {
-                    frame.contentWindow.postMessage({ type: "JUSTICE_MODERATION_STATE", moderation: modState }, "*");
-                } catch (e) {}
-            });
-        };
-
-        function attachSecurityShield(targetDoc, options = {}) {
-            if (!targetDoc || targetDoc.__justiceShieldAttached) return;
-            targetDoc.__justiceShieldAttached = true;
-            const blockPopups = Boolean(options.blockPopups);
-            try {
-                const win = targetDoc.defaultView;
-                if (win) {
-                    if (blockPopups) {
-                        win.open = function() { return null; };
-                    }
-                    win.__applyJusticeChildBan = function(isBanned, reasonText) {
-                        let overlay = targetDoc.getElementById("justice-child-ban-lockout");
-                        if (!isBanned) {
-                            if (overlay) overlay.remove();
-                            return;
-                        }
-                        if (!overlay && targetDoc.body) {
-                            overlay = targetDoc.createElement("div");
-                            overlay.id = "justice-child-ban-lockout";
-                            overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,0.96);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,sans-serif;color:#fff;";
-                            overlay.innerHTML = `
-                                <div style="width:100%;max-width:420px;border-radius:24px;background:rgba(76,5,25,0.5);border:1px solid rgba(244,63,94,0.5);padding:32px;text-align:center;">
-                                    <div style="width:56px;height:56px;margin:0 auto 16px;border-radius:16px;background:rgba(244,63,94,0.25);border:1px solid rgba(251,113,133,0.45);display:flex;align-items:center;justify-content:center;color:#fda4af;font-size:24px;font-weight:900;">!</div>
-                                    <h2 style="margin:0 0 10px;font-size:24px;font-weight:900;">Account Suspended</h2>
-                                    <p id="justice-child-ban-reason" style="margin:0 0 20px;font-size:14px;line-height:1.5;color:rgba(254,205,211,0.9);"></p>
-                                    <button type="button" onclick="window.close()" style="width:100%;padding:10px 16px;border-radius:12px;background:rgba(244,63,94,0.35);border:1px solid rgba(251,113,133,0.5);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Close Window</button>
-                                </div>
-                            `;
-                            targetDoc.body.appendChild(overlay);
-                        }
-                        const rNode = targetDoc.getElementById("justice-child-ban-reason");
-                        if (rNode) rNode.textContent = reasonText || "Your access to JUSTICE+ has been suspended by an administrator.";
-                        targetDoc.querySelectorAll("audio, video").forEach(m => { try { m.pause(); } catch (e) {} });
-                    };
-                }
-            } catch (e) {}
-        }
-
-        function injectShieldIntoHtml(rawHtml, options = {}) {
-            const blockPopups = Boolean(options.blockPopups);
-            const popupGuardCode = blockPopups
-                ? `window.open = function() { return null; };`
-                : ``;
-            const shieldSnippet = `<script>
-                ${popupGuardCode}
-                window.addEventListener("message", function(ev) {
-                    if (ev.data && ev.data.type === "JUSTICE_MODERATION_STATE" && ev.data.moderation) {
-                        if (typeof window.__applyJusticeChildBan === "function") {
-                            window.__applyJusticeChildBan(Boolean(ev.data.moderation.banned), ev.data.moderation.banReason);
-                        }
-                    }
-                });
-            <\/script>`;
-            if (/<head[^>]*>/i.test(rawHtml)) {
-                return rawHtml.replace(/<head[^>]*>/i, match => match + "\n" + shieldSnippet);
-            }
-            return shieldSnippet + "\n" + rawHtml;
-        }
-
-        function openIntentionalGameTab(title, rawHtml, existingWindow = null) {
-            const gameWin = existingWindow || window.open("about:blank", "_blank");
-            if (!gameWin) {
-                showToast("Popup blocked — please allow popups to launch games in a new tab.");
-                return;
-            }
-            openedChildWindows.add(gameWin);
-            const gDoc = gameWin.document;
-            gDoc.open();
-            gDoc.write(injectShieldIntoHtml(rawHtml, { blockPopups: false }));
-            gDoc.close();
-            try { gDoc.title = title || "JUSTICE+ Game"; } catch (e) {}
-            attachSecurityShield(gDoc, { blockPopups: false });
-            setTimeout(() => window.syncChildWindowsModerationState(), 150);
-        }
-
-        // --- Session Broadcast & Auth Update Handlers ---
-        function broadcastSessionToFrames() {
-            const u = window.justiceCurrentUser;
-            const sessionPayload = u ? {
-                uid: u.uid,
-                email: u.email || "",
-                displayName: u.displayName || (u.email ? u.email.split("@")[0] : "Player"),
-                photoURL: u.photoURL || "",
-                isAdmin: isCurrentUserAdmin(),
-                isDev: isCurrentUserDev()
-            } : null;
-
-            document.querySelectorAll("iframe").forEach(frame => {
-                try {
-                    frame.contentWindow.postMessage({ type: "JUSTICE_SYNC_SESSION", session: sessionPayload }, "*");
-                } catch (e) {}
-            });
-            openedChildWindows.forEach(win => {
-                if (!win || win.closed) {
-                    openedChildWindows.delete(win);
-                    return;
-                }
-                try {
-                    win.postMessage({ type: "JUSTICE_SYNC_SESSION", session: sessionPayload }, "*");
-                } catch (e) {}
-            });
-        }
-
-        window.handleJusticeAuthUpdate = function(user) {
+        window.addEventListener("resize", () => {
             if (window.justiceGlobalSettings?.customApps) {
                 window.renderDynamicCustomApps(window.justiceGlobalSettings.customApps);
             }
-            broadcastSessionToFrames();
-            window.applyJusticeModerationState();
-            if (user && pendingSectionAfterAuth) {
-                const target = pendingSectionAfterAuth;
-                pendingSectionAfterAuth = null;
-                closeOverlayPage();
-                navigateToPrimarySection(target);
+        });
+
+        let lastSeenLiveAlertId = null;
+
+        function isSectionLockedForCurrentUser(sectionKey) {
+            if (isCurrentUserAdmin()) return false;
+            const globalDisabled = window.justiceGlobalSettings?.disabledApps || {};
+            const userDisabled = window.justiceUserDocData?.disabledApps || {};
+            return Boolean(globalDisabled[sectionKey] || userDisabled[sectionKey]);
+        }
+
+        window.applyJusticeModerationState = function() {
+            const isAdmin = isCurrentUserAdmin();
+            const isDev = isCurrentUserDev();
+            const modBtn = document.getElementById("navModBoardBtn");
+            const devBtn = document.getElementById("navDevBoardBtn");
+
+            if (modBtn) {
+                modBtn.classList.toggle("hidden", !isAdmin);
+            }
+            if (devBtn) {
+                devBtn.classList.toggle("hidden", !isDev);
+            }
+
+            if (!isAdmin && getActivePrimarySectionKey() === "modboard") {
+                navigateToPrimarySection("home");
+            }
+            if (!isDev && getActivePrimarySectionKey() === "devboard") {
+                navigateToPrimarySection("home");
+            }
+
+            if (window.justiceGlobalSettings?.customApps) {
+                window.renderDynamicCustomApps(window.justiceGlobalSettings.customApps);
+            }
+
+            const bannedScreen = document.getElementById("bannedLockoutScreen");
+            const isBanned = !isAdmin && Boolean(window.justiceUserDocData?.banned);
+            if (bannedScreen) {
+                if (isBanned) {
+                    const reason = window.justiceUserDocData?.banReason || "Your JUSTICE+ account has been suspended by an administrator.";
+                    document.getElementById("bannedReasonText").textContent = reason;
+                    bannedScreen.classList.remove("hidden");
+                } else {
+                    bannedScreen.classList.add("hidden");
+                }
+            }
+
+            const customKeys = (window.justiceGlobalSettings?.customApps || []).map(a => a.id);
+            const controlledKeys = ["play", "apps", "chat", "listen", "watch", "browse", ...customKeys];
+            controlledKeys.forEach(key => {
+                const btn = document.querySelector(`.nav-btn[data-section="${key}"]`);
+                if (!btn) return;
+                const locked = isSectionLockedForCurrentUser(key);
+                if (locked) {
+                    btn.classList.add("opacity-35");
+                    btn.setAttribute("data-locked", "true");
+                } else {
+                    btn.classList.remove("opacity-35");
+                    btn.removeAttribute("data-locked");
+                }
+            });
+
+            const activeKey = getActivePrimarySectionKey();
+            if (controlledKeys.includes(activeKey) && isSectionLockedForCurrentUser(activeKey)) {
+                showToast("Access to this app has been restricted by an administrator.");
+                navigateToPrimarySection("home");
+            }
+
+            const upd = window.justiceGlobalSettings?.updateLog;
+            const updateModal = document.getElementById("updateLogModal");
+            if (upd && upd.enabled && upd.versionId && updateModal) {
+                const ackStorageKey = `justice_plus_seen_update_${upd.versionId}`;
+                const alreadySeen = localStorage.getItem(ackStorageKey) === "1";
+                if (!alreadySeen && !isBanned) {
+                    document.getElementById("updateModalBadge").textContent = upd.versionTag || "UPDATE";
+                    document.getElementById("updateModalTitle").textContent = upd.title || "What's New on JUSTICE+";
+                    document.getElementById("updateModalBody").textContent = upd.body || "";
+                    updateModal.setAttribute("data-version-id", upd.versionId);
+                    updateModal.classList.remove("hidden");
+                }
+            }
+
+            const liveAlert = window.justiceGlobalSettings?.liveAlert;
+            if (liveAlert && liveAlert.id && liveAlert.text) {
+                const isFresh = (Date.now() - (liveAlert.sentAtMs || 0)) < 60000;
+                if (isFresh && lastSeenLiveAlertId !== liveAlert.id) {
+                    lastSeenLiveAlertId = liveAlert.id;
+                    showToast(`ADMIN ALERT: ${liveAlert.text}`);
+                }
             }
         };
 
-        // --- Toast Notification Helper ---
-        function showToast(message) {
-            let toast = document.getElementById("justiceGlobalToast");
-            if (!toast) {
-                toast = document.createElement("div");
-                toast.id = "justiceGlobalToast";
-                toast.className = "fixed bottom-5 right-5 z-[80] px-4 py-2.5 rounded-xl bg-zinc-900/95 border border-pink-500/45 text-xs font-semibold text-pink-200 shadow-xl transition-opacity duration-300 pointer-events-none opacity-0";
-                document.body.appendChild(toast);
+        function dismissUpdateLogModal() {
+            const updateModal = document.getElementById("updateLogModal");
+            if (!updateModal) return;
+            const vId = updateModal.getAttribute("data-version-id");
+            if (vId) {
+                try { localStorage.setItem(`justice_plus_seen_update_${vId}`, "1"); } catch (e) {}
             }
-            toast.textContent = message;
-            toast.style.opacity = "1";
-            clearTimeout(toast._t);
-            toast._t = setTimeout(() => { toast.style.opacity = "0"; }, 3200);
+            updateModal.classList.add("hidden");
         }
 
-        // --- Primary Section & Overlay Navigation ---
+        document.getElementById("closeUpdateLogBtn")?.addEventListener("click", dismissUpdateLogModal);
+        document.getElementById("ackUpdateLogBtn")?.addEventListener("click", dismissUpdateLogModal);
+
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.style.opacity = '1';
+            clearTimeout(toastEl._hideTimer);
+            toastEl._hideTimer = setTimeout(() => {
+                toastEl.style.opacity = '0';
+            }, 3200);
+        }
+
         function setActiveNavButton(sectionKey) {
-            const folderBtn = document.getElementById("customAppsFolderBtn");
-            let activeInsideFolder = false;
-
             getAllNavButtons().forEach(btn => {
-                const btnSec = btn.getAttribute("data-section");
-                const isMatch = activeOverlayKey ? btnSec === activeOverlayKey : btnSec === sectionKey;
-                btn.classList.toggle("active", isMatch);
+                const isTarget = btn.getAttribute('data-section') === sectionKey;
+                const isModBtn = btn.id === 'navModBoardBtn';
+                const isDevBtn = btn.id === 'navDevBoardBtn';
+                const isFolderItem = btn.classList.contains('custom-app-folder-item');
+                btn.classList.toggle('active', isTarget);
 
-                if (isMatch && btn.classList.contains("folder-app-item")) {
-                    activeInsideFolder = true;
+                if (isFolderItem) {
+                    if (isTarget) {
+                        btn.classList.add('bg-pink-500/20', 'text-pink-200', 'border-pink-400/45');
+                        btn.classList.remove('text-white/80', 'border-transparent');
+                    } else {
+                        btn.classList.remove('bg-pink-500/20', 'text-pink-200', 'border-pink-400/45');
+                        btn.classList.add('text-white/80', 'border-transparent');
+                    }
+                    return;
                 }
 
-                btn.classList.remove(
-                    "bg-pink-500/15", "ring-1", "ring-pink-400/50", "shadow-[0_0_12px_rgba(244,114,182,0.25)]",
-                    "bg-amber-500/20", "ring-amber-400/60", "shadow-[0_0_12px_rgba(251,191,36,0.25)]",
-                    "bg-blue-500/20", "ring-blue-400/60", "shadow-[0_0_12px_rgba(59,130,246,0.35)]"
-                );
-
-                if (isMatch) {
-                    if (btnSec === "devboard") {
-                        btn.classList.add("bg-blue-500/20", "ring-1", "ring-blue-400/60", "shadow-[0_0_12px_rgba(59,130,246,0.35)]");
-                    } else if (btnSec === "modboard") {
-                        btn.classList.add("bg-amber-500/20", "ring-1", "ring-amber-400/60", "shadow-[0_0_12px_rgba(251,191,36,0.25)]");
+                if (isTarget) {
+                    if (isModBtn) {
+                        btn.classList.add('bg-amber-500/25', 'ring-1', 'ring-amber-400/60', 'shadow-[0_0_12px_rgba(251,191,36,0.3)]');
+                        btn.classList.remove('hover:bg-pink-500/10');
+                    } else if (isDevBtn) {
+                        btn.classList.add('bg-blue-500/25', 'ring-1', 'ring-blue-400/60', 'shadow-[0_0_12px_rgba(59,130,246,0.35)]');
+                        btn.classList.remove('hover:bg-pink-500/10');
                     } else {
-                        btn.classList.add("bg-pink-500/15", "ring-1", "ring-pink-400/50", "shadow-[0_0_12px_rgba(244,114,182,0.25)]");
+                        btn.classList.add('bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+                        btn.classList.remove('hover:bg-pink-500/10');
+                    }
+                } else {
+                    if (isModBtn) {
+                        btn.classList.remove('bg-amber-500/25', 'ring-1', 'ring-amber-400/60', 'shadow-[0_0_12px_rgba(251,191,36,0.3)]');
+                    } else if (isDevBtn) {
+                        btn.classList.remove('bg-blue-500/25', 'ring-1', 'ring-blue-400/60', 'shadow-[0_0_12px_rgba(59,130,246,0.35)]');
+                    } else {
+                        btn.classList.remove('bg-pink-500/15', 'ring-1', 'ring-pink-400/50', 'shadow-[0_0_12px_rgba(244,114,182,0.25)]');
+                        btn.classList.add('hover:bg-pink-500/10');
                     }
                 }
             });
 
-            if (folderBtn) {
-                if (activeInsideFolder) {
-                    folderBtn.classList.add("bg-pink-500/25", "ring-1", "ring-pink-400/60", "shadow-[0_0_12px_rgba(244,114,182,0.3)]");
+            if (customAppsFolderBtn && customAppsFolderItems) {
+                const activeInFolder = Boolean(customAppsFolderItems.querySelector(`.custom-app-folder-item[data-section="${sectionKey}"]`));
+                if (activeInFolder) {
+                    customAppsFolderBtn.classList.add("bg-pink-500/25", "ring-1", "ring-pink-400/60");
                 } else {
-                    folderBtn.classList.remove("bg-pink-500/25", "ring-1", "ring-pink-400/60", "shadow-[0_0_12px_rgba(244,114,182,0.3)]");
+                    customAppsFolderBtn.classList.remove("bg-pink-500/25", "ring-1", "ring-pink-400/60");
                 }
             }
         }
 
         function navigateToPrimarySection(sectionKey) {
-            closeOverlayPage();
-            closeCustomAppsFolderMenu();
-            const targetId = `section-${sectionKey}`;
-            const targetSec = document.getElementById(targetId);
-            if (!targetSec) return;
-
-            getAllPageSections().forEach(sec => {
-                sec.classList.toggle("hidden", sec.id !== targetId);
-            });
-
-            const customContainer = document.getElementById("customAppsSectionsContainer");
-            if (customContainer) {
-                customContainer.classList.toggle("hidden", !targetSec.classList.contains("custom-app-section"));
+            if (!isUserSignedIn() && sectionKey !== 'home') {
+                showToast('Please sign in with your JUSTICE+ account first.');
+                openOverlayPage('account');
+                return;
             }
+
+            if (sectionKey === 'modboard' && !isCurrentUserAdmin()) {
+                showToast('ModBoard is restricted to administrators only.');
+                return;
+            }
+
+            if (sectionKey === 'devboard' && !isCurrentUserDev()) {
+                showToast('Developer Dashboard is restricted to authorized developers.');
+                return;
+            }
+
+            if (isSectionLockedForCurrentUser(sectionKey)) {
+                showToast('This app is currently restricted by an administrator.');
+                return;
+            }
+
+            closeOverlayPage(false);
+            currentPrimarySection = sectionKey;
+
+            getAllPageSections().forEach(section => {
+                section.classList.toggle('hidden', section.id !== `section-${sectionKey}`);
+            });
 
             setActiveNavButton(sectionKey);
 
-            if (sectionKey === "play" && !gamesLoaded) {
-                loadGitHubGames();
-            }
-
-            if (targetSec.classList.contains("github-dynamic-section") && !loadedRemoteSections.has(sectionKey)) {
-                loadGitHubPageSection(sectionKey, targetSec);
-            }
-
-            if (targetSec.classList.contains("custom-app-section") && targetSec.dataset.loaded !== "true") {
-                mountCustomAppSection(sectionKey, targetSec);
+            if (sectionKey !== 'home' && sectionKey !== 'play' && !sectionKey.startsWith('custom_')) {
+                loadGitHubPageSection(sectionKey);
             }
         }
 
-        async function openOverlayPage(overlayKey) {
-            const cfg = OVERLAY_CONFIG[overlayKey];
-            if (!cfg) return;
-            activeOverlayKey = overlayKey;
-            setActiveNavButton(getActivePrimarySectionKey());
-            overlayTitle.textContent = cfg.title;
-            overlayModal.classList.remove("hidden");
+        async function openOverlayPage(sectionKey, forceReload = false) {
+            activeOverlayKey = sectionKey;
+            setActiveNavButton(sectionKey);
+
+            const titleMap = {
+                account: 'Account',
+                settings: 'Settings'
+            };
+            overlayTitle.textContent = titleMap[sectionKey] || sectionKey;
+            overlayModal.classList.remove('hidden');
+
+            const repoPath = GITHUB_PAGE_MAP[sectionKey];
+            if (!repoPath) return;
+
             overlayBody.innerHTML = `
-                <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                    <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-400 animate-spin mb-3"></div>
-                    <p class="text-xs text-white/75">Loading ${cfg.title}...</p>
+                <div class="w-full h-full flex flex-col items-center justify-center text-white/75 gap-3">
+                    <div class="w-7 h-7 rounded-full border-2 border-pink-400/30 border-t-pink-400 animate-spin"></div>
+                    <span class="text-xs sm:text-sm tracking-wide">Loading ${overlayTitle.textContent}...</span>
                 </div>
             `;
+
             try {
-                const rawHtml = await fetchGitHubFileRaw(cfg.repoPath);
-                const iframe = document.createElement("iframe");
-                iframe.className = "w-full h-full border-0 bg-transparent";
-                iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-modals");
+                const rawHtml = await fetchGitHubFileRaw(repoPath);
                 overlayBody.innerHTML = "";
+
+                const iframe = document.createElement("iframe");
+                iframe.title = `JUSTICE+ ${overlayTitle.textContent}`;
+                iframe.className = "w-full h-full border-0 bg-black";
+                iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads");
                 overlayBody.appendChild(iframe);
+
                 const doc = iframe.contentDocument || iframe.contentWindow.document;
                 doc.open();
                 doc.write(rawHtml);
                 doc.close();
-                setTimeout(broadcastSessionToFrames, 120);
             } catch (err) {
                 overlayBody.innerHTML = `
-                    <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                        <p class="text-sm text-rose-300 font-semibold mb-1">Failed to load ${cfg.title}</p>
-                        <p class="text-xs text-white/60">${err.message}</p>
+                    <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-3">
+                        <p class="text-sm font-semibold text-pink-300">Unable to load ${repoPath}</p>
+                        <p class="text-xs text-white/60 max-w-md">${err.message}</p>
+                        <button type="button" id="retryOverlayBtn" class="px-4 py-2 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-xs font-semibold text-pink-200 transition-colors">
+                            Retry
+                        </button>
                     </div>
                 `;
+                document.getElementById("retryOverlayBtn")?.addEventListener("click", () => openOverlayPage(sectionKey, true));
             }
         }
 
-        function closeOverlayPage() {
-            const hadOverlay = Boolean(activeOverlayKey);
+        function closeOverlayPage(restoreNav = true) {
+            overlayModal.classList.add('hidden');
             activeOverlayKey = null;
-            overlayModal.classList.add("hidden");
-            overlayBody.innerHTML = "";
-            if (hadOverlay) {
-                setActiveNavButton(getActivePrimarySectionKey());
+            if (restoreNav) {
+                setActiveNavButton(currentPrimarySection);
             }
         }
 
-        // Event Delegation on Sidebar Navigation
-        document.querySelector('aside[aria-label="Primary Navigation"]').addEventListener("click", (e) => {
-            const btn = e.target.closest(".nav-btn");
-            if (!btn) return;
-            const secKey = btn.getAttribute("data-section");
-            if (!secKey) return;
-
-            closeCustomAppsFolderMenu();
-
-            if (OVERLAY_CONFIG[secKey]) {
-                if (activeOverlayKey === secKey) {
-                    closeOverlayPage();
-                } else {
-                    openOverlayPage(secKey);
-                }
-                return;
-            }
-
-            if (btn.getAttribute("data-locked") === "true" && !isCurrentUserAdmin() && !isCurrentUserDev()) {
-                const label = customAppsRegistry.get(secKey)?.name || secKey.toUpperCase();
-                showToast(`Access to ${label} is currently restricted.`);
-                return;
-            }
-
-            if (secKey !== "home" && !isUserSignedIn()) {
-                pendingSectionAfterAuth = secKey;
-                showToast("Sign in to your JUSTICE+ account to continue.");
-                openOverlayPage("account");
-                return;
-            }
-
-            if (secKey === "modboard" && !isCurrentUserAdmin()) {
-                showToast("ModBoard is restricted to administrators.");
-                return;
-            }
-
-            if (secKey === "devboard" && !isCurrentUserDev()) {
-                showToast("Developer Dashboard is restricted to authorized developers.");
-                return;
-            }
-
-            navigateToPrimarySection(secKey);
-        });
-
-        window.addEventListener('message', (event) => {
-            if (event.data && event.data.type === 'JUSTICE_REQUEST_SESSION') {
-                broadcastSessionToFrames();
-                if (typeof window.syncChildWindowsModerationState === "function") {
-                    window.syncChildWindowsModerationState();
-                }
-            } else if (event.data && event.data.type === 'JUSTICE_OPEN_VERIFIED_LINK') {
-                const targetUrl = String(event.data.url || "").trim();
-                if (/^https?:\/\//i.test(targetUrl)) {
-                    window.open(targetUrl, "_blank", "noopener,noreferrer");
-                }
-            } else if (event.data && event.data.type === 'JUSTICE_BROWSER_CHANGED') {
-                document.querySelectorAll('iframe').forEach(frame => {
-                    try {
-                        frame.contentWindow.postMessage(event.data, "*");
-                    } catch (e) {}
-                });
-            } else if (event.data && event.data.type === 'JUSTICE_AUTH_STATE') {
-                if (event.data.signedIn && event.data.user) {
-                    window.justiceCurrentUser = event.data.user;
-                    window.handleJusticeAuthUpdate(event.data.user);
-                } else {
-                    window.justiceCurrentUser = null;
-                    window.handleJusticeAuthUpdate(null);
-                }
-            }
-        });
-
-        overlayCloseBtn.addEventListener('click', closeOverlayPage);
+        overlayCloseBtn.addEventListener('click', () => closeOverlayPage(true));
         overlayReloadBtn.addEventListener('click', () => {
-            if (activeOverlayKey) openOverlayPage(activeOverlayKey);
+            if (activeOverlayKey) {
+                openOverlayPage(activeOverlayKey, true);
+            }
         });
+
         overlayModal.addEventListener('click', (e) => {
-            if (e.target === overlayModal) closeOverlayPage();
+            if (e.target === overlayModal) {
+                closeOverlayPage(true);
+            }
         });
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !overlayModal.classList.contains('hidden')) {
-                closeOverlayPage();
+                closeOverlayPage(true);
             }
         });
 
-        // --- Games Catalog Loader ---
-        async function loadGitHubGames() {
-            const frame = document.getElementById("justiceGamesLibraryFrame");
-            if (!frame || frame.dataset.loaded === "true" || frame.dataset.loaded === "loading") return;
+        getAllNavButtons().forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-section');
+                if (target === 'account' || target === 'settings') {
+                    openOverlayPage(target);
+                } else {
+                    navigateToPrimarySection(target);
+                }
+            });
+        });
 
-            frame.dataset.loaded = "loading";
+        // --- Embedded Security Shield for Sub-Pages & Games ---
+        const SECURITY_SHIELD_SNIPPET = `
+<style>
+  *, *::before, *::after { -webkit-user-select: none !important; user-select: none !important; }
+  input, textarea, [contenteditable="true"] { -webkit-user-select: text !important; user-select: text !important; }
+</style>
+<script>
+  (function () {
+    document.addEventListener('contextmenu', function (e) { e.preventDefault(); }, true);
+    document.addEventListener('dragstart', function (e) { e.preventDefault(); }, true);
+    document.addEventListener('keydown', function (e) {
+      var key = (e.key || '').toUpperCase();
+      if (e.key === 'F12' || e.keyCode === 123) { e.preventDefault(); e.stopPropagation(); return false; }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (key === 'I' || key === 'J' || key === 'C' || key === 'K')) { e.preventDefault(); e.stopPropagation(); return false; }
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (key === 'U' || key === 'S')) { e.preventDefault(); e.stopPropagation(); return false; }
+    }, true);
+  })();
+${"</scr" + "ipt>"}`;
+
+        function injectShieldIntoHtml(htmlStr) {
+            if (!htmlStr) return htmlStr;
+            if (htmlStr.includes('</head>')) {
+                return htmlStr.replace('</head>', SECURITY_SHIELD_SNIPPET + '\n</head>');
+            }
+            return SECURITY_SHIELD_SNIPPET + '\n' + htmlStr;
+        }
+
+        function attachSecurityShield(iframe) {
+            if (!iframe) return;
             try {
-                const response = await fetch(
-                    "https://raw.githubusercontent.com/Mistyitz/scaling-octo-succotash/main/Pages/game",
-                    { cache: "no-store" }
-                );
-                if (!response.ok) throw new Error(`Pages/game returned HTTP ${response.status}`);
+                const win = iframe.contentWindow;
+                const doc = iframe.contentDocument || win?.document;
+                if (!doc) return;
 
-                let html = await response.text();
+                doc.addEventListener('contextmenu', (e) => e.preventDefault(), true);
+                doc.addEventListener('dragstart', (e) => e.preventDefault(), true);
+                doc.addEventListener('keydown', (e) => {
+                    const key = (e.key || '').toUpperCase();
+                    if (e.key === 'F12' || e.keyCode === 123) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        return false;
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['I', 'J', 'C', 'K'].includes(key)) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        return false;
+                    }
+                    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && ['U', 'S'].includes(key)) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        return false;
+                    }
+                }, true);
+            } catch (err) {}
+        }
 
+        // --- Load GitHub Pages/game into Play Section ---
+        async function loadGitHubGames() {
+            const iframe = document.getElementById('justiceGamesLibraryFrame');
+            if (!iframe) return;
+            try {
+                const rawHtml = await fetchGitHubFileRaw("Pages/game");
                 const launchBridge = `
 <script>
 (function () {
-    const originalLaunch = window.openZoneInAboutBlank;
-    window.openZoneInAboutBlank = async function (file) {
-        if (!file || !file.url) return;
-
-        if (/^https?:\\/\\//i.test(file.url)) {
-            window.open(file.url, "_blank", "noopener");
+    function openGameInAboutBlank(url, title) {
+        if (!url) return;
+        const gameTitle = title || "JUSTICE+ Game";
+        const newTab = window.open("about:blank", "_blank");
+        if (!newTab) {
+            alert("Popup blocked! Please allow popups for JUSTICE+ to launch games.");
             return;
         }
-
-        const gameWindow = window.open("about:blank", "_blank");
-        if (!gameWindow) {
-            alert("Please allow pop-ups to launch games.");
-            return;
-        }
-
         try {
-            const coverURL = "https://cdn.jsdelivr.net/gh/freebuisness/covers@main";
-            const htmlURL = "https://cdn.jsdelivr.net/gh/freebuisness/html@main";
-            const gameUrl = file.url
-                .replace("{COVER_URL}", coverURL)
-                .replace("{HTML_URL}", htmlURL);
-            const response = await fetch(gameUrl + "?t=" + Date.now());
-            if (!response.ok) throw new Error("Game returned HTTP " + response.status);
-            const gameHtml = await response.text();
+            newTab.document.open();
+            newTab.document.write(\`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>\${gameTitle}</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+<iframe src="\${url}" allowfullscreen allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write"></iframe>
+</body>
+</html>\`);
+            newTab.document.close();
+        } catch (err) {
+            newTab.location.href = url;
+        }
+    }
 
-            if (window.parent && typeof window.parent.openIntentionalGameTab === "function") {
-                window.parent.openIntentionalGameTab(file.name || "JUSTICE+ Game", gameHtml, gameWindow);
-            } else {
-                gameWindow.document.open();
-                gameWindow.document.write(gameHtml);
-                gameWindow.document.close();
+    const originalLaunch = window.openZoneInAboutBlank;
+    window.openZoneInAboutBlank = async function (zone) {
+        try {
+            if (zone && zone.url && !zone.url.startsWith("http")) {
+                const base = (typeof coverURL !== "undefined" ? coverURL.replace("/covers", "") : "https://cdn.jsdelivr.net/gh/gn-math/html@main");
+                const resolvedUrl = zone.url.replace("{COVER_URL}", typeof coverURL !== "undefined" ? coverURL : "").replace("{HTML_URL}", base);
+                const res = await fetch(resolvedUrl + "?t=" + Date.now());
+                const html = await res.text();
+                const newTab = window.open("about:blank", "_blank");
+                if (!newTab) {
+                    alert("Popup blocked! Please allow popups for JUSTICE+ to play.");
+                    return;
+                }
+                newTab.document.open();
+                newTab.document.write(html);
+                newTab.document.close();
+                return;
+            }
+            if (typeof originalLaunch === "function") {
+                return await originalLaunch(zone);
             }
         } catch (error) {
-            try { gameWindow.close(); } catch (_) {}
             alert("Failed to load game: " + error.message);
         }
     };
 })();
 ${"</scr" + "ipt>"}`;
 
-                const firstScript = html.indexOf("<script>");
-                if (firstScript >= 0) {
-                    html = html.slice(0, firstScript) + launchBridge + html.slice(firstScript);
-                } else {
-                    html = html.replace("</body>", launchBridge + "</body>");
-                }
+                let processedHtml = rawHtml.includes("</body>")
+                    ? rawHtml.replace("</body>", launchBridge + "\n</body>")
+                    : rawHtml + launchBridge;
 
-                frame.srcdoc = html;
-                frame.dataset.loaded = "true";
-                gamesLoaded = true;
-            } catch (error) {
-                frame.dataset.loaded = "error";
-                frame.srcdoc = `<body style="margin:0;background:#09090b;color:#f4f4f5;font:14px system-ui;padding:24px">
-                    <h2>Could not load the games library</h2>
-                    <p>${String(error.message).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</p>
-                    <button onclick="location.reload()">Try again</button>
-                </body>`;
+                processedHtml = injectShieldIntoHtml(processedHtml);
+
+                const doc = iframe.contentDocument || iframe.contentWindow.document;
+                doc.open();
+                doc.write(processedHtml);
+                doc.close();
+
+                attachSecurityShield(iframe);
+            } catch (err) {
+                iframe.srcdoc = `<body style="background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;"><p>Unable to load games library (${err.message}).</p></body>`;
             }
         }
 
-        // --- Home Hero Typewriter Animation ---
-        (function initTypewriter() {
-            const target = document.getElementById("typewriter-text");
-            if (!target) return;
-            const phrases = [
-                "ce site est mignon",
-                "ce site est rapide",
-                "ce site est sans limites",
-                "ce site est élégant",
-                "ce site est esthétique",
-                "ce site est imbattable",
-                "ce site est à vous",
-                "ce site est emblématique",
-                "ce site est de nouvelle génération",
-                "ce site est chaotique",
-                "ce site est magique"
-            ];
-            let pIdx = 0;
-            let cIdx = 0;
-            let deleting = false;
+        function openIntentionalGameTab(url, title = "JUSTICE+ Game") {
+            const win = window.open('about:blank', '_blank');
+            if (!win) {
+                showToast('Popup blocked! Allow popups to open games.');
+                return;
+            }
+            win.document.open();
+            win.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${title}</title>
+<style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;background:#000;overflow:hidden;}</style>
+</head>
+<body>
+<iframe src="${url}" allowfullscreen allow="autoplay; fullscreen; gamepad"></iframe>
+</body>
+</html>`);
+            win.document.close();
+        }
 
-            function tick() {
-                const current = phrases[pIdx];
-                if (!deleting) {
-                    cIdx++;
-                    target.textContent = current.slice(0, cIdx);
-                    if (cIdx === current.length) {
-                        deleting = true;
-                        setTimeout(tick, 1800);
-                        return;
+        window.openIntentionalGameTab = openIntentionalGameTab;
+        loadGitHubGames();
+
+        // --- Sync Auth & Live Moderation State to Child Iframes ---
+        function broadcastSessionToFrames() {
+            const payload = {
+                type: "JUSTICE_SYNC_SESSION",
+                session: window.justiceCurrentUser || null,
+                userDoc: window.justiceUserDocData || null,
+                globalSettings: window.justiceGlobalSettings || null,
+                isAdmin: isCurrentUserAdmin(),
+                isDev: isCurrentUserDev()
+            };
+            document.querySelectorAll("iframe").forEach(frame => {
+                try {
+                    if (frame.contentWindow) {
+                        frame.contentWindow.JusticeAuth = window.JusticeAuth;
+                        frame.contentWindow.postMessage(payload, "*");
                     }
-                    setTimeout(tick, 55);
-                } else {
-                    cIdx--;
-                    target.textContent = current.slice(0, cIdx);
-                    if (cIdx === 0) {
-                        deleting = false;
-                        pIdx = (pIdx + 1) % phrases.length;
-                        setTimeout(tick, 350);
-                        return;
-                    }
-                    setTimeout(tick, 30);
+                } catch (e) {}
+            });
+        }
+
+        window.syncChildWindowsModerationState = broadcastSessionToFrames;
+
+        window.handleJusticeAuthUpdate = function() {
+            broadcastSessionToFrames();
+            if (typeof window.applyJusticeModerationState === "function") {
+                window.applyJusticeModerationState();
+            }
+
+            if (isUserSignedIn()) {
+                if (activeOverlayKey === 'account') {
+                    closeOverlayPage(true);
+                }
+            } else {
+                const activeSection = document.querySelector('.page-section:not(.hidden)');
+                const activeKey = activeSection ? activeSection.id.replace('section-', '') : 'home';
+                if (activeKey !== 'home') {
+                    navigateToPrimarySection('home');
                 }
             }
-            tick();
-        })();
+        };
+
+        window.addEventListener("message", (event) => {
+            if (!event.data || typeof event.data !== "object") return;
+            if (event.data.type === "JUSTICE_REQUEST_SESSION") {
+                broadcastSessionToFrames();
+            } else if (event.data.type === "JUSTICE_AUTH_SIGNED_IN" && event.data.session) {
+                window.justiceCurrentUser = event.data.session;
+                try {
+                    localStorage.setItem("justice_plus_session_backup", JSON.stringify({
+                        ...event.data.session,
+                        savedAt: Date.now()
+                    }));
+                } catch (e) {}
+                window.handleJusticeAuthUpdate();
+                showToast(`Welcome back, ${event.data.session.displayName || event.data.session.email || 'Player'}!`);
+            } else if (event.data.type === "JUSTICE_AUTH_SIGNED_OUT") {
+                window.justiceCurrentUser = null;
+                window.justiceUserDocData = null;
+                try { localStorage.removeItem("justice_plus_session_backup"); } catch (e) {}
+                window.handleJusticeAuthUpdate();
+            } else if (event.data.type === "JUSTICE_CUSTOM_APPS_UPDATED" && Array.isArray(event.data.customApps)) {
+                window.justiceGlobalSettings = {
+                    ...(window.justiceGlobalSettings || {}),
+                    customApps: event.data.customApps
+                };
+                try {
+                    localStorage.setItem("justice_plus_global_mod_cache", JSON.stringify(window.justiceGlobalSettings));
+                } catch (e) {}
+                if (typeof window.renderDynamicCustomApps === "function") {
+                    window.renderDynamicCustomApps(event.data.customApps);
+                }
+                if (typeof window.applyJusticeModerationState === "function") {
+                    window.applyJusticeModerationState();
+                }
+            }
+        });
+
+        // --- Smooth Looping Typewriter Effect ---
+        const phrases = [
+            "Play Without Limits.",
+            "Explore Without Boundaries.",
+            "Music, Games & Media.",
+            "Your Digital Universe."
+        ];
+
+        const typewriterEl = document.getElementById('typewriter-text');
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        function runTypewriter() {
+            const currentPhrase = phrases[phraseIndex];
+
+            if (!isDeleting) {
+                charIndex++;
+                typewriterEl.textContent = currentPhrase.slice(0, charIndex);
+
+                if (charIndex === currentPhrase.length) {
+                    isDeleting = true;
+                    setTimeout(runTypewriter, 2000);
+                    return;
+                }
+                setTimeout(runTypewriter, 75);
+            } else {
+                charIndex--;
+                typewriterEl.textContent = currentPhrase.slice(0, charIndex);
+
+                if (charIndex === 0) {
+                    isDeleting = false;
+                    phraseIndex = (phraseIndex + 1) % phrases.length;
+                    setTimeout(runTypewriter, 450);
+                    return;
+                }
+                setTimeout(runTypewriter, 42);
+            }
+        }
+
+        runTypewriter();
+
+        // --- Site-Wide Anti-Inspect & Anti-Copy Protection ---
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        }, true);
+
+        document.addEventListener('dragstart', (e) => {
+            e.preventDefault();
+        }, true);
+
+        document.addEventListener('keydown', (e) => {
+            const key = (e.key || '').toUpperCase();
+            if (e.key === 'F12' || e.keyCode === 123) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['I', 'J', 'C', 'K'].includes(key)) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && ['U', 'S'].includes(key)) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+        }, true);
     </script>
 </body>
 </html>
