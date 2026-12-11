@@ -719,10 +719,13 @@
             const newWindow = window.open("about:blank", "_blank");
             if (!newWindow) return;
 
-            const safeName = zone.name.replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
-            newWindow.document.write(
-                `<body style="margin:0;background:#09090b;color:#f4f4f5;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;">Loading ${safeName}...</body>`
-            );
+            // Use DOM manipulation instead of HTML strings so Google Sites doesn't break the script tag
+            const loaderDoc = newWindow.document;
+            loaderDoc.body.style.cssText = "margin:0;background:#09090b;color:#f4f4f5;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;";
+            const statusMsg = loaderDoc.createElement("div");
+            statusMsg.style.cssText = "text-align:center;padding:2rem;";
+            statusMsg.textContent = "Loading " + zone.name + "...";
+            loaderDoc.body.appendChild(statusMsg);
 
             let fetchUrl, baseHref;
             if (zone.source === 'og') {
@@ -740,9 +743,10 @@
                     return response.text();
                 })
                 .then(html => {
-                    const baseTag = `<base href="${baseHref}">`;
-                    const injectedHtml = html.includes('<head>')
-                        ? html.replace('<head>', '<head>' + baseTag)
+                    const headTag = "<" + "head>";
+                    const baseTag = "<" + 'base href="' + baseHref + '">';
+                    const injectedHtml = html.includes(headTag)
+                        ? html.replace(headTag, headTag + baseTag)
                         : baseTag + html;
 
                     newWindow.document.open();
@@ -750,7 +754,7 @@
                     newWindow.document.close();
                 })
                 .catch(error => {
-                    newWindow.document.body.innerHTML = `<div style="text-align:center;padding:2rem;">Failed to load ${safeName} (${error.message})</div>`;
+                    statusMsg.textContent = "Failed to load " + zone.name + " (" + error.message + ")";
                 });
         }
 
