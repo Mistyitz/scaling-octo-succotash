@@ -1,27 +1,2747 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>In Development</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Daily Mind — Games & Challenges</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & Editorial Serif Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
   <style>
     body {
-      font-family: system-ui, sans-serif;
-      max-width: 600px;
-      margin: 60px auto;
-      padding: 0 20px;
-      line-height: 1.6;
-      color: #222;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b0b0c;
+      color: #f5f5f5;
+    }
+
+    .editorial-serif {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    /* Smooth slide-in when the game iframe stage opens */
+    @keyframes revealStage {
+      0% {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stage-open {
+      animation: revealStage 0.28s ease-out forwards;
     }
   </style>
 </head>
-<body>
-  <h1>This page is still in development...</h1>
-  <p>Please reload this page later.</p>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-emerald-500/30 selection:text-white">
 
-  <h2>Facts for when you're bored or the page won't load</h2>
-  <p>This takes a lot of time and effort and is currently a nine (9) week old project.</p>
-  <p>Thanks to my wonderful team of 3 people.</p>
-  <p>See ya!</p>
+  <!-- Top Editorial Masthead -->
+  <header class="w-full border-b border-[#222225] bg-[#0e0e10]/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-md bg-[#18181b] border border-[#2e2e32] flex items-center justify-center font-bold text-sm tracking-tighter text-white">
+          DM
+        </div>
+        <span class="editorial-serif text-xl sm:text-2xl font-bold tracking-tight text-white">
+          The Daily Mind
+        </span>
+      </div>
+      <div id="header-date" class="text-xs font-medium text-neutral-400 tracking-wide">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- REGULAR PUBLIC VIEW                                                   -->
+  <!-- ===================================================================== -->
+  <main id="public-view" class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col gap-12">
+
+    <!-- Editorial Essay / Intro Section -->
+    <section class="max-w-3xl flex flex-col gap-4">
+      <span class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
+        Logic • Language • Focus
+      </span>
+      <h1 class="editorial-serif text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12]">
+        Things worth solving are rarely easy—and that’s the point.
+      </h1>
+      <p class="text-sm sm:text-base text-neutral-300 leading-relaxed">
+        Every day presents problems that test patience, pattern recognition, and intuition. Stepping away from endless scrolling to wrestle with a sharp puzzle trains your mind to slow down, test hypotheses, and embrace productive difficulty.
+      </p>
+      <p class="text-sm text-neutral-400 leading-relaxed">
+        Welcome to a curated collection of original browser challenges crafted for clarity, zero clutter, and pure mental focus. Pick a game below to begin.
+      </p>
+    </section>
+
+    <!-- Divider -->
+    <hr class="border-[#222225]" />
+
+    <!-- Game Category Section -->
+    <section id="categories-section" class="flex flex-col gap-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-white">
+            Word &amp; Logic Games
+          </h2>
+          <p class="text-xs sm:text-sm text-neutral-400 mt-1">
+            Select a title to launch it directly in the game viewport below.
+          </p>
+        </div>
+        <span id="available-count-label" class="text-xs font-medium text-neutral-500 uppercase tracking-wider">
+          1 Available • More Coming Soon
+        </span>
+      </div>
+
+      <!-- Dynamic Cards Grid -->
+      <div id="public-games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered dynamically from GAMES_CATALOG -->
+      </div>
+    </section>
+
+    <!-- Inline Expandable Game Iframe Stage (Sits Below Everything Else Until Back Arrow Is Clicked) -->
+    <section
+      id="game-stage"
+      aria-label="Active Game Viewport"
+      class="hidden w-full flex-col items-center pt-4 pb-8"
+    >
+      <div class="w-full max-w-[500px] bg-[#121214] border border-[#2b2b30] rounded-2xl overflow-hidden shadow-2xl">
+        <!-- Top Bar with Back Arrow -->
+        <div class="flex items-center justify-between px-4 py-3 bg-[#17171a] border-b border-[#26262b]">
+          <button
+            type="button"
+            id="back-arrow-btn"
+            class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-neutral-200 bg-[#222227] border border-[#34343b] rounded-lg cursor-pointer transition-colors hover:bg-[#2d2d34] hover:text-white"
+          >
+            <span aria-hidden="true" class="text-sm leading-none">←</span>
+            <span>Back to Games</span>
+          </button>
+          <span id="stage-game-title" class="text-xs font-semibold uppercase tracking-widest text-neutral-400">
+            Wordle Unlimited
+          </span>
+        </div>
+
+        <!-- Sized Iframe Container -->
+        <div class="w-full bg-[#0d0d0d]">
+          <iframe
+            id="game-iframe"
+            title="Active Game"
+            class="w-full h-[570px] sm:h-[590px] border-0 block"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="w-full border-t border-[#1c1c20] py-6 text-center text-xs text-neutral-500">
+    The Daily Mind • Original Games &amp; Mental Challenges
+  </footer>
+
+  <script>
+    // Populate current date in the top masthead
+    const headerDateEl = document.getElementById('header-date');
+    headerDateEl.textContent = new Date().toLocaleDateString(undefined, {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    });
+
+    // Complete self-contained HTML source for Wordle Unlimited to load inside the iframe
+    const WORDLE_GAME_SRC = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wordle Unlimited</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0d0d0d;
+      color: #ffffff;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+      border-color: #ef4444 !important;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0.6; }
+      70% { transform: scale(1.04); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .cell-filled {
+      animation: popIn 0.22s ease-out forwards;
+      background-color: #1c1c1c;
+      border-color: #404040;
+    }
+
+    @keyframes marqueeLeftToRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0%); }
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeLeftToRight 16s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 select-none">
+
+  <!-- Daily Challenge Popup Modal -->
+  <div id="daily-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4">
+    <div class="w-full max-w-[340px] bg-[#141414] border border-[#2c2c2c] rounded-lg p-5 flex flex-col gap-4 shadow-2xl">
+      <div class="flex flex-col gap-1">
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-emerald-400">Daily Challenge</span>
+        <h2 id="modal-date-title" class="text-lg font-bold text-white">Today's Assigned Word</h2>
+        <p id="modal-subtitle" class="text-xs text-neutral-400 leading-relaxed">
+          Everyone plays the same assigned 5-letter word today. You get 5 guesses and cannot return once you leave.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button
+          type="button"
+          id="join-daily-btn"
+          class="w-full h-10 text-sm font-semibold text-white bg-[#2e7d32] border border-[#43a047] rounded-md cursor-pointer transition-colors duration-150 hover:bg-[#388e3c]"
+        >
+          Join Daily Challenge
+        </button>
+        <button
+          type="button"
+          id="random-practice-btn"
+          class="w-full h-10 text-sm font-medium text-neutral-300 bg-[#1c1c1c] border border-[#333333] rounded-md cursor-pointer transition-colors duration-150 hover:bg-[#262626] hover:text-white"
+        >
+          Play Random Practice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Centered Container -->
+  <main class="w-full max-w-[420px] flex flex-col items-center gap-3">
+
+    <!-- Header / Mode & Guess Status -->
+    <div class="w-full max-w-[300px] flex items-center justify-between px-0.5">
+      <span id="mode-label" class="text-xs font-medium tracking-wider uppercase text-neutral-400">Daily Challenge</span>
+      <span id="guess-counter" class="text-xs text-neutral-500">Guess 1 of 5</span>
+    </div>
+
+    <!-- Center Row: Left Arrow + 5x5 Grid + Right Arrow -->
+    <div class="w-full flex items-center justify-center gap-2.5">
+      <button
+        type="button"
+        id="prev-puzzle-btn"
+        aria-label="New puzzle"
+        class="w-10 h-10 shrink-0 flex items-center justify-center text-sm text-neutral-300 bg-[#161616] border border-[#2c2c2c] rounded-md cursor-pointer transition-colors duration-150 hover:bg-[#242424] hover:text-white hover:border-neutral-500 active:bg-[#111111]"
+      >
+        ◀
+      </button>
+
+      <div id="word-grid" class="grid grid-cols-5 gap-2 w-full max-w-[300px]" aria-label="5 by 5 letter grid"></div>
+
+      <button
+        type="button"
+        id="next-puzzle-btn"
+        aria-label="New puzzle"
+        class="w-10 h-10 shrink-0 flex items-center justify-center text-sm text-neutral-300 bg-[#161616] border border-[#2c2c2c] rounded-md cursor-pointer transition-colors duration-150 hover:bg-[#242424] hover:text-white hover:border-neutral-500 active:bg-[#111111]"
+      >
+        ▶
+      </button>
+    </div>
+
+    <!-- Feedback Message Banner -->
+    <div class="h-5 flex items-center justify-center">
+      <p id="status-message" class="text-xs text-neutral-400 transition-opacity duration-200 opacity-0">
+        Ready
+      </p>
+    </div>
+
+    <!-- Short 1-Line Rectangular Text Box -->
+    <input
+      type="text"
+      id="word-input"
+      maxlength="5"
+      placeholder="Type a 5-letter word..."
+      autocomplete="off"
+      spellcheck="false"
+      class="w-full max-w-[300px] h-10 px-3 text-base text-white bg-[#161616] border border-[#2c2c2c] rounded-md outline-none transition-colors duration-200 placeholder:text-neutral-600 focus:border-neutral-500"
+    />
+
+    <!-- Two Buttons Below -->
+    <div class="button-group flex gap-2.5 w-full max-w-[300px]">
+      <button
+        type="button"
+        id="submit-btn"
+        class="flex-1 h-10 text-sm font-medium text-white bg-[#222222] border border-[#3d3d3d] rounded-md cursor-pointer transition-colors duration-150 hover:bg-[#2e2e2e] hover:border-neutral-400 active:bg-[#161616]"
+      >
+        Submit
+      </button>
+      <button
+        type="button"
+        id="check-length-btn"
+        class="flex-1 h-10 text-sm font-medium text-neutral-300 bg-[#161616] border border-[#2c2c2c] rounded-md cursor-pointer transition-colors duration-150 hover:bg-[#242424] hover:text-white hover:border-neutral-500 active:bg-[#111111]"
+      >
+        Check Length
+      </button>
+    </div>
+
+    <!-- Continuous Left-to-Right Marquee Banner Below Buttons -->
+    <div
+      class="w-full max-w-[300px] bg-[#141414] border border-[#2c2c2c] rounded-[4px] overflow-hidden h-[34px] flex items-center"
+      aria-label="Wordle Unlimited Banner"
+    >
+      <div class="marquee-track text-[11px] font-semibold tracking-[0.22em] uppercase text-neutral-300 whitespace-nowrap">
+        <span class="px-4">WORDLE UNLIMITED &nbsp;•&nbsp; WORDLE UNLIMITED &nbsp;•&nbsp; WORDLE UNLIMITED &nbsp;•&nbsp;</span>
+        <span class="px-4" aria-hidden="true">WORDLE UNLIMITED &nbsp;•&nbsp; WORDLE UNLIMITED &nbsp;•&nbsp; WORDLE UNLIMITED &nbsp;•&nbsp;</span>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const ROWS = 5;
+    const COLS = 5;
+
+    const DAILY_WORD_SCHEDULE = [
+      'CRANE', 'SLATE', 'TRACE', 'PLANT', 'BRICK', 'FLAME', 'GHOST', 'SHARP', 'QUEST', 'STONE',
+      'LIGHT', 'CROWN', 'SMILE', 'CHESS', 'GLOBE', 'TRAIN', 'PRIDE', 'SPARK', 'FROST', 'CLOUD',
+      'BLADE', 'CHARM', 'DREAM', 'EAGLE', 'FAITH', 'GRACE', 'HEART', 'IVORY', 'JOKER', 'KNIFE',
+      'LEMON', 'MAGIC', 'NOBLE', 'OCEAN', 'PEARL', 'QUICK', 'RIVER', 'SOLAR', 'TIGER', 'UNITY',
+      'VALOR', 'WHALE', 'YOUTH', 'ZEBRA', 'AMBER', 'BEACH', 'CEDAR', 'DELTA', 'EMBER', 'FLORA',
+      'GIANT', 'HAVEN', 'INDEX', 'JOLLY', 'KARMA', 'LUNAR', 'MAPLE', 'NORTH', 'OLIVE', 'PILOT',
+      'QUART', 'ROBIN', 'STORM', 'TRAIL', 'URBAN', 'VIVID', 'WATCH', 'XENON', 'YACHT', 'ZESTY',
+      'ACORN', 'BRAVE', 'CHALK', 'DRIFT', 'ELITE', 'FABLE', 'GLEAM', 'HONEY', 'INLET', 'JAUNT',
+      'KNEEL', 'LATCH', 'MIRTH', 'NIGHT', 'ORBIT', 'PLUME', 'QUIRK', 'RIDGE', 'SWORD', 'THORN',
+      'USHER', 'VAULT', 'WOVEN', 'YEARN', 'ZONAL', 'ALOFT', 'BISON', 'CRISP', 'DUSK', 'EPOCH',
+      'FINCH', 'GROVE', 'HASTE', 'IONIC', 'JOUST', 'KIOSK', 'LYRIC', 'MANOR', 'NEXUS', 'ONSET',
+      'PRISM', 'QUILL', 'RELIC', 'SPIRE', 'TEMPO', 'ULTRA', 'VERSE', 'WALTZ', 'YIELD', 'ZILCH'
+    ].filter((w) => w.length === 5);
+
+    let dictionaryWordPool = [];
+    let activeBoard = null;
+    let isSubmitting = false;
+    let statusTimeout = null;
+
+    const dailyModal = document.getElementById('daily-modal');
+    const modalDateTitle = document.getElementById('modal-date-title');
+    const modalSubtitle = document.getElementById('modal-subtitle');
+    const joinDailyBtn = document.getElementById('join-daily-btn');
+    const randomPracticeBtn = document.getElementById('random-practice-btn');
+
+    const gridElement = document.getElementById('word-grid');
+    const inputElement = document.getElementById('word-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const checkLengthBtn = document.getElementById('check-length-btn');
+    const prevPuzzleBtn = document.getElementById('prev-puzzle-btn');
+    const nextPuzzleBtn = document.getElementById('next-puzzle-btn');
+    const modeLabel = document.getElementById('mode-label');
+    const guessCounter = document.getElementById('guess-counter');
+    const statusMessage = document.getElementById('status-message');
+
+    function getCalendarInfo() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const day = now.getDate();
+
+      const isCutoffReached =
+        year > 2027 ||
+        (year === 2027 && (month > 2 || (month === 2 && day >= 15)));
+
+      const dateKey = \`\${year}-\${String(month + 1).padStart(2, '0')}-\${String(day).padStart(2, '0')}\`;
+      const formattedDate = now.toLocaleDateString(undefined, {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+
+      const epochMs = Date.UTC(2026, 11, 12);
+      const todayUtcMs = Date.UTC(year, month, day);
+      const dayOffset = Math.floor((todayUtcMs - epochMs) / 86400000);
+      const normalizedIndex =
+        ((dayOffset % DAILY_WORD_SCHEDULE.length) + DAILY_WORD_SCHEDULE.length) %
+        DAILY_WORD_SCHEDULE.length;
+
+      return {
+        dateKey,
+        formattedDate,
+        isCutoffReached,
+        assignedWord: DAILY_WORD_SCHEDULE[normalizedIndex]
+      };
+    }
+
+    function isDailyClosedForToday(dateKey) {
+      try {
+        return localStorage.getItem(\`daily_closed_\${dateKey}\`) === 'true';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function markDailyClosedForToday(dateKey) {
+      try {
+        localStorage.setItem(\`daily_closed_\${dateKey}\`, 'true');
+      } catch (e) {}
+    }
+
+    function setupDailyModal() {
+      const info = getCalendarInfo();
+      modalDateTitle.textContent = info.formattedDate;
+
+      if (info.isCutoffReached) {
+        joinDailyBtn.textContent = 'Not available right now';
+        joinDailyBtn.disabled = true;
+        joinDailyBtn.style.backgroundColor = '#b91c1c';
+        joinDailyBtn.style.borderColor = '#ef4444';
+        joinDailyBtn.style.color = '#ffffff';
+        joinDailyBtn.style.cursor = 'not-allowed';
+        joinDailyBtn.classList.remove('hover:bg-[#388e3c]');
+        modalSubtitle.textContent =
+          'The scheduled Daily Challenge season ended on March 15, 2027. You can still play unlimited random boards below.';
+      } else if (isDailyClosedForToday(info.dateKey)) {
+        joinDailyBtn.textContent = 'Daily Challenge Completed';
+        joinDailyBtn.disabled = true;
+        joinDailyBtn.style.backgroundColor = '#262626';
+        joinDailyBtn.style.borderColor = '#3a3a3a';
+        joinDailyBtn.style.color = '#737373';
+        joinDailyBtn.style.cursor = 'not-allowed';
+        joinDailyBtn.classList.remove('hover:bg-[#388e3c]');
+        modalSubtitle.textContent =
+          'You have already finished or left today’s Daily Challenge board. Come back tomorrow for a new assigned word.';
+      } else {
+        joinDailyBtn.textContent = 'Join Daily Challenge';
+        joinDailyBtn.disabled = false;
+      }
+    }
+
+    async function loadOnlineWordPool() {
+      if (dictionaryWordPool.length > 0) return dictionaryWordPool;
+      try {
+        const response = await fetch('https://api.datamuse.com/words?sp=?????&max=1000');
+        if (!response.ok) throw new Error('Dictionary fetch failed');
+        const data = await response.json();
+        const filtered = data
+          .map((item) => item.word.toUpperCase())
+          .filter((word) => /^[A-Z]{5}$/.test(word));
+        if (filtered.length > 0) {
+          dictionaryWordPool = filtered;
+          return dictionaryWordPool;
+        }
+      } catch (err) {}
+      return DAILY_WORD_SCHEDULE;
+    }
+
+    async function pickRandomDictionaryWord() {
+      const pool = await loadOnlineWordPool();
+      const randomIndex = Math.floor(Math.random() * pool.length);
+      return pool[randomIndex];
+    }
+
+    async function isWordInOnlineDictionary(word) {
+      const upper = word.toUpperCase();
+      try {
+        const res = await fetch(\`https://api.dictionaryapi.dev/api/v2/entries/en/\${word.toLowerCase()}\`);
+        if (res.ok) return true;
+      } catch (err) {}
+      if (DAILY_WORD_SCHEDULE.includes(upper) || dictionaryWordPool.includes(upper)) {
+        return true;
+      }
+      return false;
+    }
+
+    function evaluateGuess(guess, target) {
+      const result = Array(COLS).fill('absent');
+      const targetChars = target.split('');
+      const used = Array(COLS).fill(false);
+
+      for (let i = 0; i < COLS; i++) {
+        if (guess[i] === targetChars[i]) {
+          result[i] = 'correct';
+          used[i] = true;
+        }
+      }
+
+      for (let i = 0; i < COLS; i++) {
+        if (result[i] === 'correct') continue;
+        const foundIndex = targetChars.findIndex((ch, idx) => !used[idx] && ch === guess[i]);
+        if (foundIndex !== -1) {
+          result[i] = 'present';
+          used[foundIndex] = true;
+        }
+      }
+
+      return result;
+    }
+
+    async function startNewBoard(isDaily) {
+      inputElement.value = '';
+      inputElement.classList.remove('animate-shake');
+
+      if (isDaily) {
+        const info = getCalendarInfo();
+        activeBoard = {
+          isDaily: true,
+          dateKey: info.dateKey,
+          targetWord: info.assignedWord,
+          guesses: [],
+          solved: false,
+          locked: false
+        };
+        modeLabel.textContent = 'Daily Challenge';
+      } else {
+        showFeedback('Loading random word...', false);
+        const randomWord = await pickRandomDictionaryWord();
+        activeBoard = {
+          isDaily: false,
+          dateKey: null,
+          targetWord: randomWord,
+          guesses: [],
+          solved: false,
+          locked: false
+        };
+        modeLabel.textContent = 'Practice Mode';
+      }
+
+      renderBoard();
+      if (!inputElement.disabled) {
+        inputElement.focus();
+      }
+    }
+
+    function renderBoard() {
+      if (!activeBoard) return;
+      gridElement.innerHTML = '';
+
+      for (let r = 0; r < ROWS; r++) {
+        const guessWord = activeBoard.guesses[r] || '';
+        const isRowSubmitted = r < activeBoard.guesses.length;
+        const isActiveRow = !activeBoard.locked && r === activeBoard.guesses.length;
+        const rowStates = isRowSubmitted ? evaluateGuess(guessWord, activeBoard.targetWord) : [];
+
+        for (let c = 0; c < COLS; c++) {
+          const cell = document.createElement('div');
+          const letter = guessWord[c] || '';
+
+          cell.className = [
+            'aspect-square',
+            'w-full',
+            'border',
+            'rounded-md',
+            'flex',
+            'items-center',
+            'justify-center',
+            'text-lg',
+            'font-semibold',
+            'uppercase',
+            'tracking-wide',
+            'transition-colors',
+            'duration-200'
+          ].join(' ');
+
+          if (isRowSubmitted) {
+            cell.textContent = letter;
+            cell.classList.add('cell-filled');
+
+            if (rowStates[c] === 'correct') {
+              cell.style.backgroundColor = '#2e7d32';
+              cell.style.borderColor = '#43a047';
+              cell.style.color = '#ffffff';
+            } else if (rowStates[c] === 'present') {
+              cell.style.backgroundColor = '#b28900';
+              cell.style.borderColor = '#d4a500';
+              cell.style.color = '#ffffff';
+            } else {
+              cell.style.backgroundColor = '#262626';
+              cell.style.borderColor = '#3a3a3a';
+              cell.style.color = '#a3a3a3';
+            }
+          } else {
+            cell.style.backgroundColor = isActiveRow ? '#181818' : '#161616';
+            cell.style.borderColor = isActiveRow ? '#3d3d3d' : '#2c2c2c';
+          }
+
+          gridElement.appendChild(cell);
+        }
+      }
+
+      if (activeBoard.solved) {
+        guessCounter.textContent = \`Solved (\${activeBoard.guesses.length}/5)\`;
+        inputElement.disabled = true;
+        submitBtn.disabled = true;
+      } else if (activeBoard.locked) {
+        guessCounter.textContent = '5 of 5 Used';
+        inputElement.disabled = true;
+        submitBtn.disabled = true;
+      } else {
+        guessCounter.textContent = \`Guess \${activeBoard.guesses.length + 1} of \${ROWS}\`;
+        inputElement.disabled = false;
+        submitBtn.disabled = false;
+      }
+    }
+
+    function showFeedback(text, isError = false) {
+      clearTimeout(statusTimeout);
+      statusMessage.textContent = text;
+      statusMessage.className = \`text-xs transition-opacity duration-200 opacity-100 \${
+        isError ? 'text-red-400' : 'text-neutral-300'
+      }\`;
+
+      statusTimeout = setTimeout(() => {
+        statusMessage.classList.remove('opacity-100');
+        statusMessage.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    function triggerShake() {
+      inputElement.classList.remove('animate-shake');
+      void inputElement.offsetWidth;
+      inputElement.classList.add('animate-shake');
+    }
+
+    async function switchToNewRandomBoard() {
+      if (activeBoard && activeBoard.isDaily && activeBoard.dateKey) {
+        markDailyClosedForToday(activeBoard.dateKey);
+      }
+      await startNewBoard(false);
+      showFeedback('New board loaded. Previous board discarded.', false);
+    }
+
+    async function handleGuessSubmit() {
+      if (isSubmitting || !activeBoard || activeBoard.locked) return;
+
+      const rawValue = inputElement.value.trim().toUpperCase();
+
+      if (!/^[A-Z]{5}$/.test(rawValue)) {
+        triggerShake();
+        showFeedback('Enter a valid 5-letter word.', true);
+        inputElement.focus();
+        return;
+      }
+
+      isSubmitting = true;
+      submitBtn.disabled = true;
+      showFeedback('Checking online dictionary...', false);
+
+      const validWord = await isWordInOnlineDictionary(rawValue);
+      isSubmitting = false;
+
+      if (!validWord) {
+        submitBtn.disabled = false;
+        triggerShake();
+        showFeedback(\`"\${rawValue}" not found in dictionary.\`, true);
+        inputElement.focus();
+        return;
+      }
+
+      activeBoard.guesses.push(rawValue);
+      inputElement.value = '';
+
+      if (rawValue === activeBoard.targetWord) {
+        activeBoard.solved = true;
+        activeBoard.locked = true;
+        if (activeBoard.isDaily && activeBoard.dateKey) {
+          markDailyClosedForToday(activeBoard.dateKey);
+        }
+        renderBoard();
+        showFeedback(\`Correct! The word was \${activeBoard.targetWord}.\`, false);
+      } else if (activeBoard.guesses.length >= ROWS) {
+        activeBoard.locked = true;
+        if (activeBoard.isDaily && activeBoard.dateKey) {
+          markDailyClosedForToday(activeBoard.dateKey);
+        }
+        renderBoard();
+        showFeedback(\`Out of guesses! Word was \${activeBoard.targetWord}.\`, true);
+      } else {
+        renderBoard();
+        showFeedback(\`Guess \${activeBoard.guesses.length} of \${ROWS} locked.\`, false);
+        inputElement.focus();
+      }
+    }
+
+    function handleCheckLength() {
+      const len = inputElement.value.trim().length;
+      if (len === 5) {
+        showFeedback('5 / 5 letters — ready to submit.', false);
+      } else {
+        showFeedback(\`\${len} / 5 letters entered.\`, true);
+      }
+      inputElement.focus();
+    }
+
+    joinDailyBtn.addEventListener('click', async () => {
+      const info = getCalendarInfo();
+      if (info.isCutoffReached || joinDailyBtn.disabled || isDailyClosedForToday(info.dateKey)) {
+        return;
+      }
+      dailyModal.classList.add('hidden');
+      await startNewBoard(true);
+      showFeedback('Daily Challenge started!', false);
+    });
+
+    randomPracticeBtn.addEventListener('click', async () => {
+      dailyModal.classList.add('hidden');
+      await startNewBoard(false);
+      showFeedback('Random practice board ready.', false);
+    });
+
+    submitBtn.addEventListener('click', handleGuessSubmit);
+    checkLengthBtn.addEventListener('click', handleCheckLength);
+    prevPuzzleBtn.addEventListener('click', switchToNewRandomBoard);
+    nextPuzzleBtn.addEventListener('click', switchToNewRandomBoard);
+
+    inputElement.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        handleGuessSubmit();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      setupDailyModal();
+      await startNewBoard(false);
+    });
+  <\/script>
+</body>
+</html>`;
+
+    // Complete self-contained HTML source for Strands to load inside the iframe
+    const STRANDS_GAME_SRC = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strands Unlimited — Theme Word Search</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0d0d0d;
+      color: #ffffff;
+      touch-action: manipulation;
+    }
+
+    @keyframes popCell {
+      0% { transform: scale(0.85); }
+      60% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .cell-pop {
+      animation: popCell 0.22s ease-out forwards;
+    }
+
+    @keyframes shakeRow {
+      0%, 100% { transform: translateX(0); }
+      25%, 75% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+    }
+
+    .shake-word {
+      animation: shakeRow 0.3s ease-in-out;
+    }
+
+    @keyframes marqueeLeftToRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0%); }
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeLeftToRight 16s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3 sm:p-4 select-none">
+
+  <!-- Daily Challenge Popup Modal -->
+  <div id="strands-daily-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4">
+    <div class="w-full max-w-[340px] bg-[#141414] border border-[#2c2c2c] rounded-lg p-5 flex flex-col gap-4 shadow-2xl">
+      <div class="flex flex-col gap-1">
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-sky-400">Daily Challenge</span>
+        <h2 id="strands-modal-date-title" class="text-lg font-bold text-white">Today's Assigned Board</h2>
+        <p id="strands-modal-subtitle" class="text-xs text-neutral-400 leading-relaxed">
+          Everyone solves the same themed Strands web today. Once you finish or leave today's board, you cannot revisit it.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button
+          type="button"
+          id="strands-join-daily-btn"
+          class="w-full h-10 text-sm font-semibold text-white bg-[#1d4ed8] border border-[#3b82f6] rounded-md cursor-pointer transition-colors duration-150 hover:bg-[#2563eb]"
+        >
+          Join Daily Challenge
+        </button>
+        <button
+          type="button"
+          id="strands-random-practice-btn"
+          class="w-full h-10 text-sm font-medium text-neutral-300 bg-[#1c1c1c] border border-[#333333] rounded-md cursor-pointer transition-colors duration-150 hover:bg-[#262626] hover:text-white"
+        >
+          Play Unlimited Practice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="w-full max-w-[390px] flex flex-col items-center gap-2">
+
+    <!-- Top Puzzle Switcher & Theme Clue Card -->
+    <div class="w-full bg-[#151518] border border-[#2a2a30] rounded-xl p-2.5 flex flex-col gap-1">
+      <div class="flex items-center justify-between">
+        <span id="strands-mode-label" class="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-400">Daily Challenge</span>
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            id="prev-strands-btn"
+            title="New Random Board"
+            class="px-2 py-0.5 text-[11px] font-semibold text-neutral-300 bg-[#202026] border border-[#32323a] rounded hover:bg-[#2c2c34] hover:text-white cursor-pointer"
+          >
+            ◀
+          </button>
+          <span class="text-[10px] font-medium text-neutral-500 uppercase tracking-wider">New Board</span>
+          <button
+            type="button"
+            id="next-strands-btn"
+            title="New Random Board"
+            class="px-2 py-0.5 text-[11px] font-semibold text-neutral-300 bg-[#202026] border border-[#32323a] rounded hover:bg-[#2c2c34] hover:text-white cursor-pointer"
+          >
+            ▶
+          </button>
+        </div>
+      </div>
+      <h1 id="theme-clue" class="text-sm sm:text-base font-bold text-white tracking-tight">
+        "Reach for the stars"
+      </h1>
+      <div class="flex items-center justify-between text-[11px] text-neutral-400">
+        <span id="found-counter">0 of 7 theme words found</span>
+        <span id="spangram-status" class="text-amber-400/90 font-medium">Spangram hidden</span>
+      </div>
+    </div>
+
+    <!-- Active Word Readout & Feedback -->
+    <div class="w-full h-7 flex flex-col items-center justify-center">
+      <div id="current-word-display" class="text-sm font-extrabold tracking-[0.18em] uppercase text-white min-h-[18px]"></div>
+      <p id="strands-feedback" class="text-[11px] text-neutral-400 h-3.5"></p>
+    </div>
+
+    <!-- 8 Rows x 6 Columns Letter Board + SVG Connector Lines -->
+    <div class="relative w-full max-w-[310px] bg-[#131316] border border-[#27272d] rounded-xl p-2 shadow-xl">
+      <svg
+        id="path-svg"
+        class="absolute inset-0 w-full h-full pointer-events-none z-0"
+      ></svg>
+      <div
+        id="strands-grid"
+        class="relative z-10 grid grid-cols-6 gap-1.5"
+        aria-label="Strands 6 by 8 letter grid"
+      ></div>
+    </div>
+
+    <!-- Bottom Controls: Clear Selection, Submit Word, Hint Meter -->
+    <div class="w-full max-w-[310px] flex items-center gap-2 pt-0.5">
+      <button
+        type="button"
+        id="clear-path-btn"
+        class="flex-1 h-8 text-xs font-semibold text-neutral-300 bg-[#18181c] border border-[#2e2e35] rounded-lg hover:bg-[#24242a] hover:text-white cursor-pointer transition-colors"
+      >
+        Clear
+      </button>
+      <button
+        type="button"
+        id="submit-word-btn"
+        class="flex-1 h-8 text-xs font-semibold text-white bg-[#1d4ed8] border border-[#3b82f6] rounded-lg hover:bg-[#2563eb] cursor-pointer transition-colors"
+      >
+        Submit
+      </button>
+      <button
+        type="button"
+        id="hint-btn"
+        class="flex-1 h-8 text-xs font-semibold text-amber-300 bg-[#1c1914] border border-amber-500/40 rounded-lg hover:bg-amber-950/50 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+      >
+        Hint (0/3)
+      </button>
+    </div>
+
+    <!-- Continuous Left-to-Right Marquee Banner Below Buttons -->
+    <div
+      class="w-full max-w-[310px] bg-[#141414] border border-[#2c2c2c] rounded-[4px] overflow-hidden h-[28px] flex items-center"
+      aria-label="Strands Unlimited Banner"
+    >
+      <div class="marquee-track text-[10px] font-semibold tracking-[0.22em] uppercase text-neutral-300 whitespace-nowrap">
+        <span class="px-4">STRANDS UNLIMITED &nbsp;•&nbsp; STRANDS UNLIMITED &nbsp;•&nbsp; STRANDS UNLIMITED &nbsp;•&nbsp;</span>
+        <span class="px-4" aria-hidden="true">STRANDS UNLIMITED &nbsp;•&nbsp; STRANDS UNLIMITED &nbsp;•&nbsp; STRANDS UNLIMITED &nbsp;•&nbsp;</span>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const STRANDS_ROWS = 8;
+    const STRANDS_COLS = 6;
+
+    // Theme banks for infinite board generation + deterministic Daily Challenge schedule
+    const STRANDS_THEMES = [
+      {
+        clue: '"Reach for the stars"',
+        spangram: 'ASTRONOMY',
+        words: ['ORBIT', 'COMET', 'NEBULA', 'GALAXY', 'PLANET', 'METEOR', 'ECLIPSE', 'QUASAR', 'COSMOS', 'SATURN']
+      },
+      {
+        clue: '"Brewed to perfection"',
+        spangram: 'COFFEESHOP',
+        words: ['LATTE', 'MOCHA', 'ROAST', 'CREAM', 'SUGAR', 'ESPRESSO', 'BARISTA', 'AROMA', 'FILTER', 'MUG']
+      },
+      {
+        clue: '"Strike a chord"',
+        spangram: 'ORCHESTRA',
+        words: ['VIOLIN', 'CELLO', 'FLUTE', 'DRUMS', 'PIANO', 'TRUMPET', 'HARP', 'OBOE', 'SONATA', 'TEMPO']
+      },
+      {
+        clue: '"Under the waves"',
+        spangram: 'DEEPOCEAN',
+        words: ['CORAL', 'WHALE', 'SHARK', 'TRENCH', 'KELP', 'SQUID', 'DOLPHIN', 'REEF', 'PEARL', 'TIDE']
+      },
+      {
+        clue: '"In the kitchen"',
+        spangram: 'COOKWARE',
+        words: ['SKILLET', 'WHISK', 'LADLE', 'SPATULA', 'BLENDER', 'GRATER', 'KETTLE', 'OVEN', 'APRON', 'TONGS']
+      },
+      {
+        clue: '"Peak adventure"',
+        spangram: 'MOUNTAINS',
+        words: ['SUMMIT', 'RIDGE', 'GLACIER', 'TRAIL', 'VALLEY', 'CLIFF', 'ALPINE', 'CAMP', 'ASCENT', 'PINE']
+      },
+      {
+        clue: '"Code & circuits"',
+        spangram: 'COMPUTING',
+        words: ['BINARY', 'KERNEL', 'SERVER', 'MEMORY', 'ROUTER', 'PIXEL', 'SYNTAX', 'CACHE', 'ARRAY', 'LOGIC']
+      },
+      {
+        clue: '"Fresh from the bakery"',
+        spangram: 'PASTRIES',
+        words: ['CROISSANT', 'MUFFIN', 'BAGEL', 'SCONE', 'DONUT', 'ECLAIR', 'TART', 'BRIOCHE', 'PRETZEL', 'ROLL']
+      }
+    ];
+
+    // Seeded PRNG so everyone gets the exact same Daily Challenge board on a given date
+    function createSeededRng(seed) {
+      let s = seed >>> 0;
+      return function () {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function getStrandsCalendarInfo() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const day = now.getDate();
+
+      const isCutoffReached =
+        year > 2027 ||
+        (year === 2027 && (month > 2 || (month === 2 && day >= 15)));
+
+      const dateKey = \`\${year}-\${String(month + 1).padStart(2, '0')}-\${String(day).padStart(2, '0')}\`;
+      const formattedDate = now.toLocaleDateString(undefined, {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+
+      const epochMs = Date.UTC(2026, 11, 12);
+      const todayUtcMs = Date.UTC(year, month, day);
+      const dayOffset = Math.floor((todayUtcMs - epochMs) / 86400000);
+      const themeIndex =
+        ((dayOffset % STRANDS_THEMES.length) + STRANDS_THEMES.length) %
+        STRANDS_THEMES.length;
+
+      return {
+        dateKey,
+        formattedDate,
+        isCutoffReached,
+        daySeed: (dayOffset + 9001) * 7919,
+        themeIndex
+      };
+    }
+
+    function isStrandsDailyClosed(dateKey) {
+      try {
+        return localStorage.getItem(\`strands_daily_closed_\${dateKey}\`) === 'true';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function markStrandsDailyClosed(dateKey) {
+      try {
+        localStorage.setItem(\`strands_daily_closed_\${dateKey}\`, 'true');
+      } catch (e) {}
+    }
+
+    // Generates a 48-cell 8x6 Strands board packed with a Spangram + theme words via randomized DFS paths
+    function generateInfiniteStrandsBoard(themeObj, rngFn) {
+      const rng = rngFn || Math.random;
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const grid = Array(STRANDS_ROWS * STRANDS_COLS).fill('');
+        const solutions = {};
+        const placedWords = [];
+
+        function tryPlaceWord(word, requireEdgeToEdge) {
+          const starts = [];
+          for (let r = 0; r < STRANDS_ROWS; r++) {
+            for (let c = 0; c < STRANDS_COLS; c++) {
+              if (grid[r * STRANDS_COLS + c] === '') {
+                if (!requireEdgeToEdge || r === 0 || r === STRANDS_ROWS - 1 || c === 0 || c === STRANDS_COLS - 1) {
+                  starts.push([r, c]);
+                }
+              }
+            }
+          }
+
+          const shuffledStarts = shuffle(starts);
+
+          function dfs(r, c, idx, path) {
+            if (idx === word.length) {
+              if (!requireEdgeToEdge) return path;
+              const first = path[0];
+              const last = path[path.length - 1];
+              const spansTopBottom =
+                (first[0] === 0 && last[0] === STRANDS_ROWS - 1) ||
+                (last[0] === 0 && first[0] === STRANDS_ROWS - 1);
+              const spansLeftRight =
+                (first[1] === 0 && last[1] === STRANDS_COLS - 1) ||
+                (last[1] === 0 && first[1] === STRANDS_COLS - 1);
+              return spansTopBottom || spansLeftRight ? path : null;
+            }
+
+            const neighbors = [];
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr;
+                const nc = c + dc;
+                if (
+                  nr >= 0 &&
+                  nr < STRANDS_ROWS &&
+                  nc >= 0 &&
+                  nc < STRANDS_COLS &&
+                  grid[nr * STRANDS_COLS + nc] === '' &&
+                  !path.some(([pr, pc]) => pr === nr && pc === nc)
+                ) {
+                  neighbors.push([nr, nc]);
+                }
+              }
+            }
+
+            for (const [nr, nc] of shuffle(neighbors)) {
+              const res = dfs(nr, nc, idx + 1, [...path, [nr, nc]]);
+              if (res) return res;
+            }
+            return null;
+          }
+
+          for (const [sr, sc] of shuffledStarts) {
+            const foundPath = dfs(sr, sc, 1, [[sr, sc]]);
+            if (foundPath) {
+              foundPath.forEach(([pr, pc], i) => {
+                grid[pr * STRANDS_COLS + pc] = word[i];
+              });
+              solutions[word] = foundPath;
+              placedWords.push(word);
+              return true;
+            }
+          }
+          return false;
+        }
+
+        // 1. Place the Spangram first so it spans edge-to-edge
+        if (!tryPlaceWord(themeObj.spangram, true)) continue;
+
+        // 2. Pack as many theme words as cleanly fit on the 8x6 web
+        const candidateWords = shuffle(themeObj.words);
+        for (const w of candidateWords) {
+          if (placedWords.length >= 7) break;
+          tryPlaceWord(w, false);
+        }
+
+        if (placedWords.length >= 5) {
+          // Fill any remaining cells with common letters
+          const fillerAlphabet = 'ETAOINSHRDLUCMWFGYPBVK';
+          for (let i = 0; i < grid.length; i++) {
+            if (grid[i] === '') {
+              grid[i] = fillerAlphabet[Math.floor(rng() * fillerAlphabet.length)];
+            }
+          }
+          return {
+            clue: themeObj.clue,
+            spangram: themeObj.spangram,
+            words: placedWords,
+            grid,
+            solutions
+          };
+        }
+      }
+
+      // Deterministic fallback board if random packing needed extra tries
+      return {
+        clue: '"Reach for the stars"',
+        spangram: 'ASTRONOMY',
+        words: ['ORBIT', 'COMET', 'NEBULA', 'GALAXY', 'PLANET', 'METEOR', 'ASTRONOMY'],
+        grid: [
+          'O', 'R', 'B', 'C', 'O', 'M',
+          'N', 'I', 'T', 'E', 'T', 'G',
+          'E', 'B', 'U', 'L', 'A', 'A',
+          'Y', 'X', 'A', 'L', 'A', 'S',
+          'P', 'L', 'A', 'N', 'T', 'R',
+          'M', 'E', 'T', 'E', 'O', 'O',
+          'N', 'O', 'M', 'Y', 'O', 'R',
+          'S', 'T', 'A', 'R', 'S', 'B'
+        ],
+        solutions: {
+          ORBIT: [[0,0],[0,1],[0,2],[1,1],[1,2]],
+          COMET: [[0,3],[0,4],[0,5],[1,4],[1,3]],
+          NEBULA: [[1,0],[2,0],[2,1],[2,2],[2,3],[2,4]],
+          GALAXY: [[1,5],[2,5],[3,4],[3,3],[3,2],[3,1]],
+          PLANET: [[4,0],[4,1],[4,2],[4,3],[5,3],[4,4]],
+          METEOR: [[5,0],[5,1],[5,2],[6,3],[5,4],[5,5]],
+          ASTRONOMY: [[3,5],[4,5],[6,5],[6,4],[7,4],[7,3],[7,2],[7,1],[7,0]]
+        }
+      };
+    }
+
+    let activePuzzle = null;
+    let isDailyMode = false;
+    let dailyDateKey = null;
+    let selectedPath = [];
+    let foundWords = new Set();
+    let foundCells = new Map();
+    let bonusWordsFound = new Set();
+    let hintCharge = 0;
+    let hintedCells = new Set();
+    let isDragging = false;
+    let feedbackTimer = null;
+
+    const strandsModal = document.getElementById('strands-daily-modal');
+    const strandsModalDateTitle = document.getElementById('strands-modal-date-title');
+    const strandsModalSubtitle = document.getElementById('strands-modal-subtitle');
+    const strandsJoinDailyBtn = document.getElementById('strands-join-daily-btn');
+    const strandsRandomPracticeBtn = document.getElementById('strands-random-practice-btn');
+    const strandsModeLabel = document.getElementById('strands-mode-label');
+
+    const gridEl = document.getElementById('strands-grid');
+    const svgEl = document.getElementById('path-svg');
+    const themeClueEl = document.getElementById('theme-clue');
+    const foundCounterEl = document.getElementById('found-counter');
+    const spangramStatusEl = document.getElementById('spangram-status');
+    const currentWordEl = document.getElementById('current-word-display');
+    const feedbackEl = document.getElementById('strands-feedback');
+    const clearPathBtn = document.getElementById('clear-path-btn');
+    const submitWordBtn = document.getElementById('submit-word-btn');
+    const hintBtn = document.getElementById('hint-btn');
+    const prevStrandsBtn = document.getElementById('prev-strands-btn');
+    const nextStrandsBtn = document.getElementById('next-strands-btn');
+
+    function setupStrandsDailyModal() {
+      const info = getStrandsCalendarInfo();
+      strandsModalDateTitle.textContent = info.formattedDate;
+
+      if (info.isCutoffReached) {
+        strandsJoinDailyBtn.textContent = 'Not available right now';
+        strandsJoinDailyBtn.disabled = true;
+        strandsJoinDailyBtn.style.backgroundColor = '#b91c1c';
+        strandsJoinDailyBtn.style.borderColor = '#ef4444';
+        strandsJoinDailyBtn.style.color = '#ffffff';
+        strandsJoinDailyBtn.style.cursor = 'not-allowed';
+        strandsJoinDailyBtn.classList.remove('hover:bg-[#2563eb]');
+        strandsModalSubtitle.textContent =
+          'The scheduled Daily Challenge season ended on March 15, 2027. You can still play unlimited random Strands boards below.';
+      } else if (isStrandsDailyClosed(info.dateKey)) {
+        strandsJoinDailyBtn.textContent = 'Daily Challenge Completed';
+        strandsJoinDailyBtn.disabled = true;
+        strandsJoinDailyBtn.style.backgroundColor = '#262626';
+        strandsJoinDailyBtn.style.borderColor = '#3a3a3a';
+        strandsJoinDailyBtn.style.color = '#737373';
+        strandsJoinDailyBtn.style.cursor = 'not-allowed';
+        strandsJoinDailyBtn.classList.remove('hover:bg-[#2563eb]');
+        strandsModalSubtitle.textContent =
+          'You have already finished or left today’s Daily Challenge board. Come back tomorrow for a new themed web.';
+      } else {
+        strandsJoinDailyBtn.textContent = 'Join Daily Challenge';
+        strandsJoinDailyBtn.disabled = false;
+      }
+    }
+
+    function cellKey(r, c) {
+      return \`\${r},\${c}\`;
+    }
+
+    function showStrandsFeedback(msg, type = 'neutral') {
+      clearTimeout(feedbackTimer);
+      feedbackEl.textContent = msg;
+      feedbackEl.className = 'text-[11px] h-3.5 font-medium ' + (
+        type === 'error'
+          ? 'text-red-400'
+          : type === 'spangram'
+          ? 'text-amber-400'
+          : type === 'success'
+          ? 'text-sky-400'
+          : 'text-neutral-400'
+      );
+      feedbackTimer = setTimeout(() => {
+        feedbackEl.textContent = '';
+      }, 2400);
+    }
+
+    function isAdjacent(a, b) {
+      return Math.abs(a.r - b.r) <= 1 && Math.abs(a.c - b.c) <= 1 && !(a.r === b.r && a.c === b.c);
+    }
+
+    function updateHeaderAndButtons() {
+      if (!activePuzzle) return;
+      themeClueEl.textContent = activePuzzle.clue;
+      strandsModeLabel.textContent = isDailyMode ? 'Daily Challenge' : 'Unlimited Mode';
+      foundCounterEl.textContent = \`\${foundWords.size} of \${activePuzzle.words.length} theme words found\`;
+
+      if (foundWords.has(activePuzzle.spangram)) {
+        spangramStatusEl.textContent = \`Spangram: \${activePuzzle.spangram} ★\`;
+        spangramStatusEl.className = 'text-amber-400 font-bold';
+      } else {
+        spangramStatusEl.textContent = 'Spangram hidden';
+        spangramStatusEl.className = 'text-amber-400/80 font-medium';
+      }
+
+      const activeWord = selectedPath.map(({ r, c }) => activePuzzle.grid[r * STRANDS_COLS + c]).join('');
+      currentWordEl.textContent = activeWord;
+
+      const cappedCharge = Math.min(hintCharge, 3);
+      hintBtn.textContent = \`Hint (\${cappedCharge}/3)\`;
+      hintBtn.disabled = cappedCharge < 3 || foundWords.size >= activePuzzle.words.length;
+    }
+
+    function drawConnectorLines() {
+      svgEl.innerHTML = '';
+      if (selectedPath.length < 2) return;
+
+      const gridRect = svgEl.getBoundingClientRect();
+      for (let i = 0; i < selectedPath.length - 1; i++) {
+        const curr = selectedPath[i];
+        const next = selectedPath[i + 1];
+        const elA = gridEl.querySelector(\`[data-r="\${curr.r}"][data-c="\${curr.c}"]\`);
+        const elB = gridEl.querySelector(\`[data-r="\${next.r}"][data-c="\${next.c}"]\`);
+        if (!elA || !elB) continue;
+
+        const rectA = elA.getBoundingClientRect();
+        const rectB = elB.getBoundingClientRect();
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', rectA.left - gridRect.left + rectA.width / 2);
+        line.setAttribute('y1', rectA.top - gridRect.top + rectA.height / 2);
+        line.setAttribute('x2', rectB.left - gridRect.left + rectB.width / 2);
+        line.setAttribute('y2', rectB.top - gridRect.top + rectB.height / 2);
+        line.setAttribute('stroke', '#3b82f6');
+        line.setAttribute('stroke-width', '4');
+        line.setAttribute('stroke-linecap', 'round');
+        svgEl.appendChild(line);
+      }
+    }
+
+    function renderStrandsGrid() {
+      if (!activePuzzle) return;
+      gridEl.innerHTML = '';
+
+      for (let r = 0; r < STRANDS_ROWS; r++) {
+        for (let c = 0; c < STRANDS_COLS; c++) {
+          const letter = activePuzzle.grid[r * STRANDS_COLS + c];
+          const key = cellKey(r, c);
+          const foundType = foundCells.get(key);
+          const isSelected = selectedPath.some((pt) => pt.r === r && pt.c === c);
+          const isHinted = hintedCells.has(key) && !foundType;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.r = r;
+          btn.dataset.c = c;
+          btn.textContent = letter;
+
+          let styleClasses =
+            'aspect-square w-full rounded-full flex items-center justify-center text-xs font-bold uppercase transition-all duration-150 cursor-pointer ';
+
+          if (foundType === 'spangram') {
+            styleClasses += 'bg-amber-500 text-black border border-amber-300 shadow-md cell-pop';
+          } else if (foundType === 'theme') {
+            styleClasses += 'bg-sky-500 text-black border border-sky-300 shadow-md cell-pop';
+          } else if (isSelected) {
+            styleClasses += 'bg-blue-600 text-white border-2 border-blue-300 scale-105';
+          } else if (isHinted) {
+            styleClasses += 'bg-[#1e1b14] text-amber-300 border-2 border-dashed border-amber-400';
+          } else {
+            styleClasses += 'bg-[#1c1c21] text-neutral-200 border border-[#2e2e36] hover:bg-[#26262d]';
+          }
+
+          btn.className = styleClasses;
+          gridEl.appendChild(btn);
+        }
+      }
+
+      updateHeaderAndButtons();
+      requestAnimationFrame(drawConnectorLines);
+    }
+
+    function handleCellInteract(r, c, isDragMove = false) {
+      const key = cellKey(r, c);
+      if (foundCells.has(key)) return;
+
+      const existingIdx = selectedPath.findIndex((pt) => pt.r === r && pt.c === c);
+
+      if (existingIdx !== -1) {
+        if (existingIdx === selectedPath.length - 2) {
+          selectedPath.pop();
+          renderStrandsGrid();
+        } else if (!isDragMove && existingIdx === selectedPath.length - 1) {
+          selectedPath.pop();
+          renderStrandsGrid();
+        }
+        return;
+      }
+
+      if (selectedPath.length === 0) {
+        selectedPath.push({ r, c });
+        renderStrandsGrid();
+        return;
+      }
+
+      const last = selectedPath[selectedPath.length - 1];
+      if (isAdjacent(last, { r, c })) {
+        selectedPath.push({ r, c });
+        renderStrandsGrid();
+      } else if (!isDragMove) {
+        selectedPath = [{ r, c }];
+        renderStrandsGrid();
+      }
+    }
+
+    async function checkDictionaryBonusWord(word) {
+      try {
+        const res = await fetch(\`https://api.dictionaryapi.dev/api/v2/entries/en/\${word.toLowerCase()}\`);
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function submitSelectedWord() {
+      if (!activePuzzle) return;
+      if (selectedPath.length < 3) {
+        currentWordEl.classList.add('shake-word');
+        setTimeout(() => currentWordEl.classList.remove('shake-word'), 320);
+        showStrandsFeedback('Words must be at least 3 letters.', 'error');
+        selectedPath = [];
+        renderStrandsGrid();
+        return;
+      }
+
+      const formedWord = selectedPath.map(({ r, c }) => activePuzzle.grid[r * STRANDS_COLS + c]).join('');
+
+      if (foundWords.has(formedWord)) {
+        showStrandsFeedback('Already found!', 'error');
+        selectedPath = [];
+        renderStrandsGrid();
+        return;
+      }
+
+      if (activePuzzle.words.includes(formedWord)) {
+        const isSpangram = formedWord === activePuzzle.spangram;
+        foundWords.add(formedWord);
+        selectedPath.forEach(({ r, c }) => {
+          const k = cellKey(r, c);
+          foundCells.set(k, isSpangram ? 'spangram' : 'theme');
+          hintedCells.delete(k);
+        });
+        selectedPath = [];
+        renderStrandsGrid();
+
+        if (foundWords.size === activePuzzle.words.length) {
+          if (isDailyMode && dailyDateKey) {
+            markStrandsDailyClosed(dailyDateKey);
+          }
+          showStrandsFeedback('Board Complete! Every strand connected!', 'spangram');
+        } else if (isSpangram) {
+          showStrandsFeedback(\`SPANGRAM! "\${formedWord}" found!\`, 'spangram');
+        } else {
+          showStrandsFeedback(\`Theme word found: \${formedWord}\`, 'success');
+        }
+        return;
+      }
+
+      if (bonusWordsFound.has(formedWord)) {
+        showStrandsFeedback('Bonus word already counted.', 'neutral');
+        selectedPath = [];
+        renderStrandsGrid();
+        return;
+      }
+
+      const isRealWord = await checkDictionaryBonusWord(formedWord);
+      if (isRealWord) {
+        bonusWordsFound.add(formedWord);
+        hintCharge = Math.min(3, hintCharge + 1);
+        showStrandsFeedback(\`Bonus word! Hint meter: \${hintCharge}/3\`, 'neutral');
+      } else {
+        currentWordEl.classList.add('shake-word');
+        setTimeout(() => currentWordEl.classList.remove('shake-word'), 320);
+        showStrandsFeedback(\`"\${formedWord}" is not in word list.\`, 'error');
+      }
+
+      selectedPath = [];
+      renderStrandsGrid();
+    }
+
+    function useHint() {
+      if (hintCharge < 3 || !activePuzzle) return;
+      const remainingWord =
+        activePuzzle.words.find((w) => !foundWords.has(w) && w !== activePuzzle.spangram) ||
+        activePuzzle.words.find((w) => !foundWords.has(w));
+      if (!remainingWord || !activePuzzle.solutions[remainingWord]) return;
+
+      hintCharge = 0;
+      activePuzzle.solutions[remainingWord].forEach(([r, c]) => {
+        hintedCells.add(cellKey(r, c));
+      });
+      selectedPath = [];
+      renderStrandsGrid();
+      showStrandsFeedback('Hint revealed! Connect the dashed letters.', 'spangram');
+    }
+
+    function startStrandsGame(daily) {
+      if (isDailyMode && dailyDateKey) {
+        markStrandsDailyClosed(dailyDateKey);
+      }
+
+      selectedPath = [];
+      foundWords = new Set();
+      foundCells = new Map();
+      bonusWordsFound = new Set();
+      hintCharge = 0;
+      hintedCells = new Set();
+
+      if (daily) {
+        const info = getStrandsCalendarInfo();
+        isDailyMode = true;
+        dailyDateKey = info.dateKey;
+        const themeObj = STRANDS_THEMES[info.themeIndex];
+        activePuzzle = generateInfiniteStrandsBoard(themeObj, createSeededRng(info.daySeed));
+      } else {
+        isDailyMode = false;
+        dailyDateKey = null;
+        const randomTheme = STRANDS_THEMES[Math.floor(Math.random() * STRANDS_THEMES.length)];
+        activePuzzle = generateInfiniteStrandsBoard(randomTheme, Math.random);
+      }
+
+      renderStrandsGrid();
+    }
+
+    strandsJoinDailyBtn.addEventListener('click', () => {
+      const info = getStrandsCalendarInfo();
+      if (info.isCutoffReached || strandsJoinDailyBtn.disabled || isStrandsDailyClosed(info.dateKey)) {
+        return;
+      }
+      strandsModal.classList.add('hidden');
+      startStrandsGame(true);
+      showStrandsFeedback('Daily Challenge started!', 'success');
+    });
+
+    strandsRandomPracticeBtn.addEventListener('click', () => {
+      strandsModal.classList.add('hidden');
+      startStrandsGame(false);
+      showStrandsFeedback('Unlimited practice board ready.', 'neutral');
+    });
+
+    gridEl.addEventListener('pointerdown', (e) => {
+      const cell = e.target.closest('button[data-r]');
+      if (!cell) return;
+      isDragging = true;
+      handleCellInteract(Number(cell.dataset.r), Number(cell.dataset.c), false);
+    });
+
+    gridEl.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const elUnderPointer = document.elementFromPoint(e.clientX, e.clientY);
+      const cell = elUnderPointer && elUnderPointer.closest('button[data-r]');
+      if (!cell) return;
+      handleCellInteract(Number(cell.dataset.r), Number(cell.dataset.c), true);
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+    });
+
+    clearPathBtn.addEventListener('click', () => {
+      selectedPath = [];
+      renderStrandsGrid();
+    });
+
+    submitWordBtn.addEventListener('click', submitSelectedWord);
+    hintBtn.addEventListener('click', useHint);
+
+    prevStrandsBtn.addEventListener('click', () => {
+      startStrandsGame(false);
+      showStrandsFeedback('New random board generated.', 'neutral');
+    });
+
+    nextStrandsBtn.addEventListener('click', () => {
+      startStrandsGame(false);
+      showStrandsFeedback('New random board generated.', 'neutral');
+    });
+
+    window.addEventListener('resize', drawConnectorLines);
+    setupStrandsDailyModal();
+    startStrandsGame(false);
+  <\/script>
+</body>
+</html>`;
+
+    // =========================================================================
+    // 3. CONNECTIONS UNLIMITED
+    // =========================================================================
+    const CONNECTIONS_GAME_SRC = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connections Unlimited</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #0d0d0d; color: #ffffff; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%,75%{transform:translateX(-5px)} 50%{transform:translateX(5px)} }
+    .shake-grid { animation: shake 0.32s ease-in-out; }
+    @keyframes marqueeLtoR { 0%{transform:translateX(-50%)} 100%{transform:translateX(0%)} }
+    .marquee-track { display: flex; width: max-content; animation: marqueeLtoR 16s linear infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3 select-none">
+
+  <!-- Daily Challenge Popup Modal -->
+  <div id="conn-daily-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4">
+    <div class="w-full max-w-[340px] bg-[#141414] border border-[#2c2c2c] rounded-lg p-5 flex flex-col gap-4 shadow-2xl">
+      <div class="flex flex-col gap-1">
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-amber-400">Daily Challenge</span>
+        <h2 id="conn-modal-date" class="text-lg font-bold text-white">Today's Assigned Board</h2>
+        <p id="conn-modal-sub" class="text-xs text-neutral-400 leading-relaxed">
+          Group 16 words into 4 hidden categories with at most 4 mistakes. Everyone gets the same board today.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2.5">
+        <button type="button" id="conn-join-btn" class="w-full h-10 text-sm font-semibold text-white bg-amber-600 border border-amber-500 rounded-md cursor-pointer hover:bg-amber-500">
+          Join Daily Challenge
+        </button>
+        <button type="button" id="conn-practice-btn" class="w-full h-10 text-sm font-medium text-neutral-300 bg-[#1c1c1c] border border-[#333333] rounded-md cursor-pointer hover:bg-[#262626] hover:text-white">
+          Play Unlimited Practice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="w-full max-w-[370px] flex flex-col items-center gap-2.5">
+    <div class="w-full flex items-center justify-between px-0.5">
+      <span id="conn-mode" class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Daily Challenge</span>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="conn-prev" class="px-2 py-0.5 text-xs bg-[#18181c] border border-[#2e2e36] rounded hover:bg-[#26262e] cursor-pointer">◀</button>
+        <span class="text-[10px] text-neutral-500 uppercase">New Board</span>
+        <button type="button" id="conn-next" class="px-2 py-0.5 text-xs bg-[#18181c] border border-[#2e2e36] rounded hover:bg-[#26262e] cursor-pointer">▶</button>
+      </div>
+    </div>
+
+    <!-- Solved Category Banners -->
+    <div id="conn-solved-list" class="w-full flex flex-col gap-1.5"></div>
+
+    <!-- 4x4 Word Tiles -->
+    <div id="conn-grid" class="w-full grid grid-cols-4 gap-1.5"></div>
+
+    <!-- Mistakes & Feedback -->
+    <div class="w-full flex items-center justify-between text-xs px-1">
+      <div class="flex items-center gap-1.5 text-neutral-400">
+        <span>Mistakes left:</span>
+        <span id="conn-dots" class="flex gap-1"></span>
+      </div>
+      <span id="conn-msg" class="text-neutral-300 font-medium">Select 4 words</span>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="w-full flex gap-2">
+      <button type="button" id="conn-shuffle" class="flex-1 h-9 text-xs font-semibold bg-[#18181c] border border-[#2e2e35] rounded-md hover:bg-[#24242a] cursor-pointer">Shuffle</button>
+      <button type="button" id="conn-deselect" class="flex-1 h-9 text-xs font-semibold bg-[#18181c] border border-[#2e2e35] rounded-md hover:bg-[#24242a] cursor-pointer">Deselect</button>
+      <button type="button" id="conn-submit" class="flex-1 h-9 text-xs font-semibold text-black bg-white rounded-md hover:bg-amber-400 cursor-pointer">Submit</button>
+    </div>
+
+    <!-- Scrolling Banner -->
+    <div class="w-full bg-[#141414] border border-[#2c2c2c] rounded-[4px] overflow-hidden h-[30px] flex items-center">
+      <div class="marquee-track text-[10px] font-semibold tracking-[0.22em] uppercase text-neutral-300 whitespace-nowrap">
+        <span class="px-4">CONNECTIONS UNLIMITED &nbsp;•&nbsp; CONNECTIONS UNLIMITED &nbsp;•&nbsp; CONNECTIONS UNLIMITED &nbsp;•&nbsp;</span>
+        <span class="px-4" aria-hidden="true">CONNECTIONS UNLIMITED &nbsp;•&nbsp; CONNECTIONS UNLIMITED &nbsp;•&nbsp; CONNECTIONS UNLIMITED &nbsp;•&nbsp;</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const CATEGORY_POOL = [
+      { title: 'PLANETS', words: ['MARS', 'VENUS', 'SATURN', 'NEPTUNE'], tier: 0 },
+      { title: 'CARD SUITS', words: ['HEARTS', 'SPADES', 'CLUBS', 'DIAMONDS'], tier: 0 },
+      { title: 'CITRUS FRUITS', words: ['LEMON', 'LIME', 'ORANGE', 'POMELO'], tier: 0 },
+      { title: 'CHESS PIECES', words: ['ROOK', 'BISHOP', 'KNIGHT', 'PAWN'], tier: 0 },
+      { title: 'PRIMARY & SECONDARY COLORS', words: ['VIOLET', 'INDIGO', 'CRIMSON', 'SCARLET'], tier: 1 },
+      { title: 'COFFEE DRINKS', words: ['LATTE', 'MOCHA', 'ESPRESSO', 'CORTADO'], tier: 1 },
+      { title: 'KEYBOARD KEYS', words: ['SHIFT', 'ENTER', 'ESCAPE', 'CONTROL'], tier: 1 },
+      { title: 'WEATHER PHENOMENA', words: ['THUNDER', 'BLIZZARD', 'MONSOON', 'CYCLONE'], tier: 1 },
+      { title: 'THINGS WITH RINGS', words: ['CIRCUS', 'BOXING', 'TREE', 'WEDDING'], tier: 2 },
+      { title: 'WORDS BEFORE "LIGHT"', words: ['FLASH', 'SPOT', 'MOON', 'TRAFFIC'], tier: 2 },
+      { title: 'THINGS YOU CAN CRACK', words: ['CODE', 'JOKE', 'SAFE', 'EGG'], tier: 2 },
+      { title: 'UNITS OF TIME', words: ['SECOND', 'MINUTE', 'DECADE', 'CENTURY'], tier: 2 },
+      { title: 'WORDS AFTER "FIRE"', words: ['FLY', 'PLACE', 'WORKS', 'TRUCK'], tier: 3 },
+      { title: 'HOMOPHONES OF NUMBERS', words: ['WON', 'TOO', 'FORE', 'ATE'], tier: 3 },
+      { title: 'SILENT FIRST LETTER', words: ['GNOME', 'PSALM', 'WRIST', 'KNEEL'], tier: 3 },
+      { title: 'PALINDROMES', words: ['LEVEL', 'RADAR', 'CIVIC', 'KAYAK'], tier: 3 }
+    ];
+
+    const TIER_STYLES = [
+      'bg-amber-400 text-black border-amber-300',
+      'bg-emerald-500 text-black border-emerald-300',
+      'bg-sky-500 text-black border-sky-300',
+      'bg-purple-500 text-white border-purple-300'
+    ];
+
+    let boardGroups = [];
+    let remainingTiles = [];
+    let selectedWords = new Set();
+    let solvedGroups = [];
+    let mistakesLeft = 4;
+    let isDaily = false;
+    let dailyKey = '';
+
+    function getCal() {
+      const now = new Date();
+      const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+      const isCutoff = y > 2027 || (y === 2027 && (m > 2 || (m === 2 && d >= 15)));
+      const key = \`\${y}-\${String(m + 1).padStart(2, '0')}-\${String(d).padStart(2, '0')}\`;
+      const dayOffset = Math.floor((Date.UTC(y, m, d) - Date.UTC(2026, 11, 12)) / 86400000);
+      return {
+        isCutoff,
+        key,
+        formatted: now.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }),
+        seed: (dayOffset + 412) * 1307
+      };
+    }
+
+    function setupModal() {
+      const cal = getCal();
+      document.getElementById('conn-modal-date').textContent = cal.formatted;
+      const btn = document.getElementById('conn-join-btn');
+      if (cal.isCutoff) {
+        btn.textContent = 'Not available right now';
+        btn.disabled = true;
+        btn.style.backgroundColor = '#b91c1c';
+        btn.style.borderColor = '#ef4444';
+        btn.style.cursor = 'not-allowed';
+      } else if (localStorage.getItem('conn_closed_' + cal.key) === 'true') {
+        btn.textContent = 'Daily Challenge Completed';
+        btn.disabled = true;
+        btn.style.backgroundColor = '#262626';
+        btn.style.borderColor = '#3a3a3a';
+        btn.style.color = '#737373';
+        btn.style.cursor = 'not-allowed';
+      }
+    }
+
+    function pickBoard(daily) {
+      if (isDaily && dailyKey) localStorage.setItem('conn_closed_' + dailyKey, 'true');
+      const cal = getCal();
+      isDaily = daily;
+      dailyKey = daily ? cal.key : '';
+      let s = daily ? cal.seed : Math.floor(Math.random() * 999999);
+      const rng = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+
+      const chosen = [];
+      for (let t = 0; t < 4; t++) {
+        const tierList = CATEGORY_POOL.filter((c) => c.tier === t);
+        chosen.push(tierList[Math.floor(rng() * tierList.length)]);
+      }
+      boardGroups = chosen;
+      solvedGroups = [];
+      selectedWords.clear();
+      mistakesLeft = 4;
+      remainingTiles = chosen.flatMap((g) => g.words).sort(() => rng() - 0.5);
+      document.getElementById('conn-mode').textContent = daily ? 'Daily Challenge' : 'Unlimited Mode';
+      document.getElementById('conn-msg').textContent = 'Select 4 words';
+      render();
+    }
+
+    function render() {
+      const solvedEl = document.getElementById('conn-solved-list');
+      solvedEl.innerHTML = '';
+      solvedGroups.forEach((g) => {
+        const div = document.createElement('div');
+        div.className = \`w-full py-2 px-3 rounded-lg border text-center \${TIER_STYLES[g.tier]}\`;
+        div.innerHTML = \`<div class="text-xs font-extrabold tracking-wide">\${g.title}</div><div class="text-[11px] font-medium">\${g.words.join(', ')}</div>\`;
+        solvedEl.appendChild(div);
+      });
+
+      const gridEl = document.getElementById('conn-grid');
+      gridEl.innerHTML = '';
+      remainingTiles.forEach((word) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = selectedWords.has(word);
+        btn.textContent = word;
+        btn.className = \`h-12 px-1 rounded-lg text-[11px] font-bold tracking-tight uppercase border transition-all cursor-pointer \${
+          active
+            ? 'bg-neutral-200 text-black border-white scale-[0.97]'
+            : 'bg-[#18181c] text-white border-[#2e2e36] hover:bg-[#24242a]'
+        }\`;
+        btn.onclick = () => {
+          if (mistakesLeft <= 0) return;
+          if (selectedWords.has(word)) selectedWords.delete(word);
+          else if (selectedWords.size < 4) selectedWords.add(word);
+          render();
+        };
+        gridEl.appendChild(btn);
+      });
+
+      const dotsEl = document.getElementById('conn-dots');
+      dotsEl.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const dot = document.createElement('span');
+        dot.className = \`w-2.5 h-2.5 rounded-full \${i < mistakesLeft ? 'bg-amber-400' : 'bg-neutral-700'}\`;
+        dotsEl.appendChild(dot);
+      }
+    }
+
+    document.getElementById('conn-submit').onclick = () => {
+      if (selectedWords.size !== 4 || mistakesLeft <= 0) return;
+      const guess = Array.from(selectedWords);
+      const match = boardGroups.find((g) => !solvedGroups.includes(g) && g.words.every((w) => guess.includes(w)));
+      if (match) {
+        solvedGroups.push(match);
+        remainingTiles = remainingTiles.filter((w) => !match.words.includes(w));
+        selectedWords.clear();
+        document.getElementById('conn-msg').textContent = solvedGroups.length === 4 ? 'Solved!' : 'Category found!';
+        if (solvedGroups.length === 4 && isDaily && dailyKey) localStorage.setItem('conn_closed_' + dailyKey, 'true');
+        render();
+      } else {
+        const oneAway = boardGroups.some((g) => !solvedGroups.includes(g) && g.words.filter((w) => guess.includes(w)).length === 3);
+        mistakesLeft--;
+        const gridEl = document.getElementById('conn-grid');
+        gridEl.classList.remove('shake-grid');
+        void gridEl.offsetWidth;
+        gridEl.classList.add('shake-grid');
+        if (mistakesLeft <= 0) {
+          solvedGroups = [...boardGroups];
+          remainingTiles = [];
+          selectedWords.clear();
+          document.getElementById('conn-msg').textContent = 'Out of mistakes!';
+          if (isDaily && dailyKey) localStorage.setItem('conn_closed_' + dailyKey, 'true');
+        } else {
+          document.getElementById('conn-msg').textContent = oneAway ? 'One away...' : 'Not a group';
+        }
+        render();
+      }
+    };
+
+    document.getElementById('conn-shuffle').onclick = () => { remainingTiles.sort(() => Math.random() - 0.5); render(); };
+    document.getElementById('conn-deselect').onclick = () => { selectedWords.clear(); render(); };
+    document.getElementById('conn-prev').onclick = () => pickBoard(false);
+    document.getElementById('conn-next').onclick = () => pickBoard(false);
+
+    document.getElementById('conn-join-btn').onclick = () => {
+      const cal = getCal();
+      if (cal.isCutoff || localStorage.getItem('conn_closed_' + cal.key) === 'true') return;
+      document.getElementById('conn-daily-modal').classList.add('hidden');
+      pickBoard(true);
+    };
+    document.getElementById('conn-practice-btn').onclick = () => {
+      document.getElementById('conn-daily-modal').classList.add('hidden');
+      pickBoard(false);
+    };
+
+    setupModal();
+    pickBoard(false);
+  <\/script>
+</body>
+</html>`;
+
+    // =========================================================================
+    // 4. MINI CROSSWORD UNLIMITED
+    // =========================================================================
+    const MINI_CROSSWORD_SRC = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Crossword Unlimited</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #0d0d0d; color: #ffffff; }
+    @keyframes marqueeLtoR { 0%{transform:translateX(-50%)} 100%{transform:translateX(0%)} }
+    .marquee-track { display: flex; width: max-content; animation: marqueeLtoR 16s linear infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3 select-none">
+
+  <!-- Daily Challenge Popup Modal -->
+  <div id="mini-daily-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4">
+    <div class="w-full max-w-[340px] bg-[#141414] border border-[#2c2c2c] rounded-lg p-5 flex flex-col gap-4 shadow-2xl">
+      <div class="flex flex-col gap-1">
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-purple-400">Daily Challenge</span>
+        <h2 id="mini-modal-date" class="text-lg font-bold text-white">Today's Mini</h2>
+        <p class="text-xs text-neutral-400 leading-relaxed">
+          Solve today’s 5×5 Mini Crossword. Every player shares the same daily grid; once completed or exited, it locks.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2.5">
+        <button type="button" id="mini-join-btn" class="w-full h-10 text-sm font-semibold text-white bg-purple-600 border border-purple-500 rounded-md cursor-pointer hover:bg-purple-500">
+          Join Daily Challenge
+        </button>
+        <button type="button" id="mini-practice-btn" class="w-full h-10 text-sm font-medium text-neutral-300 bg-[#1c1c1c] border border-[#333333] rounded-md cursor-pointer hover:bg-[#262626] hover:text-white">
+          Play Unlimited Practice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="w-full max-w-[360px] flex flex-col items-center gap-2.5">
+    <div class="w-full flex items-center justify-between">
+      <span id="mini-mode" class="text-[11px] font-bold uppercase tracking-wider text-purple-400">Daily Challenge</span>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="mini-prev" class="px-2 py-0.5 text-xs bg-[#18181c] border border-[#2e2e36] rounded hover:bg-[#26262e] cursor-pointer">◀</button>
+        <span id="mini-timer" class="text-xs font-mono text-neutral-400">0:00</span>
+        <button type="button" id="mini-next" class="px-2 py-0.5 text-xs bg-[#18181c] border border-[#2e2e36] rounded hover:bg-[#26262e] cursor-pointer">▶</button>
+      </div>
+    </div>
+
+    <!-- Active Clue Banner -->
+    <div id="mini-clue-banner" class="w-full bg-[#18181d] border border-[#2e2e38] rounded-lg px-3 py-2 text-xs font-semibold text-purple-200">
+      1A: Ocean tide driver
+    </div>
+
+    <!-- 5x5 Crossword Grid -->
+    <div id="mini-grid" class="w-full max-w-[265px] grid grid-cols-5 gap-1 bg-[#121215] p-1.5 rounded-xl border border-[#2a2a32]"></div>
+
+    <!-- Hidden Input for Mobile & Desktop Typing -->
+    <input type="text" id="mini-key-input" maxlength="1" autocomplete="off" class="w-full max-w-[265px] h-9 px-3 text-center text-sm uppercase bg-[#16161a] border border-[#2d2d35] rounded-md outline-none focus:border-purple-400" placeholder="Tap a square & type letter..." />
+
+    <div class="w-full max-w-[265px] flex gap-2">
+      <button type="button" id="mini-dir-btn" class="flex-1 h-8 text-xs font-semibold bg-[#18181c] border border-[#2e2e35] rounded-md hover:bg-[#24242a] cursor-pointer">Across / Down</button>
+      <button type="button" id="mini-check-btn" class="flex-1 h-8 text-xs font-semibold text-white bg-purple-600 border border-purple-500 rounded-md hover:bg-purple-500 cursor-pointer">Check Grid</button>
+    </div>
+
+    <!-- Scrolling Banner -->
+    <div class="w-full max-w-[265px] bg-[#141414] border border-[#2c2c2c] rounded-[4px] overflow-hidden h-[28px] flex items-center">
+      <div class="marquee-track text-[10px] font-semibold tracking-[0.22em] uppercase text-neutral-300 whitespace-nowrap">
+        <span class="px-4">MINI CROSSWORD UNLIMITED &nbsp;•&nbsp; MINI CROSSWORD UNLIMITED &nbsp;•&nbsp;</span>
+        <span class="px-4" aria-hidden="true">MINI CROSSWORD UNLIMITED &nbsp;•&nbsp; MINI CROSSWORD UNLIMITED &nbsp;•&nbsp;</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const MINI_BOARDS = [
+      {
+        rows: ['STARE', 'TONER', 'ARTIST'.slice(0,5), 'RENTS', 'ESSAY'],
+        across: ['1A: Gaze intently', '6A: Printer ink powder', '7A: Creative painter', '8A: Leases an apartment', '9A: Short written piece'],
+        down: ['1D: Night sky twinkler', '2D: Torus-shaped pastry', '3D: Picnic insects', '4D: Relaxed state', '5D: Plate or platter']
+      },
+      {
+        rows: ['CRANE', 'RIDER', 'ADAPT', 'NEIGH', 'ESTES'],
+        across: ['1A: Tall wading bird', '6A: Horseback passenger', '7A: Adjust to change', '8A: Horse sound', '9A: ___ Park, Colorado'],
+        down: ['1D: Construction hoist', '2D: Amusement park trips', '3D: Saying or proverb', '4D: Opposite of day', '5D: Planet Earth']
+      },
+      {
+        rows: ['FLAME', 'LILAC', 'AGILE', 'MINED', 'ENDED'],
+        across: ['1A: Candle fire', '6A: Fragrant purple bloom', '7A: Nimble and quick', '8A: Dug for ore', '9A: Came to a close'],
+        down: ['1D: Torch or blaze', '2D: Smooth fabric', '3D: Dress style line', '4D: Poked or prodded', '5D: Turned inside out']
+      }
+    ];
+
+    let curBoard = MINI_BOARDS[0];
+    let userGrid = Array(25).fill('');
+    let selIdx = 0;
+    let direction = 'across';
+    let isDaily = false;
+    let dailyKey = '';
+    let seconds = 0;
+    let solved = false;
+
+    function getCal() {
+      const now = new Date();
+      const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+      const isCutoff = y > 2027 || (y === 2027 && (m > 2 || (m === 2 && d >= 15)));
+      const key = \`\${y}-\${String(m + 1).padStart(2, '0')}-\${String(d).padStart(2, '0')}\`;
+      const dayOffset = Math.floor((Date.UTC(y, m, d) - Date.UTC(2026, 11, 12)) / 86400000);
+      return {
+        isCutoff,
+        key,
+        formatted: now.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }),
+        idx: ((dayOffset % MINI_BOARDS.length) + MINI_BOARDS.length) % MINI_BOARDS.length
+      };
+    }
+
+    function setupModal() {
+      const cal = getCal();
+      document.getElementById('mini-modal-date').textContent = cal.formatted;
+      const btn = document.getElementById('mini-join-btn');
+      if (cal.isCutoff) {
+        btn.textContent = 'Not available right now';
+        btn.disabled = true;
+        btn.style.backgroundColor = '#b91c1c';
+        btn.style.borderColor = '#ef4444';
+        btn.style.cursor = 'not-allowed';
+      } else if (localStorage.getItem('mini_closed_' + cal.key) === 'true') {
+        btn.textContent = 'Daily Challenge Completed';
+        btn.disabled = true;
+        btn.style.backgroundColor = '#262626';
+        btn.style.borderColor = '#3a3a3a';
+        btn.style.color = '#737373';
+        btn.style.cursor = 'not-allowed';
+      }
+    }
+
+    function startMini(daily) {
+      if (isDaily && dailyKey) localStorage.setItem('mini_closed_' + dailyKey, 'true');
+      const cal = getCal();
+      isDaily = daily;
+      dailyKey = daily ? cal.key : '';
+      curBoard = daily ? MINI_BOARDS[cal.idx] : MINI_BOARDS[Math.floor(Math.random() * MINI_BOARDS.length)];
+      userGrid = Array(25).fill('');
+      selIdx = 0;
+      direction = 'across';
+      seconds = 0;
+      solved = false;
+      document.getElementById('mini-mode').textContent = daily ? 'Daily Challenge' : 'Unlimited Mode';
+      renderMini();
+    }
+
+    function renderMini() {
+      const r = Math.floor(selIdx / 5), c = selIdx % 5;
+      document.getElementById('mini-clue-banner').textContent =
+        direction === 'across' ? curBoard.across[r] : curBoard.down[c];
+
+      const gridEl = document.getElementById('mini-grid');
+      gridEl.innerHTML = '';
+      for (let i = 0; i < 25; i++) {
+        const cr = Math.floor(i / 5), cc = i % 5;
+        const isSel = i === selIdx;
+        const isLine = direction === 'across' ? cr === r : cc === c;
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.textContent = userGrid[i];
+        cell.className = \`aspect-square rounded flex items-center justify-center text-base font-extrabold uppercase border cursor-pointer \${
+          solved
+            ? 'bg-emerald-600/30 border-emerald-400 text-emerald-200'
+            : isSel
+            ? 'bg-purple-500 text-white border-purple-200'
+            : isLine
+            ? 'bg-purple-950/50 text-white border-purple-700/60'
+            : 'bg-[#1a1a20] text-white border-[#2e2e38]'
+        }\`;
+        cell.onclick = () => {
+          if (selIdx === i) direction = direction === 'across' ? 'down' : 'across';
+          else selIdx = i;
+          renderMini();
+          document.getElementById('mini-key-input').focus();
+        };
+        gridEl.appendChild(cell);
+      }
+    }
+
+    const keyInput = document.getElementById('mini-key-input');
+    keyInput.addEventListener('input', (e) => {
+      if (solved) return;
+      const ch = e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(-1);
+      e.target.value = '';
+      if (!ch) return;
+      userGrid[selIdx] = ch;
+      if (direction === 'across' && selIdx % 5 < 4) selIdx++;
+      else if (direction === 'down' && Math.floor(selIdx / 5) < 4) selIdx += 5;
+
+      const flatAns = curBoard.rows.join('');
+      if (userGrid.join('') === flatAns) {
+        solved = true;
+        document.getElementById('mini-clue-banner').textContent = 'Crossword Solved! Great job!';
+        if (isDaily && dailyKey) localStorage.setItem('mini_closed_' + dailyKey, 'true');
+      }
+      renderMini();
+    });
+
+    keyInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !solved) {
+        userGrid[selIdx] = '';
+        if (direction === 'across' && selIdx % 5 > 0) selIdx--;
+        else if (direction === 'down' && Math.floor(selIdx / 5) > 0) selIdx -= 5;
+        renderMini();
+      }
+    });
+
+    document.getElementById('mini-dir-btn').onclick = () => {
+      direction = direction === 'across' ? 'down' : 'across';
+      renderMini();
+    };
+
+    document.getElementById('mini-check-btn').onclick = () => {
+      const flatAns = curBoard.rows.join('');
+      let wrong = 0;
+      for (let i = 0; i < 25; i++) {
+        if (userGrid[i] && userGrid[i] !== flatAns[i]) {
+          userGrid[i] = '';
+          wrong++;
+        }
+      }
+      document.getElementById('mini-clue-banner').textContent =
+        wrong === 0 ? 'All filled letters are right!' : \`Cleared \${wrong} incorrect letter(s).\`;
+      renderMini();
+    };
+
+    document.getElementById('mini-prev').onclick = () => startMini(false);
+    document.getElementById('mini-next').onclick = () => startMini(false);
+
+    document.getElementById('mini-join-btn').onclick = () => {
+      const cal = getCal();
+      if (cal.isCutoff || localStorage.getItem('mini_closed_' + cal.key) === 'true') return;
+      document.getElementById('mini-daily-modal').classList.add('hidden');
+      startMini(true);
+    };
+    document.getElementById('mini-practice-btn').onclick = () => {
+      document.getElementById('mini-daily-modal').classList.add('hidden');
+      startMini(false);
+    };
+
+    setInterval(() => {
+      if (!solved) {
+        seconds++;
+        document.getElementById('mini-timer').textContent = \`\${Math.floor(seconds / 60)}:\${String(seconds % 60).padStart(2, '0')}\`;
+      }
+    }, 1000);
+
+    setupModal();
+    startMini(false);
+  <\/script>
+</body>
+</html>`;
+
+    // =========================================================================
+    // 5. SPELLING BEE UNLIMITED
+    // =========================================================================
+    const SPELLING_BEE_SRC = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spelling Bee Unlimited</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #0d0d0d; color: #ffffff; }
+    @keyframes marqueeLtoR { 0%{transform:translateX(-50%)} 100%{transform:translateX(0%)} }
+    .marquee-track { display: flex; width: max-content; animation: marqueeLtoR 16s linear infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3 select-none">
+
+  <!-- Daily Challenge Popup Modal -->
+  <div id="bee-daily-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4">
+    <div class="w-full max-w-[340px] bg-[#141414] border border-[#2c2c2c] rounded-lg p-5 flex flex-col gap-4 shadow-2xl">
+      <div class="flex flex-col gap-1">
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-yellow-400">Daily Challenge</span>
+        <h2 id="bee-modal-date" class="text-lg font-bold text-white">Today's Hive</h2>
+        <p class="text-xs text-neutral-400 leading-relaxed">
+          Build 4+ letter words using the 7 hive letters. Every word must include the center gold letter.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2.5">
+        <button type="button" id="bee-join-btn" class="w-full h-10 text-sm font-semibold text-black bg-yellow-400 border border-yellow-300 rounded-md cursor-pointer hover:bg-yellow-300">
+          Join Daily Challenge
+        </button>
+        <button type="button" id="bee-practice-btn" class="w-full h-10 text-sm font-medium text-neutral-300 bg-[#1c1c1c] border border-[#333333] rounded-md cursor-pointer hover:bg-[#262626] hover:text-white">
+          Play Unlimited Practice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="w-full max-w-[360px] flex flex-col items-center gap-2.5">
+    <div class="w-full flex items-center justify-between">
+      <span id="bee-mode" class="text-[11px] font-bold uppercase tracking-wider text-yellow-400">Daily Challenge</span>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="bee-prev" class="px-2 py-0.5 text-xs bg-[#18181c] border border-[#2e2e36] rounded hover:bg-[#26262e] cursor-pointer">◀</button>
+        <span id="bee-score" class="text-xs font-bold text-yellow-300">0 pts</span>
+        <button type="button" id="bee-next" class="px-2 py-0.5 text-xs bg-[#18181c] border border-[#2e2e36] rounded hover:bg-[#26262e] cursor-pointer">▶</button>
+      </div>
+    </div>
+
+    <!-- Found Words Strip -->
+    <div id="bee-found-strip" class="w-full bg-[#151519] border border-[#2a2a32] rounded-lg px-3 py-2 text-xs text-neutral-400 truncate">
+      Found words: None yet
+    </div>
+
+    <!-- Typed Word & Status -->
+    <div class="h-10 flex flex-col items-center justify-center">
+      <div id="bee-typed" class="text-lg font-extrabold tracking-[0.2em] uppercase text-white min-h-[24px]"></div>
+      <div id="bee-msg" class="text-[11px] text-neutral-400"></div>
+    </div>
+
+    <!-- 7-Letter Hive Ring -->
+    <div class="flex flex-col items-center gap-2 my-1">
+      <div id="bee-top-row" class="flex gap-2"></div>
+      <div id="bee-mid-row" class="flex gap-2"></div>
+      <div id="bee-bot-row" class="flex gap-2"></div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="w-full max-w-[290px] flex gap-2">
+      <button type="button" id="bee-del" class="flex-1 h-9 text-xs font-semibold bg-[#18181c] border border-[#2e2e35] rounded-md hover:bg-[#24242a] cursor-pointer">Delete</button>
+      <button type="button" id="bee-shuf" class="flex-1 h-9 text-xs font-semibold bg-[#18181c] border border-[#2e2e35] rounded-md hover:bg-[#24242a] cursor-pointer">Shuffle</button>
+      <button type="button" id="bee-enter" class="flex-1 h-9 text-xs font-semibold text-black bg-yellow-400 rounded-md hover:bg-yellow-300 cursor-pointer">Enter</button>
+    </div>
+
+    <!-- Scrolling Banner -->
+    <div class="w-full max-w-[290px] bg-[#141414] border border-[#2c2c2c] rounded-[4px] overflow-hidden h-[28px] flex items-center">
+      <div class="marquee-track text-[10px] font-semibold tracking-[0.22em] uppercase text-neutral-300 whitespace-nowrap">
+        <span class="px-4">SPELLING BEE UNLIMITED &nbsp;•&nbsp; SPELLING BEE UNLIMITED &nbsp;•&nbsp;</span>
+        <span class="px-4" aria-hidden="true">SPELLING BEE UNLIMITED &nbsp;•&nbsp; SPELLING BEE UNLIMITED &nbsp;•&nbsp;</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const HIVES = [
+      { center: 'A', outer: ['P', 'L', 'N', 'E', 'T', 'S'] },
+      { center: 'O', outer: ['C', 'R', 'A', 'T', 'E', 'S'] },
+      { center: 'I', outer: ['M', 'A', 'R', 'N', 'E', 'S'] },
+      { center: 'E', outer: ['G', 'L', 'A', 'D', 'R', 'S'] },
+      { center: 'U', outer: ['C', 'L', 'O', 'D', 'S', 'T'] }
+    ];
+
+    let curHive = HIVES[0];
+    let outerLetters = [];
+    let typed = '';
+    let found = [];
+    let score = 0;
+    let isDaily = false;
+    let dailyKey = '';
+
+    function getCal() {
+      const now = new Date();
+      const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+      const isCutoff = y > 2027 || (y === 2027 && (m > 2 || (m === 2 && d >= 15)));
+      const key = \`\${y}-\${String(m + 1).padStart(2, '0')}-\${String(d).padStart(2, '0')}\`;
+      const dayOffset = Math.floor((Date.UTC(y, m, d) - Date.UTC(2026, 11, 12)) / 86400000);
+      return {
+        isCutoff,
+        key,
+        formatted: now.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }),
+        idx: ((dayOffset % HIVES.length) + HIVES.length) % HIVES.length
+      };
+    }
+
+    function setupModal() {
+      const cal = getCal();
+      document.getElementById('bee-modal-date').textContent = cal.formatted;
+      const btn = document.getElementById('bee-join-btn');
+      if (cal.isCutoff) {
+        btn.textContent = 'Not available right now';
+        btn.disabled = true;
+        btn.style.backgroundColor = '#b91c1c';
+        btn.style.borderColor = '#ef4444';
+        btn.style.color = '#ffffff';
+        btn.style.cursor = 'not-allowed';
+      } else if (localStorage.getItem('bee_closed_' + cal.key) === 'true') {
+        btn.textContent = 'Daily Challenge Completed';
+        btn.disabled = true;
+        btn.style.backgroundColor = '#262626';
+        btn.style.borderColor = '#3a3a3a';
+        btn.style.color = '#737373';
+        btn.style.cursor = 'not-allowed';
+      }
+    }
+
+    function startBee(daily) {
+      if (isDaily && dailyKey) localStorage.setItem('bee_closed_' + dailyKey, 'true');
+      const cal = getCal();
+      isDaily = daily;
+      dailyKey = daily ? cal.key : '';
+      curHive = daily ? HIVES[cal.idx] : HIVES[Math.floor(Math.random() * HIVES.length)];
+      outerLetters = [...curHive.outer];
+      typed = '';
+      found = [];
+      score = 0;
+      document.getElementById('bee-mode').textContent = daily ? 'Daily Challenge' : 'Unlimited Mode';
+      document.getElementById('bee-msg').textContent = '';
+      renderBee();
+    }
+
+    function makeHexBtn(letter, isCenter) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = letter;
+      btn.className = \`w-14 h-14 rounded-2xl text-base font-extrabold uppercase transition-transform active:scale-95 cursor-pointer \${
+        isCenter
+          ? 'bg-yellow-400 text-black border-2 border-yellow-200 shadow-lg'
+          : 'bg-[#1c1c22] text-white border border-[#32323c] hover:bg-[#282830]'
+      }\`;
+      btn.onclick = () => {
+        typed += letter;
+        document.getElementById('bee-typed').textContent = typed;
+      };
+      return btn;
+    }
+
+    function renderBee() {
+      document.getElementById('bee-typed').textContent = typed;
+      document.getElementById('bee-score').textContent = \`\${score} pts\`;
+      document.getElementById('bee-found-strip').textContent =
+        found.length ? \`Found (\${found.length}): \${found.join(', ')}\` : 'Found words: None yet';
+
+      const top = document.getElementById('bee-top-row');
+      const mid = document.getElementById('bee-mid-row');
+      const bot = document.getElementById('bee-bot-row');
+      top.innerHTML = ''; mid.innerHTML = ''; bot.innerHTML = '';
+
+      top.appendChild(makeHexBtn(outerLetters[0], false));
+      top.appendChild(makeHexBtn(outerLetters[1], false));
+      mid.appendChild(makeHexBtn(outerLetters[2], false));
+      mid.appendChild(makeHexBtn(curHive.center, true));
+      mid.appendChild(makeHexBtn(outerLetters[3], false));
+      bot.appendChild(makeHexBtn(outerLetters[4], false));
+      bot.appendChild(makeHexBtn(outerLetters[5], false));
+    }
+
+    document.getElementById('bee-enter').onclick = async () => {
+      const w = typed.toUpperCase();
+      typed = '';
+      renderBee();
+      if (w.length < 4) { document.getElementById('bee-msg').textContent = 'Too short (4+ letters)'; return; }
+      if (!w.includes(curHive.center)) { document.getElementById('bee-msg').textContent = \`Must include \${curHive.center}\`; return; }
+      if (found.includes(w)) { document.getElementById('bee-msg').textContent = 'Already found!'; return; }
+
+      try {
+        const res = await fetch(\`https://api.dictionaryapi.dev/api/v2/entries/en/\${w.toLowerCase()}\`);
+        if (!res.ok) { document.getElementById('bee-msg').textContent = 'Not in word list'; return; }
+      } catch (e) {}
+
+      const all7 = [curHive.center, ...outerLetters].every((ch) => w.includes(ch));
+      const pts = (w.length === 4 ? 1 : w.length) + (all7 ? 7 : 0);
+      found.unshift(w);
+      score += pts;
+      if (isDaily && dailyKey && found.length >= 5) localStorage.setItem('bee_closed_' + dailyKey, 'true');
+      document.getElementById('bee-msg').textContent = all7 ? \`PANGRAM! +\${pts} pts\` : \`Nice! +\${pts} pts\`;
+      renderBee();
+    };
+
+    document.getElementById('bee-del').onclick = () => { typed = typed.slice(0, -1); renderBee(); };
+    document.getElementById('bee-shuf').onclick = () => { outerLetters.sort(() => Math.random() - 0.5); renderBee(); };
+    document.getElementById('bee-prev').onclick = () => startBee(false);
+    document.getElementById('bee-next').onclick = () => startBee(false);
+
+    document.getElementById('bee-join-btn').onclick = () => {
+      const cal = getCal();
+      if (cal.isCutoff || localStorage.getItem('bee_closed_' + cal.key) === 'true') return;
+      document.getElementById('bee-daily-modal').classList.add('hidden');
+      startBee(true);
+    };
+    document.getElementById('bee-practice-btn').onclick = () => {
+      document.getElementById('bee-daily-modal').classList.add('hidden');
+      startBee(false);
+    };
+
+    setupModal();
+    startBee(false);
+  <\/script>
+</body>
+</html>`;
+
+    // =========================================================================
+    // 6. LETTER BOXED UNLIMITED
+    // =========================================================================
+    const LETTER_BOXED_SRC = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Letter Boxed Unlimited</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #0d0d0d; color: #ffffff; }
+    @keyframes marqueeLtoR { 0%{transform:translateX(-50%)} 100%{transform:translateX(0%)} }
+    .marquee-track { display: flex; width: max-content; animation: marqueeLtoR 16s linear infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3 select-none">
+
+  <!-- Daily Challenge Popup Modal -->
+  <div id="lb-daily-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4">
+    <div class="w-full max-w-[340px] bg-[#141414] border border-[#2c2c2c] rounded-lg p-5 flex flex-col gap-4 shadow-2xl">
+      <div class="flex flex-col gap-1">
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-rose-400">Daily Challenge</span>
+        <h2 id="lb-modal-date" class="text-lg font-bold text-white">Today's Box</h2>
+        <p class="text-xs text-neutral-400 leading-relaxed">
+          Use all 12 perimeter letters by chaining words. Consecutive letters cannot share the same side.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2.5">
+        <button type="button" id="lb-join-btn" class="w-full h-10 text-sm font-semibold text-white bg-rose-600 border border-rose-500 rounded-md cursor-pointer hover:bg-rose-500">
+          Join Daily Challenge
+        </button>
+        <button type="button" id="lb-practice-btn" class="w-full h-10 text-sm font-medium text-neutral-300 bg-[#1c1c1c] border border-[#333333] rounded-md cursor-pointer hover:bg-[#262626] hover:text-white">
+          Play Unlimited Practice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="w-full max-w-[360px] flex flex-col items-center gap-2.5">
+    <div class="w-full flex items-center justify-between">
+      <span id="lb-mode" class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Daily Challenge</span>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="lb-prev" class="px-2 py-0.5 text-xs bg-[#18181c] border border-[#2e2e36] rounded hover:bg-[#26262e] cursor-pointer">◀</button>
+        <span id="lb-used-count" class="text-xs text-neutral-400">0 / 12 used</span>
+        <button type="button" id="lb-next" class="px-2 py-0.5 text-xs bg-[#18181c] border border-[#2e2e36] rounded hover:bg-[#26262e] cursor-pointer">▶</button>
+      </div>
+    </div>
+
+    <!-- Chained Words Display -->
+    <div id="lb-chain" class="w-full bg-[#151519] border border-[#2a2a32] rounded-lg px-3 py-1.5 text-xs text-rose-200 truncate">
+      Chain: Start any word
+    </div>
+
+    <!-- Active Word -->
+    <div class="h-9 flex flex-col items-center justify-center">
+      <div id="lb-typed" class="text-base font-extrabold tracking-[0.2em] uppercase text-white"></div>
+      <div id="lb-msg" class="text-[11px] text-neutral-400"></div>
+    </div>
+
+    <!-- 4-Sided Square Frame -->
+    <div class="w-[245px] h-[245px] relative flex flex-col justify-between p-2 bg-[#141418] border-2 border-rose-500/50 rounded-2xl">
+      <div id="lb-top" class="flex justify-around"></div>
+      <div class="flex justify-between items-center my-auto">
+        <div id="lb-left" class="flex flex-col gap-3"></div>
+        <div class="text-[10px] font-semibold uppercase tracking-widest text-neutral-500 text-center px-2">
+          Chain<br/>All 12
+        </div>
+        <div id="lb-right" class="flex flex-col gap-3"></div>
+      </div>
+      <div id="lb-bottom" class="flex justify-around"></div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="w-full max-w-[265px] flex gap-2">
+      <button type="button" id="lb-del" class="flex-1 h-8 text-xs font-semibold bg-[#18181c] border border-[#2e2e35] rounded-md hover:bg-[#24242a] cursor-pointer">Delete</button>
+      <button type="button" id="lb-enter" class="flex-1 h-8 text-xs font-semibold text-white bg-rose-600 rounded-md hover:bg-rose-500 cursor-pointer">Submit</button>
+    </div>
+
+    <!-- Scrolling Banner -->
+    <div class="w-full max-w-[265px] bg-[#141414] border border-[#2c2c2c] rounded-[4px] overflow-hidden h-[28px] flex items-center">
+      <div class="marquee-track text-[10px] font-semibold tracking-[0.22em] uppercase text-neutral-300 whitespace-nowrap">
+        <span class="px-4">LETTER BOXED UNLIMITED &nbsp;•&nbsp; LETTER BOXED UNLIMITED &nbsp;•&nbsp;</span>
+        <span class="px-4" aria-hidden="true">LETTER BOXED UNLIMITED &nbsp;•&nbsp; LETTER BOXED UNLIMITED &nbsp;•&nbsp;</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const BOXES = [
+      [['P','R','M'], ['A','O','I'], ['L','T','E'], ['S','N','C']],
+      [['B','L','K'], ['A','E','U'], ['R','T','N'], ['S','O','D']],
+      [['C','H','M'], ['A','I','O'], ['P','L','T'], ['R','E','S']],
+      [['G','R','W'], ['A','E','O'], ['F','L','T'], ['S','N','I']]
+    ];
+
+    let curBox = BOXES[0];
+    let chain = [];
+    let typed = '';
+    let lastSide = -1;
+    let usedLetters = new Set();
+    let isDaily = false;
+    let dailyKey = '';
+
+    function getCal() {
+      const now = new Date();
+      const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+      const isCutoff = y > 2027 || (y === 2027 && (m > 2 || (m === 2 && d >= 15)));
+      const key = \`\${y}-\${String(m + 1).padStart(2, '0')}-\${String(d).padStart(2, '0')}\`;
+      const dayOffset = Math.floor((Date.UTC(y, m, d) - Date.UTC(2026, 11, 12)) / 86400000);
+      return {
+        isCutoff,
+        key,
+        formatted: now.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }),
+        idx: ((dayOffset % BOXES.length) + BOXES.length) % BOXES.length
+      };
+    }
+
+    function setupModal() {
+      const cal = getCal();
+      document.getElementById('lb-modal-date').textContent = cal.formatted;
+      const btn = document.getElementById('lb-join-btn');
+      if (cal.isCutoff) {
+        btn.textContent = 'Not available right now';
+        btn.disabled = true;
+        btn.style.backgroundColor = '#b91c1c';
+        btn.style.borderColor = '#ef4444';
+        btn.style.cursor = 'not-allowed';
+      } else if (localStorage.getItem('lb_closed_' + cal.key) === 'true') {
+        btn.textContent = 'Daily Challenge Completed';
+        btn.disabled = true;
+        btn.style.backgroundColor = '#262626';
+        btn.style.borderColor = '#3a3a3a';
+        btn.style.color = '#737373';
+        btn.style.cursor = 'not-allowed';
+      }
+    }
+
+    function startLB(daily) {
+      if (isDaily && dailyKey) localStorage.setItem('lb_closed_' + dailyKey, 'true');
+      const cal = getCal();
+      isDaily = daily;
+      dailyKey = daily ? cal.key : '';
+      curBox = daily ? BOXES[cal.idx] : BOXES[Math.floor(Math.random() * BOXES.length)];
+      chain = [];
+      typed = '';
+      lastSide = -1;
+      usedLetters = new Set();
+      document.getElementById('lb-mode').textContent = daily ? 'Daily Challenge' : 'Unlimited Mode';
+      document.getElementById('lb-msg').textContent = '';
+      renderLB();
+    }
+
+    function sideOf(ch) {
+      return curBox.findIndex((side) => side.includes(ch));
+    }
+
+    function renderLB() {
+      document.getElementById('lb-typed').textContent = typed;
+      document.getElementById('lb-used-count').textContent = \`\${usedLetters.size} / 12 used\`;
+      document.getElementById('lb-chain').textContent =
+        chain.length ? \`Chain: \${chain.join(' → ')}\` : 'Chain: Start any word';
+
+      const containers = ['lb-top', 'lb-right', 'lb-bottom', 'lb-left'];
+      containers.forEach((id, sIdx) => {
+        const el = document.getElementById(id);
+        el.innerHTML = '';
+        curBox[sIdx].forEach((ch) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = ch;
+          const isUsed = usedLetters.has(ch);
+          btn.className = \`w-9 h-9 rounded-full text-xs font-extrabold border cursor-pointer transition-colors \${
+            isUsed
+              ? 'bg-rose-500 text-white border-rose-300'
+              : 'bg-[#1f1f26] text-neutral-200 border-[#363642] hover:bg-rose-500/30'
+          }\`;
+          btn.onclick = () => {
+            if (lastSide === sIdx) {
+              document.getElementById('lb-msg').textContent = 'Pick from a different side!';
+              return;
+            }
+            typed += ch;
+            lastSide = sIdx;
+            document.getElementById('lb-msg').textContent = '';
+            renderLB();
+          };
+          el.appendChild(btn);
+        });
+      });
+    }
+
+    document.getElementById('lb-enter').onclick = async () => {
+      if (typed.length < 3) { document.getElementById('lb-msg').textContent = '3+ letters required'; return; }
+      try {
+        const res = await fetch(\`https://api.dictionaryapi.dev/api/v2/entries/en/\${typed.toLowerCase()}\`);
+        if (!res.ok) { document.getElementById('lb-msg').textContent = 'Not in dictionary'; return; }
+      } catch (e) {}
+
+      chain.push(typed);
+      typed.split('').forEach((c) => usedLetters.add(c));
+      const lastChar = typed[typed.length - 1];
+      typed = lastChar;
+      lastSide = sideOf(lastChar);
+
+      if (usedLetters.size === 12) {
+        typed = '';
+        document.getElementById('lb-msg').textContent = \`Box Solved in \${chain.length} words!\`;
+        if (isDaily && dailyKey) localStorage.setItem('lb_closed_' + dailyKey, 'true');
+      } else {
+        document.getElementById('lb-msg').textContent = \`Next word starts with \${lastChar}\`;
+      }
+      renderLB();
+    };
+
+    document.getElementById('lb-del').onclick = () => {
+      const minLen = chain.length > 0 ? 1 : 0;
+      if (typed.length > minLen) {
+        typed = typed.slice(0, -1);
+        lastSide = typed.length ? sideOf(typed[typed.length - 1]) : -1;
+        renderLB();
+      }
+    };
+
+    document.getElementById('lb-prev').onclick = () => startLB(false);
+    document.getElementById('lb-next').onclick = () => startLB(false);
+
+    document.getElementById('lb-join-btn').onclick = () => {
+      const cal = getCal();
+      if (cal.isCutoff || localStorage.getItem('lb_closed_' + cal.key) === 'true') return;
+      document.getElementById('lb-daily-modal').classList.add('hidden');
+      startLB(true);
+    };
+    document.getElementById('lb-practice-btn').onclick = () => {
+      document.getElementById('lb-daily-modal').classList.add('hidden');
+      startLB(false);
+    };
+
+    setupModal();
+    startLB(false);
+  <\/script>
+</body>
+</html>`;
+
+    // =========================================================================
+    // GAMES CATALOG DATA (Rendered on Public Page)
+    // =========================================================================
+    const GAMES_CATALOG = [
+      {
+        id: 'wordle-unlimited',
+        title: 'Wordle Unlimited',
+        badge: 'Daily + Unlimited',
+        description:
+          'Deduce the hidden 5-letter word in 5 locked guesses. Includes today’s global Daily Challenge and endless random dictionary boards.',
+        meta: '5×5 Grid • Dictionary',
+        status: 'playable',
+        visible: true,
+        motifType: 'wordle',
+        srcdoc: WORDLE_GAME_SRC
+      },
+      {
+        id: 'strands-puzzle',
+        title: 'Strands Unlimited',
+        badge: 'Daily + Unlimited',
+        description:
+          'Uncover hidden theme words and trace the edge-to-edge Spangram across an infinite 8×6 letter web with today’s Daily Challenge.',
+        meta: '8×6 Grid • Infinite Boards',
+        status: 'playable',
+        visible: true,
+        motifType: 'strands',
+        srcdoc: STRANDS_GAME_SRC
+      },
+      {
+        id: 'connections-unlimited',
+        title: 'Connections Unlimited',
+        badge: 'Daily + Unlimited',
+        description:
+          'Group 16 words into 4 hidden categories across difficulty tiers before running out of your 4 allowed mistakes.',
+        meta: '4×4 Grid • 4 Categories',
+        status: 'playable',
+        visible: true,
+        motifType: 'connections',
+        srcdoc: CONNECTIONS_GAME_SRC
+      },
+      {
+        id: 'mini-crossword-unlimited',
+        title: 'Mini Crossword Unlimited',
+        badge: 'Daily + Unlimited',
+        description:
+          'Race the clock to solve a crisp 5×5 Across and Down crossword puzzle with today’s shared Daily Mini and endless boards.',
+        meta: '5×5 Crossword • Timed',
+        status: 'playable',
+        visible: true,
+        motifType: 'crossword',
+        srcdoc: MINI_CROSSWORD_SRC
+      },
+      {
+        id: 'spelling-bee-unlimited',
+        title: 'Spelling Bee Unlimited',
+        badge: 'Daily + Unlimited',
+        description:
+          'Form 4+ letter words from 7 hive letters—always using the center gold letter—and hunt for the 7-letter Pangram.',
+        meta: '7-Letter Hive • Dictionary',
+        status: 'playable',
+        visible: true,
+        motifType: 'bee',
+        srcdoc: SPELLING_BEE_SRC
+      },
+      {
+        id: 'letter-boxed-unlimited',
+        title: 'Letter Boxed Unlimited',
+        badge: 'Daily + Unlimited',
+        description:
+          'Connect all 12 letters around the square perimeter by chaining words where each word starts with the previous word’s last letter.',
+        meta: '12-Letter Square • Chain',
+        status: 'playable',
+        visible: true,
+        motifType: 'letterboxed',
+        srcdoc: LETTER_BOXED_SRC
+      }
+    ];
+
+    // =========================================================================
+    // PUBLIC VIEW RENDERING & IFRAME STAGE
+    // =========================================================================
+    const publicGamesGrid = document.getElementById('public-games-grid');
+    const availableCountLabel = document.getElementById('available-count-label');
+
+    const gameStage = document.getElementById('game-stage');
+    const gameIframe = document.getElementById('game-iframe');
+    const stageGameTitle = document.getElementById('stage-game-title');
+    const backArrowBtn = document.getElementById('back-arrow-btn');
+
+    function openGameInIframe(game) {
+      if (!game || game.status !== 'playable' || !game.srcdoc) return;
+      stageGameTitle.textContent = game.title;
+      gameIframe.srcdoc = game.srcdoc;
+      gameStage.classList.remove('hidden');
+      gameStage.classList.add('flex', 'stage-open');
+      gameStage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeGameStage() {
+      gameStage.classList.add('hidden');
+      gameStage.classList.remove('flex', 'stage-open');
+      gameIframe.srcdoc = '';
+      document.getElementById('categories-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    backArrowBtn.addEventListener('click', closeGameStage);
+
+    function renderPublicGames() {
+      const visibleGames = GAMES_CATALOG.filter((g) => g.visible);
+      const playableCount = visibleGames.filter((g) => g.status === 'playable').length;
+      const upcomingCount = visibleGames.filter((g) => g.status !== 'playable').length;
+
+      availableCountLabel.textContent =
+        upcomingCount > 0
+          ? `${playableCount} Available • ${upcomingCount} Coming Soon`
+          : `${playableCount} Available`;
+
+      publicGamesGrid.innerHTML = '';
+
+      visibleGames.forEach((game) => {
+        const isPlayable = game.status === 'playable';
+        const article = document.createElement('article');
+
+        if (isPlayable) {
+          article.className =
+            'group bg-[#131316] border border-[#26262b] rounded-xl p-5 flex flex-col justify-between gap-5 transition-all duration-200 hover:border-emerald-500/60 hover:bg-[#17171b] cursor-pointer';
+          article.addEventListener('click', () => openGameInIframe(game));
+        } else {
+          article.className =
+            'bg-[#111113] border border-[#1f1f24] rounded-xl p-5 flex flex-col justify-between gap-5 opacity-75';
+        }
+
+        const badgeClasses = isPlayable
+          ? 'text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+          : 'text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-neutral-800 text-neutral-400 border border-neutral-700';
+
+        const motifMap = {
+          wordle: `<div class="grid grid-cols-3 gap-1 w-10 h-10 p-1.5 rounded-lg bg-[#1a1a1f] border border-[#2c2c33]" aria-hidden="true">
+               <span class="rounded-[2px] bg-[#2e7d32]"></span><span class="rounded-[2px] bg-[#b28900]"></span><span class="rounded-[2px] bg-[#262626]"></span>
+               <span class="rounded-[2px] bg-[#262626]"></span><span class="rounded-[2px] bg-[#2e7d32]"></span><span class="rounded-[2px] bg-[#2e7d32]"></span>
+               <span class="rounded-[2px] bg-[#b28900]"></span><span class="rounded-[2px] bg-[#262626]"></span><span class="rounded-[2px] bg-[#2e7d32]"></span>
+             </div>`,
+          strands: `<div class="grid grid-cols-3 gap-1 w-10 h-10 p-1.5 rounded-lg bg-[#1a1a1f] border border-[#2c2c33]" aria-hidden="true">
+               <span class="rounded-full bg-sky-500"></span><span class="rounded-full bg-sky-500"></span><span class="rounded-full bg-[#2a2a32]"></span>
+               <span class="rounded-full bg-[#2a2a32]"></span><span class="rounded-full bg-amber-400"></span><span class="rounded-full bg-amber-400"></span>
+               <span class="rounded-full bg-amber-400"></span><span class="rounded-full bg-[#2a2a32]"></span><span class="rounded-full bg-sky-500"></span>
+             </div>`,
+          connections: `<div class="grid grid-cols-2 gap-1 w-10 h-10 p-1.5 rounded-lg bg-[#1a1a1f] border border-[#2c2c33]" aria-hidden="true">
+               <span class="rounded-[2px] bg-amber-400"></span><span class="rounded-[2px] bg-emerald-500"></span>
+               <span class="rounded-[2px] bg-sky-500"></span><span class="rounded-[2px] bg-purple-500"></span>
+             </div>`,
+          crossword: `<div class="grid grid-cols-3 gap-0.5 w-10 h-10 p-1.5 rounded-lg bg-[#1a1a1f] border border-[#2c2c33]" aria-hidden="true">
+               <span class="bg-white rounded-[1px]"></span><span class="bg-white rounded-[1px]"></span><span class="bg-neutral-800 rounded-[1px]"></span>
+               <span class="bg-white rounded-[1px]"></span><span class="bg-purple-400 rounded-[1px]"></span><span class="bg-white rounded-[1px]"></span>
+               <span class="bg-neutral-800 rounded-[1px]"></span><span class="bg-white rounded-[1px]"></span><span class="bg-white rounded-[1px]"></span>
+             </div>`,
+          bee: `<div class="grid grid-cols-3 gap-1 w-10 h-10 p-1.5 rounded-lg bg-[#1a1a1f] border border-[#2c2c33]" aria-hidden="true">
+               <span class="rounded-full bg-neutral-600"></span><span class="rounded-full bg-neutral-600"></span><span class="rounded-full bg-neutral-600"></span>
+               <span class="rounded-full bg-neutral-600"></span><span class="rounded-full bg-yellow-400"></span><span class="rounded-full bg-neutral-600"></span>
+               <span class="rounded-full bg-neutral-600"></span><span class="rounded-full bg-neutral-600"></span><span class="rounded-full bg-neutral-600"></span>
+             </div>`,
+          letterboxed: `<div class="w-10 h-10 p-1.5 rounded-lg bg-[#1a1a1f] border border-[#2c2c33] flex items-center justify-center" aria-hidden="true">
+               <div class="w-full h-full border-2 border-rose-500 rounded-[3px] flex items-center justify-center">
+                 <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+               </div>
+             </div>`
+        };
+
+        const iconMotif = motifMap[game.motifType] || `<div class="w-10 h-10 rounded-lg bg-[#18181c] border border-[#26262c] flex items-center justify-center text-neutral-500 text-xs font-bold">•••</div>`;
+
+        article.innerHTML = `
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              ${iconMotif}
+              <span class="${badgeClasses}">${game.badge}</span>
+            </div>
+            <div>
+              <h3 class="editorial-serif text-xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+                ${game.title}
+              </h3>
+              <p class="text-xs text-neutral-400 mt-1.5 leading-relaxed">
+                ${game.description}
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-[#222227]">
+            <span class="text-[11px] font-medium text-neutral-500">${game.meta}</span>
+            ${
+              isPlayable
+                ? `<span class="px-3.5 py-1.5 text-xs font-semibold text-black bg-white rounded-md group-hover:bg-emerald-400 transition-colors">Play</span>`
+                : `<span class="px-3 py-1.5 text-xs font-medium text-neutral-500 bg-[#1a1a1e] border border-[#28282e] rounded-md">Locked</span>`
+            }
+          </div>
+        `;
+
+        publicGamesGrid.appendChild(article);
+      });
+    }
+
+    // Initialize the public games catalog
+    renderPublicGames();
+  </script>
 </body>
 </html>
