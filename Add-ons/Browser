@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Tab - Google Chrome</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0" />
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+        }
+        input, textarea, .selectable-text {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(128, 128, 128, 0.35);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(128, 128, 128, 0.55);
+        }
+
+        /* Active Chrome Tab Curved Bottom Connectors */
+        .chrome-tab-active::before,
+        .chrome-tab-active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+        }
+        .chrome-tab-active::before {
+            left: -10px;
+            background: radial-gradient(circle at 0 0, transparent 10px, #ffffff 10.5px);
+        }
+        .chrome-tab-active::after {
+            right: -10px;
+            background: radial-gradient(circle at 100% 0, transparent 10px, #ffffff 10.5px);
+        }
+        .dark .chrome-tab-active::before {
+            background: radial-gradient(circle at 0 0, transparent 10px, #35363a 10.5px);
+        }
+        .dark .chrome-tab-active::after {
+            background: radial-gradient(circle at 100% 0, transparent 10px, #35363a 10.5px);
+        }
+
+        /* Incognito Active Tab Overrides */
+        .incognito-mode .chrome-tab-active::before {
+            background: radial-gradient(circle at 0 0, transparent 10px, #292a2d 10.5px) !important;
+        }
+        .incognito-mode .chrome-tab-active::after {
+            background: radial-gradient(circle at 100% 0, transparent 10px, #292a2d 10.5px) !important;
+        }
+
+        @keyframes spin-once {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .animate-spin-once {
+            animation: spin-once 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="bg-[#dfe3e7] dark:bg-[#202124] text-[#1f1f1f] dark:text-[#e3e3e3] h-screen w-screen flex flex-col overflow-hidden transition-colors duration-200" id="app-body">
+
+    <!-- Main Browser Window -->
+    <div id="browser-window" class="flex flex-col w-full h-full bg-white dark:bg-[#35363a] overflow-hidden">
+
+        <!-- 1. TOP TAB STRIP -->
+        <div id="tab-strip" class="flex items-end h-[42px] bg-[#dfe3e7] dark:bg-[#202124] pt-[6px] pl-2 pr-0 select-none shrink-0 transition-colors">
+
+            <!-- Tab Search Button -->
+            <button id="tab-search-btn" title="Search tabs" class="flex items-center justify-center w-7 h-7 mb-1.5 mr-1 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-[#444746] dark:text-[#c4c7c5] transition-colors shrink-0">
+                <span class="material-symbols-outlined" style="font-size: 16px;">keyboard_arrow_down</span>
+            </button>
+
+            <!-- Scrollable Tab Strip Container (Tabs + New Tab Button stay right next to each other) -->
+            <div class="flex items-end flex-1 min-w-0 h-full overflow-x-auto no-scrollbar pr-2">
+                <!-- Dynamic Tabs Container -->
+                <div id="tabs-container" class="flex items-end h-full min-w-0"></div>
+
+                <!-- New Tab (+) Button right next to the tabs -->
+                <button id="new-tab-btn" title="New tab (Ctrl+T)" class="flex items-center justify-center w-7 h-7 mb-1.5 ml-1.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 text-[#444746] dark:text-[#c4c7c5] transition-colors shrink-0">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                </button>
+            </div>
+
+            <!-- Incognito Badge (Visible in Incognito Mode) -->
+            <div id="incognito-badge" class="hidden items-center gap-1.5 px-2.5 py-1 mb-1.5 mr-2 rounded-full bg-[#3c4043] text-white text-[11px] font-semibold shrink-0">
+                <span class="material-symbols-outlined" style="font-size: 14px;">visibility_off</span>
+                <span>Incognito</span>
+            </div>
+
+            <!-- Window Controls (Minimize, Maximize, Close) -->
+            <div class="flex items-center h-full mb-auto ml-1 shrink-0">
+                <button onclick="showToast('Window minimized')" title="Minimize" class="w-11 h-8 flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 text-[#444746] dark:text-[#c4c7c5] transition-colors">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">remove</span>
+                </button>
+                <button onclick="toggleFullScreen()" title="Maximize / Restore" class="w-11 h-8 flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 text-[#444746] dark:text-[#c4c7c5] transition-colors">
+                    <span class="material-symbols-outlined" style="font-size: 15px;">crop_square</span>
+                </button>
+                <button onclick="showToast('Close window disabled in web preview')" title="Close" class="w-11 h-8 flex items-center justify-center hover:bg-[#e81123] hover:text-white text-[#444746] dark:text-[#c4c7c5] transition-colors">
+                    <span class="material-symbols-outlined" style="font-size: 17px;">close</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. MAIN NAVIGATION & OMNIBOX TOOLBAR -->
+        <div id="main-toolbar" class="flex items-center gap-1.5 px-2.5 py-1.5 bg-white dark:bg-[#35363a] border-b border-black/5 dark:border-white/5 shrink-0 transition-colors">
+
+            <!-- Back, Forward, Reload, Home -->
+            <div class="flex items-center gap-0.5 shrink-0">
+                <button id="btn-back" title="Click to go back" disabled class="w-8 h-8 rounded-full flex items-center justify-center text-[#444746] dark:text-[#c4c7c5] hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-35 disabled:pointer-events-none transition-colors">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+                </button>
+                <button id="btn-forward" title="Click to go forward" disabled class="w-8 h-8 rounded-full flex items-center justify-center text-[#444746] dark:text-[#c4c7c5] hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-35 disabled:pointer-events-none transition-colors">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">arrow_forward</span>
+                </button>
+                <button id="btn-reload" title="Reload this page" class="w-8 h-8 rounded-full flex items-center justify-center text-[#444746] dark:text-[#c4c7c5] hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                    <span id="reload-icon" class="material-symbols-outlined" style="font-size: 18px;">refresh</span>
+                </button>
+                <button id="btn-home" title="Open the Home page" class="hidden sm:flex w-8 h-8 rounded-full items-center justify-center text-[#444746] dark:text-[#c4c7c5] hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">home</span>
+                </button>
+            </div>
+
+            <!-- Omnibox (Address / Search / Bookmarklet Bar) -->
+            <div id="omnibox-wrapper" class="flex-1 flex items-center h-[34px] rounded-full bg-[#edf2fa] dark:bg-[#202124] hover:bg-[#e3eaf6] dark:hover:bg-[#292a2d] focus-within:bg-white dark:focus-within:bg-[#202124] focus-within:ring-2 focus-within:ring-[#0b57d0] dark:focus-within:ring-[#a8c7fa] px-2 transition-all min-w-0 shadow-inner">
+                <!-- Site Info Icon -->
+                <button id="site-info-btn" title="View site information" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 text-[#444746] dark:text-[#c4c7c5] shrink-0">
+                    <span id="omnibox-leading-icon" class="material-symbols-outlined" style="font-size: 16px;">search</span>
+                </button>
+
+                <!-- Address Input -->
+                <input
+                    id="omnibox-input"
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Search Google, type a URL, or run javascript: bookmarklet"
+                    class="flex-1 bg-transparent border-none outline-none text-[13px] px-2 text-[#1f1f1f] dark:text-[#e3e3e3] placeholder-[#5f6368] dark:placeholder-[#9aa0a6] min-w-0"
+                />
+
+                <!-- Clear Input Button -->
+                <button id="omnibox-clear-btn" title="Clear" class="hidden w-6 h-6 rounded-full items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 text-[#5f6368] dark:text-[#9aa0a6] shrink-0">
+                    <span class="material-symbols-outlined" style="font-size: 15px;">close</span>
+                </button>
+
+                <!-- Bookmark Star Button -->
+                <button id="bookmark-star-btn" title="Bookmark this tab" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 text-[#444746] dark:text-[#c4c7c5] shrink-0 transition-colors">
+                    <span id="bookmark-star-icon" class="material-symbols-outlined" style="font-size: 17px;">star</span>
+                </button>
+            </div>
+
+            <!-- Right Toolbar Actions: Extensions, Theme Toggle, Profile Avatar, 3-Dot Menu -->
+            <div class="flex items-center gap-1 shrink-0">
+                <!-- Extensions Puzzle Icon -->
+                <button id="extensions-btn" title="Extensions" class="hidden sm:flex w-8 h-8 rounded-full items-center justify-center text-[#444746] dark:text-[#c4c7c5] hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">extension</span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button id="theme-toggle-btn" title="Toggle Dark / Light Mode" class="w-8 h-8 rounded-full flex items-center justify-center text-[#444746] dark:text-[#c4c7c5] hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                    <span id="theme-icon" class="material-symbols-outlined" style="font-size: 18px;">dark_mode</span>
+                </button>
+
+                <div class="h-4 w-[1px] bg-black/10 dark:bg-white/15 mx-0.5"></div>
+
+                <!-- Profile Avatar Button (Opens Account Popover / chrome://account) -->
+                <button id="profile-btn" title="JUSTICE+ Chrome Account" class="flex items-center gap-1.5 h-8 px-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                    <div id="toolbar-avatar" class="w-6 h-6 rounded-full bg-[#0b57d0] dark:bg-[#a8c7fa] text-white dark:text-[#041e49] flex items-center justify-center text-[11px] font-bold overflow-hidden shadow-sm">
+                        <span class="material-symbols-outlined" style="font-size: 15px;">person</span>
+                    </div>
+                    <span id="toolbar-profile-name" class="hidden md:inline text-xs font-medium text-[#444746] dark:text-[#c4c7c5] max-w-[95px] truncate">Sign in</span>
+                </button>
+
+                <!-- Customize and control Google Chrome (3-Dot Menu) -->
+                <button id="chrome-menu-btn" title="Customize and control Google Chrome" class="w-8 h-8 rounded-full flex items-center justify-center text-[#444746] dark:text-[#c4c7c5] hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                    <span class="material-symbols-outlined" style="font-size: 19px;">more_vert</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. BOOKMARKS BAR (Starts completely empty until user adds bookmarks or bookmarklets) -->
+        <div id="bookmarks-bar" class="flex items-center justify-between px-3 py-1 bg-white dark:bg-[#35363a] border-b border-black/10 dark:border-white/10 text-xs shrink-0 transition-colors">
+            <div id="bookmarks-list" class="flex items-center gap-1 overflow-x-auto no-scrollbar flex-1 min-w-0">
+                <!-- Populated dynamically from user bookmarks -->
+            </div>
+            <div class="flex items-center gap-1 pl-2 shrink-0">
+                <button id="add-bookmark-bar-btn" title="Add bookmark or bookmarklet" class="flex items-center gap-1 px-2 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-[#444746] dark:text-[#c4c7c5] text-[11px] font-medium transition-colors">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">add</span>
+                    <span class="hidden sm:inline">Add</span>
+                </button>
+                <button onclick="navigateCurrentTab('chrome://bookmarks')" title="Bookmarks manager" class="flex items-center gap-1 px-2 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-[#444746] dark:text-[#c4c7c5] text-[11px] font-medium transition-colors">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">folder_special</span>
+                    <span class="hidden md:inline">All Bookmarks</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. MAIN VIEWPORT & DEVTOOLS SPLIT CONTAINER -->
+        <div class="flex-1 flex flex-col min-h-0 relative overflow-hidden">
+            <!-- Active Tab Webpage Viewport -->
+            <main id="viewport" class="flex-1 relative bg-white dark:bg-[#202124] overflow-y-auto custom-scrollbar flex flex-col min-h-0">
+                <!-- Active tab view is rendered here -->
+            </main>
+
+            <!-- BUILT-IN CHROME DEVTOOLS DRAWER (Inspect / Elements / Console / Sources / Network / Application) -->
+            <section id="devtools-panel" class="hidden h-[46%] min-h-[220px] max-h-[75%] bg-[#f8f9fa] dark:bg-[#202124] border-t-2 border-[#0b57d0] dark:border-[#a8c7fa] flex flex-col shrink-0 z-30 shadow-2xl">
+                <!-- DevTools Header Tabs -->
+                <div class="flex items-center justify-between px-2 h-8 bg-[#edf2fa] dark:bg-[#292a2d] border-b border-black/10 dark:border-white/10 text-[11px] shrink-0">
+                    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                        <button id="devtools-picker-btn" onclick="activateElementPicker()" title="Select an element anywhere in the browser to inspect it" class="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 text-[#444746] dark:text-[#c4c7c5] flex items-center justify-center transition-colors">
+                            <span class="material-symbols-outlined" style="font-size: 15px;">ads_click</span>
+                        </button>
+                        <div class="h-3.5 w-[1px] bg-black/15 dark:bg-white/15 mx-0.5"></div>
+                        <button data-dt-tab="elements" onclick="switchDevToolsTab('elements')" class="dt-tab-btn px-2.5 py-1 font-semibold border-b-2 border-[#0b57d0] dark:border-[#a8c7fa] text-[#0b57d0] dark:text-[#a8c7fa]">Elements</button>
+                        <button data-dt-tab="console" onclick="switchDevToolsTab('console')" class="dt-tab-btn px-2.5 py-1 font-medium border-b-2 border-transparent text-[#5f6368] dark:text-[#9aa0a6] hover:text-[#1f1f1f] dark:hover:text-white">Console</button>
+                        <button data-dt-tab="sources" onclick="switchDevToolsTab('sources')" class="dt-tab-btn px-2.5 py-1 font-medium border-b-2 border-transparent text-[#5f6368] dark:text-[#9aa0a6] hover:text-[#1f1f1f] dark:hover:text-white">Sources</button>
+                        <button data-dt-tab="network" onclick="switchDevToolsTab('network')" class="dt-tab-btn px-2.5 py-1 font-medium border-b-2 border-transparent text-[#5f6368] dark:text-[#9aa0a6] hover:text-[#1f1f1f] dark:hover:text-white">Network</button>
+                        <button data-dt-tab="application" onclick="switchDevToolsTab('application')" class="dt-tab-btn px-2.5 py-1 font-medium border-b-2 border-transparent text-[#5f6368] dark:text-[#9aa0a6] hover:text-[#1f1f1f] dark:hover:text-white">Application</button>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="clearDevToolsConsole()" title="Clear console" class="px-2 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 text-[#5f6368] dark:text-[#9aa0a6]">Clear</button>
+                        <button onclick="closeDevTools()" title="Close DevTools" class="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 text-[#444746] dark:text-[#c4c7c5] flex items-center justify-center">
+                            <span class="material-symbols-outlined" style="font-size: 15px;">close</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- DevTools Content Body -->
+                <div id="devtools-body" class="flex-1 min-h-0 overflow-hidden flex flex-col"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- CUSTOM RIGHT-CLICK / DOUBLE-PRESS CONTEXT MENU (Works Everywhere) -->
+    <div id="chrome-context-menu" class="hidden fixed w-60 rounded-xl bg-white dark:bg-[#292a2d] shadow-2xl border border-black/10 dark:border-white/10 py-1.5 z-[60] text-[12px]">
+        <button onclick="goBack(); closeAllMenus();" class="w-full px-3.5 py-1.5 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined" style="font-size: 16px;">arrow_back</span> Back</span>
+            <span class="text-[10px] text-[#5f6368] dark:text-[#9aa0a6]">Alt+Left</span>
+        </button>
+        <button onclick="goForward(); closeAllMenus();" class="w-full px-3.5 py-1.5 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span> Forward</span>
+            <span class="text-[10px] text-[#5f6368] dark:text-[#9aa0a6]">Alt+Right</span>
+        </button>
+        <button onclick="reloadCurrentTab(); closeAllMenus();" class="w-full px-3.5 py-1.5 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined" style="font-size: 16px;">refresh</span> Reload</span>
+            <span class="text-[10px] text-[#5f6368] dark:text-[#9aa0a6]">Ctrl+R</span>
+        </button>
+        <div class="my-1 border-t border-black/10 dark:border-white/10"></div>
+        <button onclick="savePageHtml(); closeAllMenus();" class="w-full px-3.5 py-1.5 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined" style="font-size: 16px;">save</span> Save as...</span>
+            <span class="text-[10px] text-[#5f6368] dark:text-[#9aa0a6]">Ctrl+S</span>
+        </button>
+        <button onclick="window.print(); closeAllMenus();" class="w-full px-3.5 py-1.5 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined" style="font-size: 16px;">print</span> Print...</span>
+            <span class="text-[10px] text-[#5f6368] dark:text-[#9aa0a6]">Ctrl+P</span>
+        </button>
+        <button onclick="copySelectedOrUrl(); closeAllMenus();" class="w-full px-3.5 py-1.5 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined" style="font-size: 16px;">content_copy</span> Copy</span>
+            <span class="text-[10px] text-[#5f6368] dark:text-[#9aa0a6]">Ctrl+C</span>
+        </button>
+        <div class="my-1 border-t border-black/10 dark:border-white/10"></div>
+        <button onclick="viewPageSource(); closeAllMenus();" class="w-full px-3.5 py-1.5 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined" style="font-size: 16px;">description</span> View page source</span>
+            <span class="text-[10px] text-[#5f6368] dark:text-[#9aa0a6]">Ctrl+U</span>
+        </button>
+        <button onclick="inspectTargetElement(); closeAllMenus();" class="w-full px-3.5 py-1.5 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10 font-semibold text-[#0b57d0] dark:text-[#a8c7fa]">
+            <span class="flex items-center gap-2.5"><span class="material-symbols-outlined" style="font-size: 16px;">code</span> Inspect</span>
+            <span class="text-[10px] text-[#5f6368] dark:text-[#9aa0a6]">Ctrl+Shift+I</span>
+        </button>
+    </div>
+
+    <!-- POPOVER: TAB SEARCH DROPDOWN -->
+    <div id="tab-search-popover" class="hidden fixed top-11 left-3 w-80 rounded-2xl bg-white dark:bg-[#292a2d] shadow-2xl border border-black/10 dark:border-white/10 p-2.5 z-50">
+        <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-[#edf2fa] dark:bg-[#202124] mb-2">
+            <span class="material-symbols-outlined text-[#5f6368]" style="font-size: 16px;">search</span>
+            <input id="tab-search-input" type="text" placeholder="Search open tabs..." class="w-full bg-transparent outline-none text-xs text-[#1f1f1f] dark:text-[#e3e3e3]" />
+        </div>
+        <div class="text-[11px] font-semibold text-[#5f6368] dark:text-[#9aa0a6] px-2 py-1">Open tabs</div>
+        <div id="tab-search-results" class="max-h-60 overflow-y-auto custom-scrollbar space-y-0.5"></div>
+    </div>
+
+    <!-- POPOVER: PROFILE CARD -->
+    <div id="profile-popover" class="hidden fixed top-20 right-12 w-80 rounded-3xl bg-[#edf2fa] dark:bg-[#292a2d] shadow-2xl border border-black/10 dark:border-white/10 p-3 z-50">
+        <div class="rounded-2xl bg-white dark:bg-[#202124] p-4 text-center shadow-sm">
+            <div id="popover-avatar" class="w-16 h-16 mx-auto rounded-full bg-[#0b57d0] dark:bg-[#a8c7fa] text-white dark:text-[#041e49] flex items-center justify-center text-xl font-bold mb-2 overflow-hidden shadow">
+                <span class="material-symbols-outlined" style="font-size: 30px;">person</span>
+            </div>
+            <div class="flex items-center justify-center gap-1.5">
+                <h3 id="popover-name" class="font-bold text-sm text-[#1f1f1f] dark:text-white">Chrome Guest</h3>
+                <span id="popover-admin-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300">Admin</span>
+            </div>
+            <p id="popover-email" class="text-xs text-[#5f6368] dark:text-[#9aa0a6] mt-0.5">Sign in to sync bookmarks & settings</p>
+
+            <button id="popover-account-btn" onclick="openAccountPage()" class="mt-3 w-full py-2 px-4 rounded-full bg-[#0b57d0] dark:bg-[#a8c7fa] text-white dark:text-[#041e49] font-semibold text-xs hover:opacity-95 transition-opacity">
+                Sign in with JUSTICE+
+            </button>
+        </div>
+
+        <div class="mt-2 space-y-1 text-xs">
+            <button onclick="openAccountPage()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-left">
+                <span class="material-symbols-outlined text-[#444746] dark:text-[#c4c7c5]" style="font-size: 18px;">sync</span>
+                <div>
+                    <div id="popover-sync-status" class="font-medium">Sync is off</div>
+                    <div class="text-[11px] text-[#5f6368] dark:text-[#9aa0a6]">Manage your JUSTICE+ profile</div>
+                </div>
+            </button>
+            <button onclick="toggleIncognito()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-left">
+                <span class="material-symbols-outlined text-[#444746] dark:text-[#c4c7c5]" style="font-size: 18px;">visibility_off</span>
+                <span id="popover-incognito-label" class="font-medium">Open Incognito mode</span>
+            </button>
+            <button id="popover-signout-btn" onclick="handleFirebaseSignOut()" class="hidden w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-left font-medium">
+                <span class="material-symbols-outlined" style="font-size: 18px;">logout</span>
+                <span>Sign out</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- POPOVER: CHROME 3-DOT MAIN MENU -->
+    <div id="chrome-menu-popover" class="hidden fixed top-20 right-3 w-72 rounded-2xl bg-white dark:bg-[#292a2d] shadow-2xl border border-black/10 dark:border-white/10 py-1.5 z-50 text-[13px]">
+        <button onclick="createNewTab('chrome://newtab'); closeAllMenus();" class="w-full px-4 py-2 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="flex items-center gap-3"><span class="material-symbols-outlined" style="font-size: 18px;">add_box</span> New tab</span>
+            <span class="text-[11px] text-[#5f6368] dark:text-[#9aa0a6]">Ctrl+T</span>
+        </button>
+        <button onclick="toggleIncognito(); closeAllMenus();" class="w-full px-4 py-2 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="flex items-center gap-3"><span class="material-symbols-outlined" style="font-size: 18px;">visibility_off</span> New Incognito mode</span>
+            <span class="text-[11px] text-[#5f6368] dark:text-[#9aa0a6]">Ctrl+Shift+N</span>
+        </button>
+
+        <div class="my-1.5 border-t border-black/10 dark:border-white/10"></div>
+
+        <!-- Zoom Controls -->
+        <div class="px-4 py-1.5 flex items-center justify-between">
+            <span class="flex items-center gap-3"><span class="material-symbols-outlined" style="font-size: 18px;">zoom_in</span> Zoom</span>
+            <div class="flex items-center gap-1">
+                <button onclick="changeZoom(-10)" class="w-7 h-7 rounded-full hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center font-bold">-</button>
+                <span id="zoom-level-text" class="w-11 text-center text-xs font-semibold">100%</span>
+                <button onclick="changeZoom(10)" class="w-7 h-7 rounded-full hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center font-bold">+</button>
+                <button onclick="toggleFullScreen(); closeAllMenus();" title="Full screen" class="w-7 h-7 rounded-full hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center ml-1">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">fullscreen</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="my-1.5 border-t border-black/10 dark:border-white/10"></div>
+
+        <button onclick="navigateCurrentTab('chrome://history'); closeAllMenus();" class="w-full px-4 py-2 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="flex items-center gap-3"><span class="material-symbols-outlined" style="font-size: 18px;">history</span> History</span>
+            <span class="text-[11px] text-[#5f6368] dark:text-[#9aa0a6]">Ctrl+H</span>
+        </button>
+        <button onclick="navigateCurrentTab('chrome://downloads'); closeAllMenus();" class="w-full px-4 py-2 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="flex items-center gap-3"><span class="material-symbols-outlined" style="font-size: 18px;">download</span> Downloads</span>
+            <span class="text-[11px] text-[#5f6368] dark:text-[#9aa0a6]">Ctrl+J</span>
+        </button>
+        <button onclick="navigateCurrentTab('chrome://bookmarks'); closeAllMenus();" class="w-full px-4 py-2 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="flex items-center gap-3"><span class="material-symbols-outlined" style="font-size: 18px;">bookmarks</span> Bookmarks</span>
+            <span class="text-[11px] text-[#5f6368] dark:text-[#9aa0a6]">Ctrl+Shift+O</span>
+        </button>
+        <button onclick="inspectTargetElement(); closeAllMenus();" class="w-full px-4 py-2 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="flex items-center gap-3"><span class="material-symbols-outlined" style="font-size: 18px;">code</span> Developer tools</span>
+            <span class="text-[11px] text-[#5f6368] dark:text-[#9aa0a6]">Ctrl+Shift+I</span>
+        </button>
+        <button onclick="clearBrowsingData(); closeAllMenus();" class="w-full px-4 py-2 flex items-center gap-3 hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="material-symbols-outlined" style="font-size: 18px;">delete_sweep</span> Delete browsing data...
+        </button>
+
+        <div class="my-1.5 border-t border-black/10 dark:border-white/10"></div>
+
+        <button onclick="openAccountPage(); closeAllMenus();" class="w-full px-4 py-2 flex items-center gap-3 hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span> Account & Sync
+        </button>
+        <button onclick="navigateCurrentTab('chrome://settings'); closeAllMenus();" class="w-full px-4 py-2 flex items-center gap-3 hover:bg-black/5 dark:hover:bg-white/10">
+            <span class="material-symbols-outlined" style="font-size: 18px;">settings</span> Settings
+        </button>
+    </div>
+
+    <!-- MODAL: ADD / EDIT BOOKMARK OR BOOKMARKLET -->
+    <div id="bookmark-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#292a2d] border border-black/10 dark:border-white/10 p-6 shadow-2xl">
+            <h3 id="bookmark-modal-title" class="text-base font-bold mb-1">Add bookmark</h3>
+            <p class="text-xs text-[#5f6368] dark:text-[#9aa0a6] mb-4">Enter a website URL or paste a <code class="font-mono text-[#0b57d0] dark:text-[#a8c7fa]">javascript:...</code> bookmarklet.</p>
+            <form id="bookmark-form" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-[#5f6368] dark:text-[#9aa0a6] mb-1">Name</label>
+                    <input id="bookmark-name-input" type="text" required placeholder="My Bookmark or Bookmarklet" class="w-full px-3.5 py-2 text-sm rounded-xl bg-[#edf2fa] dark:bg-[#202124] outline-none focus:ring-2 focus:ring-[#0b57d0] dark:focus:ring-[#a8c7fa]" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-[#5f6368] dark:text-[#9aa0a6] mb-1">URL or JavaScript Code</label>
+                    <textarea id="bookmark-url-input" rows="3" required placeholder="https://example.com or javascript:alert('Hello!');" class="w-full px-3.5 py-2 text-xs font-mono rounded-xl bg-[#edf2fa] dark:bg-[#202124] outline-none focus:ring-2 focus:ring-[#0b57d0] dark:focus:ring-[#a8c7fa]"></textarea>
+                </div>
+                <div class="flex items-center justify-between pt-2">
+                    <button type="button" id="bookmark-remove-btn" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10">Remove</button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeBookmarkModal()" class="px-4 py-1.5 rounded-full text-xs font-semibold border border-black/15 dark:border-white/15 hover:bg-black/5 dark:hover:bg-white/10">Cancel</button>
+                        <button type="submit" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#0b57d0] dark:bg-[#a8c7fa] text-white dark:text-[#041e49]">Done</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD NEW TAB SHORTCUT -->
+    <div id="shortcut-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#292a2d] border border-black/10 dark:border-white/10 p-5 shadow-2xl">
+            <h3 class="text-base font-bold mb-4">Add shortcut</h3>
+            <form id="shortcut-form" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-[#5f6368] dark:text-[#9aa0a6] mb-1">Name</label>
+                    <input id="shortcut-name-input" type="text" required placeholder="Site name" class="w-full px-3.5 py-2 text-sm rounded-xl bg-[#edf2fa] dark:bg-[#202124] outline-none focus:ring-2 focus:ring-[#0b57d0] dark:focus:ring-[#a8c7fa]" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-[#5f6368] dark:text-[#9aa0a6] mb-1">URL</label>
+                    <input id="shortcut-url-input" type="text" required placeholder="https://example.com" class="w-full px-3.5 py-2 text-sm rounded-xl bg-[#edf2fa] dark:bg-[#202124] outline-none focus:ring-2 focus:ring-[#0b57d0] dark:focus:ring-[#a8c7fa]" />
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeShortcutModal()" class="px-4 py-1.5 rounded-full text-xs font-semibold border border-black/15 dark:border-white/15 hover:bg-black/5 dark:hover:bg-white/10">Cancel</button>
+                    <button type="submit" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#0b57d0] dark:bg-[#a8c7fa] text-white dark:text-[#041e49]">Done</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-[#1f1f1f] dark:bg-[#e3e3e3] text-white dark:text-[#1f1f1f] text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-[70]"></div>
+
+    <!-- FIREBASE & CHROME BROWSER ENGINE -->
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInWithPopup,
+            GoogleAuthProvider,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            updateProfile,
+            signOut,
+            setPersistence,
+            browserLocalPersistence
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import {
+            initializeFirestore,
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        // Firebase Configuration (justice-58f2f)
+        const firebaseConfig = {
+            apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
+            authDomain: "justice-58f2f.firebaseapp.com",
+            projectId: "justice-58f2f",
+            storageBucket: "justice-58f2f.firebasestorage.app",
+            messagingSenderId: "797966299171",
+            appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
+        };
+
+        const ADMIN_EMAILS = [
+            "bcarter9@students.wcpss.net",
+            "pointberry8@gmail.com",
+            "b633003649@gmail.com"
+        ].map(e => e.toLowerCase());
+
+        function isAdminEmail(email) {
+            return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
+        }
+
+        const appId = "justice-58f2f";
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        let db;
+        try {
+            db = initializeFirestore(app, {
+                experimentalForceLongPolling: true,
+                useFetchStreams: false
+            });
+        } catch (e) {
+            db = getFirestore(app);
+        }
+
+        setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+        // Browser Persistent State (Bookmarks & Shortcuts start empty!)
+        const STORAGE_KEY = 'justice_chrome_browser_state_v2';
+        let browserState = {
+            tabs: [],
+            activeTabId: null,
+            bookmarks: [], // Starts completely empty
+            shortcuts: [], // Starts completely empty
+            history: [],
+            downloads: [],
+            settings: {
+                darkMode: false,
+                showBookmarksBar: true,
+                showHomeButton: false,
+                searchEngine: 'google',
+                zoom: 100
+            },
+            incognito: false
+        };
+
+        let currentUser = null;
+        let currentProfile = null;
+        let authMode = 'signin';
+
+        // DevTools & Context Menu State
+        let devToolsOpen = false;
+        let activeDevToolsTab = 'elements';
+        let inspectedElement = null;
+        let lastContextTarget = null;
+        let elementPickerActive = false;
+        let consoleLogs = [
+            { type: 'info', text: 'Chrome DevTools ready. Run bookmarklets or evaluate JavaScript expressions below.' }
+        ];
+        let networkLogs = [];
+
+        // Capture console outputs into DevTools Console
+        const origLog = console.log;
+        const origWarn = console.warn;
+        const origError = console.error;
+        console.log = (...args) => {
+            origLog(...args);
+            pushConsoleLog('log', args.map(formatConsoleArg).join(' '));
+        };
+        console.warn = (...args) => {
+            origWarn(...args);
+            pushConsoleLog('warn', args.map(formatConsoleArg).join(' '));
+        };
+        console.error = (...args) => {
+            origError(...args);
+            pushConsoleLog('error', args.map(formatConsoleArg).join(' '));
+        };
+
+        function formatConsoleArg(arg) {
+            if (typeof arg === 'string') return arg;
+            try { return JSON.stringify(arg); } catch (e) { return String(arg); }
+        }
+
+        function pushConsoleLog(type, text) {
+            consoleLogs.push({ type, text, time: new Date().toLocaleTimeString() });
+            if (consoleLogs.length > 100) consoleLogs.shift();
+            if (devToolsOpen && activeDevToolsTab === 'console') {
+                renderDevToolsContent();
+            }
+        }
+
+        // Load Local State
+        function loadLocalState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    browserState.bookmarks = Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [];
+                    browserState.shortcuts = Array.isArray(parsed.shortcuts) ? parsed.shortcuts : [];
+                    browserState.history = Array.isArray(parsed.history) ? parsed.history : [];
+                    browserState.downloads = Array.isArray(parsed.downloads) ? parsed.downloads : [];
+                    if (parsed.settings) {
+                        browserState.settings = { ...browserState.settings, ...parsed.settings };
+                    }
+                }
+            } catch (e) {}
+        }
+
+        async function saveBrowserState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    bookmarks: browserState.bookmarks,
+                    shortcuts: browserState.shortcuts,
+                    history: browserState.history.slice(0, 100),
+                    downloads: browserState.downloads.slice(0, 50),
+                    settings: browserState.settings
+                }));
+            } catch (e) {}
+
+            // Sync with Firestore if signed in
+            if (currentUser && !browserState.incognito) {
+                try {
+                    await setDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "browser", "sync"), {
+                        bookmarks: browserState.bookmarks,
+                        shortcuts: browserState.shortcuts,
+                        settings: browserState.settings,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                } catch (e) {}
+            }
+        }
+
+        async function loadCloudBrowserSync(uid) {
+            try {
+                const snap = await getDoc(doc(db, "artifacts", appId, "users", uid, "browser", "sync"));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (Array.isArray(data.bookmarks)) browserState.bookmarks = data.bookmarks;
+                    if (Array.isArray(data.shortcuts)) browserState.shortcuts = data.shortcuts;
+                    if (data.settings) browserState.settings = { ...browserState.settings, ...data.settings };
+                    applySettingsToUI();
+                    renderBookmarksBar();
+                    renderActiveViewport();
+                }
+            } catch (e) {}
+        }
+
+        // DOM References
+        const tabsContainer = document.getElementById('tabs-container');
+        const omniboxInput = document.getElementById('omnibox-input');
+        const omniboxClearBtn = document.getElementById('omnibox-clear-btn');
+        const omniboxLeadingIcon = document.getElementById('omnibox-leading-icon');
+        const bookmarkStarIcon = document.getElementById('bookmark-star-icon');
+        const btnBack = document.getElementById('btn-back');
+        const btnForward = document.getElementById('btn-forward');
+        const viewport = document.getElementById('viewport');
+        const bookmarksList = document.getElementById('bookmarks-list');
+
+        // Helper: Escape HTML
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Execute Bookmarklet (javascript:...) safely on the active page
+        window.runBookmarklet = function(codeStr) {
+            let scriptBody = String(codeStr || '').trim();
+            if (scriptBody.toLowerCase().startsWith('javascript:')) {
+                scriptBody = scriptBody.slice(11);
+            }
+            try {
+                scriptBody = decodeURIComponent(scriptBody);
+            } catch (e) {}
+
+            pushConsoleLog('info', `Executing bookmarklet (${scriptBody.length} chars)`);
+            try {
+                const fn = new Function(scriptBody);
+                const result = fn.call(window);
+                if (result !== undefined) {
+                    pushConsoleLog('log', `Bookmarklet returned: ${formatConsoleArg(result)}`);
+                }
+                showToast('Bookmarklet executed');
+            } catch (err) {
+                console.error('Bookmarklet Error:', err.message);
+                showToast('Bookmarklet error: ' + err.message);
+            }
+        };
+
+        // Tab Helpers
+        function getActiveTab() {
+            return browserState.tabs.find(t => t.id === browserState.activeTabId) || browserState.tabs[0];
+        }
+
+        function getPageMeta(url) {
+            if (!url || url === 'chrome://newtab') {
+                return { title: browserState.incognito ? 'New Incognito Tab' : 'New Tab', icon: 'public', isInternal: true };
+            }
+            if (url === 'chrome://account') return { title: 'JUSTICE+ Account', icon: 'account_circle', isInternal: true };
+            if (url === 'chrome://settings') return { title: 'Settings', icon: 'settings', isInternal: true };
+            if (url === 'chrome://bookmarks') return { title: 'Bookmarks', icon: 'bookmarks', isInternal: true };
+            if (url === 'chrome://history') return { title: 'History', icon: 'history', isInternal: true };
+            if (url === 'chrome://downloads') return { title: 'Downloads', icon: 'download', isInternal: true };
+
+            try {
+                const u = new URL(url);
+                const host = u.hostname.replace(/^www\./, '');
+                const label = host.split('.')[0];
+                return {
+                    title: label.charAt(0).toUpperCase() + label.slice(1) + ' - ' + host,
+                    icon: u.protocol === 'https:' ? 'lock' : 'public',
+                    isInternal: false
+                };
+            } catch (e) {
+                return { title: url, icon: 'search', isInternal: false };
+            }
+        }
+
+        function normalizeUrlInput(raw) {
+            const trimmed = raw.trim();
+            if (!trimmed) return 'chrome://newtab';
+            if (trimmed.toLowerCase().startsWith('javascript:')) return trimmed;
+            if (trimmed.startsWith('chrome://')) return trimmed.toLowerCase();
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            if (!trimmed.includes(' ') && trimmed.includes('.') && !trimmed.startsWith('.')) {
+                return 'https://' + trimmed;
+            }
+            const q = encodeURIComponent(trimmed);
+            const engines = {
+                google: `https://www.google.com/search?igu=1&q=${q}`,
+                bing: `https://www.bing.com/search?q=${q}`,
+                duckduckgo: `https://duckduckgo.com/?q=${q}`
+            };
+            return engines[browserState.settings.searchEngine] || engines.google;
+        }
+
+        // Create, Switch, Close Tabs
+        window.createNewTab = function(initialUrl = 'chrome://newtab', switchTo = true) {
+            const id = 'tab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const meta = getPageMeta(initialUrl);
+            const newTab = {
+                id,
+                url: initialUrl,
+                title: meta.title,
+                icon: meta.icon,
+                history: [initialUrl],
+                historyIndex: 0
+            };
+            browserState.tabs.push(newTab);
+            if (switchTo) {
+                browserState.activeTabId = id;
+            }
+            renderTabs();
+            updateToolbarUI();
+            renderActiveViewport();
+            return newTab;
+        };
+
+        window.switchTab = function(id) {
+            if (!browserState.tabs.some(t => t.id === id)) return;
+            browserState.activeTabId = id;
+            renderTabs();
+            updateToolbarUI();
+            renderActiveViewport();
+        };
+
+        window.closeTab = function(id, e) {
+            if (e) e.stopPropagation();
+            const idx = browserState.tabs.findIndex(t => t.id === id);
+            if (idx === -1) return;
+            browserState.tabs.splice(idx, 1);
+
+            if (browserState.tabs.length === 0) {
+                createNewTab('chrome://newtab', true);
+                return;
+            }
+            if (browserState.activeTabId === id) {
+                const nextTab = browserState.tabs[Math.min(idx, browserState.tabs.length - 1)];
+                browserState.activeTabId = nextTab.id;
+            }
+            renderTabs();
+            updateToolbarUI();
+            renderActiveViewport();
+        };
+
+        window.navigateCurrentTab = function(rawInput) {
+            const trimmed = String(rawInput || '').trim();
+            if (trimmed.toLowerCase().startsWith('javascript:')) {
+                runBookmarklet(trimmed);
+                updateToolbarUI();
+                return;
+            }
+
+            const tab = getActiveTab();
+            if (!tab) return;
+            const targetUrl = normalizeUrlInput(trimmed);
+            const meta = getPageMeta(targetUrl);
+
+            tab.history = tab.history.slice(0, tab.historyIndex + 1);
+            if (tab.history[tab.history.length - 1] !== targetUrl) {
+                tab.history.push(targetUrl);
+                tab.historyIndex = tab.history.length - 1;
+            }
+            tab.url = targetUrl;
+            tab.title = meta.title;
+            tab.icon = meta.icon;
+
+            networkLogs.unshift({
+                url: targetUrl,
+                method: 'GET',
+                status: '200 OK',
+                type: meta.isInternal ? 'internal' : 'document',
+                time: new Date().toLocaleTimeString()
+            });
+            if (networkLogs.length > 50) networkLogs.pop();
+
+            if (!browserState.incognito && targetUrl !== 'chrome://newtab') {
+                browserState.history.unshift({
+                    id: 'hist_' + Date.now(),
+                    title: meta.title,
+                    url: targetUrl,
+                    visitedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                });
+                saveBrowserState();
+            }
+
+            renderTabs();
+            updateToolbarUI();
+            renderActiveViewport();
+        };
+
+        window.goBack = function() {
+            const tab = getActiveTab();
+            if (!tab || tab.historyIndex <= 0) return;
+            tab.historyIndex--;
+            tab.url = tab.history[tab.historyIndex];
+            const meta = getPageMeta(tab.url);
+            tab.title = meta.title;
+            tab.icon = meta.icon;
+            renderTabs();
+            updateToolbarUI();
+            renderActiveViewport();
+        };
+
+        window.goForward = function() {
+            const tab = getActiveTab();
+            if (!tab || tab.historyIndex >= tab.history.length - 1) return;
+            tab.historyIndex++;
+            tab.url = tab.history[tab.historyIndex];
+            const meta = getPageMeta(tab.url);
+            tab.title = meta.title;
+            tab.icon = meta.icon;
+            renderTabs();
+            updateToolbarUI();
+            renderActiveViewport();
+        };
+
+        window.reloadCurrentTab = function() {
+            const icon = document.getElementById('reload-icon');
+            icon.classList.remove('animate-spin-once');
+            void icon.offsetWidth;
+            icon.classList.add('animate-spin-once');
+            renderActiveViewport();
+        };
+
+        // Render Tab Strip
+        function renderTabs() {
+            tabsContainer.innerHTML = '';
+            browserState.tabs.forEach((tab, index) => {
+                const isActive = tab.id === browserState.activeTabId;
+                const tabEl = document.createElement('div');
+                tabEl.className = isActive
+                    ? `chrome-tab-active relative flex items-center gap-2 h-[34px] min-w-[110px] max-w-[230px] flex-1 px-3 rounded-t-[10px] ${browserState.incognito ? 'bg-[#292a2d] text-white' : 'bg-white dark:bg-[#35363a] text-[#1f1f1f] dark:text-[#e3e3e3]'} text-xs font-medium cursor-pointer z-10 transition-colors`
+                    : `group relative flex items-center gap-2 h-[30px] mb-[4px] min-w-[90px] max-w-[210px] flex-1 px-3 rounded-[8px] hover:bg-black/5 dark:hover:bg-white/10 text-[#444746] dark:text-[#c4c7c5] text-xs cursor-pointer transition-colors`;
+
+                tabEl.onclick = () => switchTab(tab.id);
+                tabEl.onauxclick = (e) => { if (e.button === 1) closeTab(tab.id, e); };
+
+                tabEl.innerHTML = `
+                    <span class="material-symbols-outlined shrink-0 ${isActive ? 'text-[#0b57d0] dark:text-[#a8c7fa]' : 'opacity-75'}" style="font-size: 15px;">${escapeHtml(tab.icon)}</span>
+                    <span class="truncate flex-1">${escapeHtml(tab.title)}</span>
+                    <button onclick="closeTab('${tab.id}', event)" title="Close tab" class="w-4 h-4 rounded-full flex items-center justify-center hover:bg-black/15 dark:hover:bg-white/20 opacity-80 hover:opacity-100 shrink-0">
+                        <span class="material-symbols-outlined" style="font-size: 13px;">close</span>
+                    </button>
+                `;
+                tabsContainer.appendChild(tabEl);
+
+                // Divider between inactive tabs
+                if (!isActive && index < browserState.tabs.length - 1 && browserState.tabs[index + 1].id !== browserState.activeTabId) {
+                    const divider = document.createElement('div');
+                    divider.className = 'w-[1px] h-4 mb-2.5 bg-black/15 dark:bg-white/15 shrink-0';
+                    tabsContainer.appendChild(divider);
+                }
+            });
+            document.title = `${getActiveTab()?.title || 'New Tab'} - Google Chrome`;
+        }
+
+        // Update Toolbar & Omnibox
+        function updateToolbarUI() {
+            const tab = getActiveTab();
+            if (!tab) return;
+
+            btnBack.disabled = tab.historyIndex <= 0;
+            btnForward.disabled = tab.historyIndex >= tab.history.length - 1;
+
+            const isNewTab = tab.url === 'chrome://newtab';
+            if (document.activeElement !== omniboxInput) {
+                omniboxInput.value = isNewTab ? '' : tab.url;
+            }
+            omniboxClearBtn.classList.toggle('hidden', !omniboxInput.value);
+            omniboxClearBtn.classList.toggle('flex', Boolean(omniboxInput.value));
+
+            if (isNewTab) {
+                omniboxLeadingIcon.textContent = 'search';
+            } else if (tab.url.startsWith('chrome://')) {
+                omniboxLeadingIcon.textContent = 'tune';
+            } else if (tab.url.startsWith('https://')) {
+                omniboxLeadingIcon.textContent = 'lock';
+            } else {
+                omniboxLeadingIcon.textContent = 'public';
+            }
+
+            const isBookmarked = browserState.bookmarks.some(b => b.url === tab.url);
+            bookmarkStarIcon.textContent = isBookmarked ? 'star' : 'star_border';
+            bookmarkStarIcon.classList.toggle('text-[#0b57d0]', isBookmarked);
+            bookmarkStarIcon.classList.toggle('dark:text-[#a8c7fa]', isBookmarked);
+        }
+
+        // Render Bookmarks Bar (Empty initially until user adds bookmarks or bookmarklets)
+        function renderBookmarksBar() {
+            const bar = document.getElementById('bookmarks-bar');
+            bar.classList.toggle('hidden', !browserState.settings.showBookmarksBar);
+            bar.classList.toggle('flex', browserState.settings.showBookmarksBar);
+
+            bookmarksList.innerHTML = '';
+            if (browserState.bookmarks.length === 0) {
+                bookmarksList.innerHTML = `<span class="text-[11px] text-[#5f6368] dark:text-[#9aa0a6] italic px-1">No bookmarks yet — click ☆ in the address bar or "+ Add" to save sites & bookmarklets</span>`;
+                return;
+            }
+
+            browserState.bookmarks.forEach(bm => {
+                const isBookmarklet = bm.url.trim().toLowerCase().startsWith('javascript:');
+                const btn = document.createElement('button');
+                btn.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-[#444746] dark:text-[#c4c7c5] max-w-[180px] shrink-0 transition-colors';
+                btn.title = `${bm.title}\n${bm.url}`;
+                btn.onclick = () => {
+                    if (isBookmarklet) {
+                        runBookmarklet(bm.url);
+                    } else {
+                        navigateCurrentTab(bm.url);
+                    }
+                };
+                btn.innerHTML = `
+                    <span class="material-symbols-outlined ${isBookmarklet ? 'text-amber-500' : 'text-[#0b57d0] dark:text-[#a8c7fa]'}" style="font-size: 14px;">${isBookmarklet ? 'bolt' : 'public'}</span>
+                    <span class="truncate font-medium">${escapeHtml(bm.title)}</span>
+                `;
+                bookmarksList.appendChild(btn);
+            });
+        }
+
+        // Render Active Tab Viewport
+        function renderActiveViewport() {
+            const tab = getActiveTab();
+            if (!tab) return;
+            viewport.style.zoom = `${browserState.settings.zoom}%`;
+
+            if (tab.url === 'chrome://newtab') {
+                renderNewTabPage();
+            } else if (tab.url === 'chrome://account') {
+                renderAccountPage();
+            } else if (tab.url === 'chrome://settings') {
+                renderSettingsPage();
+            } else if (tab.url === 'chrome://bookmarks') {
+                renderBookmarksManagerPage();
+            } else if (tab.url === 'chrome://history') {
+                renderHistoryPage();
+            } else if (tab.url === 'chrome://downloads') {
+                renderDownloadsPage();
+            } else {
+                renderExternalWebView(tab);
+            }
+
+            if (devToolsOpen) {
+                inspectedElement = viewport.firstElementChild || viewport;
+                renderDevToolsContent();
+            }
+        }
+
+        // 1. NEW TAB PAGE
+        function renderNewTabPage() {
+            if (browserState.incognito) {
+                viewport.innerHTML = `
+                    <div class="flex-1 flex flex-col items-center justify-center px-6 py-12 bg-[#202124] text-[#e8eaed] text-center">
+                        <div class="w-16 h-16 rounded-full bg-[#3c4043] flex items-center justify-center mb-5">
+                            <span class="material-symbols-outlined" style="font-size: 34px;">visibility_off</span>
+                        </div>
+                        <h1 class="text-2xl font-bold mb-2">You've gone Incognito</h1>
+                        <p class="max-w-lg text-xs sm:text-sm text-[#9aa0a6] leading-relaxed mb-6">
+                            Now you can browse privately, and other people who use this device won't see your activity. Chrome won't save your browsing history, cookies, or site data.
+                        </p>
+                        <div class="w-full max-w-xl flex items-center h-11 rounded-full bg-[#303134] px-4 shadow-lg border border-white/10">
+                            <span class="material-symbols-outlined text-[#9aa0a6] mr-3" style="font-size: 18px;">search</span>
+                            <input id="ntp-search-input" type="text" placeholder="Search Google or type a URL" class="flex-1 bg-transparent outline-none text-sm text-white placeholder-[#9aa0a6]" />
+                        </div>
+                    </div>
+                `;
+            } else {
+                const shortcutsHtml = browserState.shortcuts.map(sc => `
+                    <div class="group relative flex flex-col items-center w-24 p-2 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer transition-colors" onclick="navigateCurrentTab('${escapeHtml(sc.url)}')">
+                        <button onclick="removeShortcut('${sc.id}', event)" title="Remove shortcut" class="hidden group-hover:flex absolute top-1 right-1 w-5 h-5 rounded-full bg-black/15 dark:bg-white/20 items-center justify-center text-[11px]">✕</button>
+                        <div class="w-12 h-12 rounded-full bg-[#edf2fa] dark:bg-[#292a2d] flex items-center justify-center text-base font-bold text-[#0b57d0] dark:text-[#a8c7fa] mb-2 shadow-xs">
+                            ${escapeHtml(sc.title.slice(0, 1).toUpperCase())}
+                        </div>
+                        <span class="text-xs font-medium truncate w-full text-center">${escapeHtml(sc.title)}</span>
+                    </div>
+                `).join('');
+
+                viewport.innerHTML = `
+                    <div class="flex-1 flex flex-col items-center justify-center px-4 py-10 relative">
+                        <!-- Top Right Quick Links -->
+                        <div class="absolute top-4 right-5 flex items-center gap-3 text-xs">
+                            <button onclick="navigateCurrentTab('https://mail.google.com')" class="hover:underline">Gmail</button>
+                            <button onclick="navigateCurrentTab('https://images.google.com')" class="hover:underline">Images</button>
+                            <button onclick="openAccountPage()" class="px-3 py-1.5 rounded-full bg-[#edf2fa] dark:bg-[#292a2d] font-semibold text-[#0b57d0] dark:text-[#a8c7fa] hover:opacity-90">
+                                ${currentProfile ? escapeHtml(currentProfile.displayName) : 'JUSTICE+ Account'}
+                            </button>
+                        </div>
+
+                        <!-- Google Wordmark -->
+                        <div class="text-5xl sm:text-7xl font-bold tracking-tight mb-7 select-none">
+                            <span class="text-[#4285F4]">G</span><span class="text-[#EA4335]">o</span><span class="text-[#FBBC05]">o</span><span class="text-[#4285F4]">g</span><span class="text-[#34A853]">l</span><span class="text-[#EA4335]">e</span>
+                        </div>
+
+                        <!-- NTP Search Pill -->
+                        <div class="w-full max-w-xl flex items-center h-12 rounded-full bg-white dark:bg-[#303134] border border-black/10 dark:border-white/10 shadow-md hover:shadow-lg px-4 transition-shadow mb-7">
+                            <span class="material-symbols-outlined text-[#5f6368] dark:text-[#9aa0a6] mr-3" style="font-size: 20px;">search</span>
+                            <input id="ntp-search-input" type="text" placeholder="Search Google or type a URL" class="flex-1 bg-transparent outline-none text-sm text-[#1f1f1f] dark:text-[#e3e3e3]" />
+                            <button onclick="openBookmarkModal()" title="Add bookmarklet or site" class="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-[#0b57d0] dark:text-[#a8c7fa]">
+                                <span class="material-symbols-outlined" style="font-size: 19px;">bookmark_add</span>
+                            </button>
+                        </div>
+
+                        <!-- User Shortcuts Grid (Starts empty with Add shortcut button) -->
+                        <div class="flex flex-wrap items-center justify-center gap-2 max-w-lg">
+                            ${shortcutsHtml}
+                            <button onclick="openShortcutModal()" class="flex flex-col items-center w-24 p-2 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                                <div class="w-12 h-12 rounded-full bg-[#edf2fa] dark:bg-[#292a2d] flex items-center justify-center text-[#0b57d0] dark:text-[#a8c7fa] mb-2">
+                                    <span class="material-symbols-outlined" style="font-size: 22px;">add</span>
+                                </div>
+                                <span class="text-xs font-medium">Add shortcut</span>
+                            </button>
+                        </div>
+
+                        <!-- Bottom Right Customize Chrome Button -->
+                        <button onclick="navigateCurrentTab('chrome://settings')" class="fixed bottom-4 right-4 flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#edf2fa] dark:bg-[#292a2d] text-[#0b57d0] dark:text-[#a8c7fa] text-xs font-semibold shadow-md hover:shadow-lg transition-all">
+                            <span class="material-symbols-outlined" style="font-size: 16px;">edit</span>
+                            <span>Customize Chrome</span>
+                        </button>
+                    </div>
+                `;
+            }
+
+            const ntpInput = document.getElementById('ntp-search-input');
+            if (ntpInput) {
+                ntpInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && ntpInput.value.trim()) {
+                        navigateCurrentTab(ntpInput.value.trim());
+                    }
+                });
+            }
+        }
+
+        // 2. EXTERNAL WEB PAGE VIEWPORT (With Inspect Shield support)
+        function renderExternalWebView(tab) {
+            viewport.innerHTML = `
+                <div class="flex-1 flex flex-col w-full h-full min-h-0">
+                    <div id="iframe-banner" class="flex items-center justify-between px-4 py-1.5 bg-[#edf2fa] dark:bg-[#292a2d] border-b border-black/10 dark:border-white/10 text-[11px] text-[#444746] dark:text-[#c4c7c5] shrink-0">
+                        <span class="truncate">Viewing <strong>${escapeHtml(tab.url)}</strong> — Some websites block embedding in iframes.</span>
+                        <div class="flex items-center gap-2 shrink-0 ml-2">
+                            <button onclick="inspectTargetElement()" class="px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 font-semibold flex items-center gap-1">
+                                <span class="material-symbols-outlined" style="font-size: 13px;">code</span> Inspect
+                            </button>
+                            <a href="${escapeHtml(tab.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-[#0b57d0] dark:bg-[#a8c7fa] text-white dark:text-[#041e49] font-semibold hover:opacity-90">
+                                Open Externally ↗
+                            </a>
+                            <button onclick="document.getElementById('iframe-banner').remove()" class="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10">
+                                <span class="material-symbols-outlined" style="font-size: 14px;">close</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="iframe-wrapper" class="relative w-full flex-1 flex min-h-0">
+                        <iframe id="web-frame" src="${escapeHtml(tab.url)}" class="w-full flex-1 border-0 bg-white" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+                        <div id="iframe-picker-shield" class="${elementPickerActive ? '' : 'hidden'} absolute inset-0 z-20 cursor-crosshair bg-[#0b57d0]/10 border-2 border-dashed border-[#0b57d0] dark:border-[#a8c7fa] flex items-center justify-center">
+                            <span class="px-3 py-1.5 rounded-full bg-[#1f1f1f] text-white text-xs font-medium shadow-lg">Click to inspect this embedded page frame</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 3. JUSTICE+ FIREBASE ACCOUNT PAGE (chrome://account)
+        function renderAccountPage() {
+            if (currentUser && currentProfile) {
+                viewport.innerHTML = `
+                    <div class="max-w-lg mx-auto w-full py-12 px-4">
+                        <div class="rounded-3xl bg-[#f8f9fa] dark:bg-[#292a2d] border border-black/10 dark:border-white/10 p-6 sm:p-8 shadow-sm space-y-5">
+                            <div class="flex items-center gap-4">
+                                <div class="w-16 h-16 rounded-2xl bg-[#0b57d0] dark:bg-[#a8c7fa] text-white dark:text-[#041e49] flex items-center justify-center text-xl font-bold overflow-hidden shrink-0">
+                                    ${currentProfile.photoURL
+                                        ? `<img src="${escapeHtml(currentProfile.photoURL)}" class="w-full h-full object-cover" alt="Avatar" />`
+                                        : escapeHtml((currentProfile.displayName || 'U').slice(0, 2).toUpperCase())}
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h2 class="text-xl font-bold truncate">${escapeHtml(currentProfile.displayName)}</h2>
+                                        ${currentProfile.isAdmin ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300">★ Admin</span>` : ''}
+                                    </div>
+                                    <p class="text-xs text-[#5f6368] dark:text-[#9aa0a6] truncate">${escapeHtml(currentProfile.email)}</p>
+                                    <p class="text-xs text-[#0b57d0] dark:text-[#a8c7fa] mt-1">${escapeHtml(currentProfile.bio || 'JUSTICE+ Chrome Sync Active')}</p>
+                                </div>
+                            </div>
+
+                            <form id="profile-update-form" class="space-y-3 pt-2 border-t border-black/10 dark:border-white/10">
+                                <div>
+                                    <label class="block text-xs font-medium text-[#5f6368] dark:text-[#9aa0a6] mb-1">Display Name</label>
+                                    <input id="acct-name-input" type="text" value="${escapeHtml(currentProfile.displayName)}" required class="w-full px-3.5 py-2 text-sm rounded-xl bg-white dark:bg-[#202124] border border-black/10 dark:border-white/10 outline-none focus:ring-2 focus:ring-[#0b57d0]" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-[#5f6368] dark:text-[#9aa0a6] mb-1">Status / Bio</label>
+                                    <input id="acct-bio-input" type="text" value="${escapeHtml(currentProfile.bio || '')}" placeholder="Browsing on Chrome" class="w-full px-3.5 py-2 text-sm rounded-xl bg-white dark:bg-[#202124] border border-black/10 dark:border-white/10 outline-none focus:ring-2 focus:ring-[#0b57d0]" />
+                                </div>
+                                <div class="flex items-center gap-2 pt-2">
+                                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-full bg-[#0b57d0] dark:bg-[#a8c7fa] text-white dark:text-[#041e49] font-semibold text-xs hover:opacity-95">Save Profile</button>
+                                    <button type="button" onclick="handleFirebaseSignOut()" class="py-2.5 px-4 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold text-xs hover:bg-rose-500/25">Sign Out</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('profile-update-form').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const newName = document.getElementById('acct-name-input').value.trim() || 'User';
+                    const newBio = document.getElementById('acct-bio-input').value.trim();
+                    try {
+                        await updateProfile(currentUser, { displayName: newName }).catch(() => {});
+                        currentProfile.displayName = newName;
+                        currentProfile.bio = newBio;
+                        await setDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "profile", "main"), {
+                            displayName: newName,
+                            bio: newBio,
+                            updatedAt: serverTimestamp()
+                        }, { merge: true });
+                        updateAccountUI();
+                        renderAccountPage();
+                        showToast('Profile saved & synced');
+                    } catch (err) {
+                        showToast('Could not update profile');
+                    }
+                });
+                return;
+            }
+
+            // Sign In / Create Account Form
+            const isSignUp = authMode === 'signup';
+            viewport.innerHTML = `
+                <div class="max-w-md mx-auto w-full py-10 px-4">
+                    <div class="rounded-3xl bg-[#f8f9fa] dark:bg-[#292a2d] border border-black/10 dark:border-white/10 p-6 sm:p-8 shadow-sm space-y-5">
+                        <div class="text-center space-y-1">
+                            <span class="inline-block px-3 py-1 rounded-full bg-[#0b57d0]/10 dark:bg-[#a8c7fa]/15 text-[#0b57d0] dark:text-[#a8c7fa] text-[11px] font-bold uppercase tracking-wider">JUSTICE+ ID</span>
+                            <h1 class="text-2xl font-bold">${isSignUp ? 'Create your Chrome Account' : 'Sign in to Chrome'}</h1>
+                            <p class="text-xs text-[#5f6368] dark:text-[#9aa0a6]">Sync your bookmarks, bookmarklets, and settings across sessions.</p>
+                        </div>
+
+                        <button id="acct-google-btn" type="button" class="w-full py-2.5 px-4 rounded-full bg-white dark:bg-[#202124] border border-black/15 dark:border-white/15 hover:bg-black/5 dark:hover:bg-white/5 font-semibold text-xs flex items-center justify-center gap-2.5 transition-colors">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24">
+                                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                            </svg>
+                            <span>Continue with Google</span>
+                        </button>
+
+                        <div class="relative flex items-center">
+                            <div class="flex-grow border-t border-black/10 dark:border-white/10"></div>
+                            <span class="mx-3 text-[11px] text-[#5f6368] dark:text-[#9aa0a6]">or with email</span>
+                            <div class="flex-grow border-t border-black/10 dark:border-white/10"></div>
+                        </div>
+
+                        <form id="acct-email-form" class="space-y-3">
+                            ${isSignUp ? `
+                            <div>
+                                <label class="block text-xs font-medium text-[#5f6368] dark:text-[#9aa0a6] mb-1">Display Name</label>
+                                <input id="acct-signup-name" type="text" required placeholder="Your name" class="w-full px-3.5 py-2 text-sm rounded-xl bg-white dark:bg-[#202124] border border-black/10 dark:border-white/10 outline-none focus:ring-2 focus:ring-[#0b57d0]" />
+                            </div>` : ''}
+                            <div>
+                                <label class="block text-xs font-medium text-[#5f6368] dark:text-[#9aa0a6] mb-1">Email</label>
+                                <input id="acct-email-input" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2 text-sm rounded-xl bg-white dark:bg-[#202124] border border-black/10 dark:border-white/10 outline-none focus:ring-2 focus:ring-[#0b57d0]" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-[#5f6368] dark:text-[#9aa0a6] mb-1">Password</label>
+                                <input id="acct-pass-input" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2 text-sm rounded-xl bg-white dark:bg-[#202124] border border-black/10 dark:border-white/10 outline-none focus:ring-2 focus:ring-[#0b57d0]" />
+                            </div>
+                            <p id="acct-err-box" class="hidden text-xs text-rose-600 dark:text-rose-400 bg-rose-500/10 rounded-xl px-3 py-2"></p>
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-full bg-[#0b57d0] dark:bg-[#a8c7fa] text-white dark:text-[#041e49] font-semibold text-xs hover:opacity-95">
+                                ${isSignUp ? 'Create Account' : 'Sign In'}
+                            </button>
+                        </form>
+
+                        <div class="text-center">
+                            <button id="acct-toggle-mode" type="button" class="text-xs text-[#0b57d0] dark:text-[#a8c7fa] font-medium hover:underline">
+                                ${isSignUp ? 'Already have an account? Sign in' : "Don't have an account? Create account"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('acct-toggle-mode').onclick = () => {
+                authMode = authMode === 'signin' ? 'signup' : 'signin';
+                renderAccountPage();
+            };
+
+            document.getElementById('acct-google-btn').onclick = async () => {
+                try {
+                    const provider = new GoogleAuthProvider();
+                    await signInWithPopup(auth, provider);
+                } catch (err) {
+                    const box = document.getElementById('acct-err-box');
+                    box.textContent = err.message || 'Google sign-in failed';
+                    box.classList.remove('hidden');
+                }
+            };
+
+            document.getElementById('acct-email-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('acct-email-input').value.trim();
+                const pass = document.getElementById('acct-pass-input').value;
+                const box = document.getElementById('acct-err-box');
+                box.classList.add('hidden');
+
+                try {
+                    if (authMode === 'signup') {
+                        const name = document.getElementById('acct-signup-name').value.trim() || email.split('@')[0];
+                        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                        await updateProfile(cred.user, { displayName: name }).catch(() => {});
+                    } else {
+                        await signInWithEmailAndPassword(auth, email, pass);
+                    }
+                } catch (err) {
+                    box.textContent = err.message || 'Authentication failed';
+                    box.classList.remove('hidden');
+                }
+            };
+        }
+
+        // 4. INTERNAL PAGES: SETTINGS, BOOKMARKS, HISTORY, DOWNLOADS
+        function renderSettingsPage() {
+            viewport.innerHTML = `
+                <div class="max-w-2xl mx-auto w-full py-8 px-4 space-y-6">
+                    <h1 class="text-2xl font-bold flex items-center gap-2.5"><span class="material-symbols-outlined">settings</span> Settings</h1>
+
+                    <div class="rounded-2xl bg-[#f8f9fa] dark:bg-[#292a2d] border border-black/10 dark:border-white/10 divide-y divide-black/10 dark:divide-white/10">
+                        <div class="p-4 flex items-center justify-between">
+                            <div>
+                                <div class="text-sm font-semibold">Appearance Mode</div>
+                                <div class="text-xs text-[#5f6368] dark:text-[#9aa0a6]">Switch between Light and Dark Chrome themes</div>
+                            </div>
+                            <button onclick="toggleDarkMode()" class="px-4 py-1.5 rounded-full bg-[#0b57d0] dark:bg-[#a8c7fa] text-white dark:text-[#041e49] text-xs font-semibold">
+                                ${browserState.settings.darkMode ? 'Dark Mode' : 'Light Mode'}
+                            </button>
+                        </div>
+
+                        <div class="p-4 flex items-center justify-between">
+                            <div>
+                                <div class="text-sm font-semibold">Show bookmarks bar</div>
+                                <div class="text-xs text-[#5f6368] dark:text-[#9aa0a6]">Display saved sites & bookmarklets below the address bar</div>
+                            </div>
+                            <input type="checkbox" ${browserState.settings.showBookmarksBar ? 'checked' : ''} onchange="toggleSetting('showBookmarksBar', this.checked)" class="w-4 h-4 accent-[#0b57d0]" />
+                        </div>
+
+                        <div class="p-4 flex items-center justify-between">
+                            <div>
+                                <div class="text-sm font-semibold">Show home button</div>
+                                <div class="text-xs text-[#5f6368] dark:text-[#9aa0a6]">Display the Home icon next to the reload button</div>
+                            </div>
+                            <input type="checkbox" ${browserState.settings.showHomeButton ? 'checked' : ''} onchange="toggleSetting('showHomeButton', this.checked)" class="w-4 h-4 accent-[#0b57d0]" />
+                        </div>
+
+                        <div class="p-4 flex items-center justify-between">
+                            <div>
+                                <div class="text-sm font-semibold">Search engine used in the address bar</div>
+                                <div class="text-xs text-[#5f6368] dark:text-[#9aa0a6]">Default search provider for omnibox queries</div>
+                            </div>
+                            <select onchange="toggleSetting('searchEngine', this.value)" class="px-3 py-1.5 rounded-xl bg-white dark:bg-[#202124] border border-black/15 dark:border-white/15 text-xs font-medium outline-none">
+                                <option value="google" ${browserState.settings.searchEngine === 'google' ? 'selected' : ''}>Google</option>
+                                <option value="bing" ${browserState.settings.searchEngine === 'bing' ? 'selected' : ''}>Bing</option>
+                                <option value="duckduckgo" ${browserState.settings.searchEngine === 'duckduckgo' ? 'selected' : ''}>DuckDuckGo</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBookmarksManagerPage() {
+            const listHtml = browserState.bookmarks.length === 0
+                ? `<div class="p-8 text-center text-xs text-[#5f6368] dark:text-[#9aa0a6]">No bookmarks or bookmarklets saved yet. Click "Add Bookmark / Bookmarklet" to create one.</div>`
+                : browserState.bookmarks.map(bm => {
+                    const isJs = bm.url.trim().toLowerCase().startsWith('javascript:');
+                    return `
+                        <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-black/5 dark:hover:bg-white/5">
+                            <div class="flex items-center gap-3 min-w-0 cursor-pointer flex-1" onclick="${isJs ? `runBookmarklet('${escapeHtml(bm.url).replace(/'/g, "\\'")}')` : `navigateCurrentTab('${escapeHtml(bm.url)}')`}">
+                                <span class="material-symbols-outlined ${isJs ? 'text-amber-500' : 'text-[#0b57d0] dark:text-[#a8c7fa]'}" style="font-size: 18px;">${isJs ? 'bolt' : 'public'}</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold truncate">${escapeHtml(bm.title)} ${isJs ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px]">Bookmarklet</span>' : ''}</div>
+                                    <div class="text-[11px] font-mono text-[#5f6368] dark:text-[#9aa0a6] truncate">${escapeHtml(bm.url)}</div>
+                                </div>
+                            </div>
+                            <button onclick="deleteBookmarkById('${bm.id}')" class="p-1.5 rounded-full hover:bg-rose-500/15 text-rose-600 dark:text-rose-400" title="Delete">
+                                <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+            viewport.innerHTML = `
+                <div class="max-w-3xl mx-auto w-full py-8 px-4 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-2xl font-bold flex items-center gap-2.5"><span class="material-symbols-outlined">bookmarks</span> Bookmarks & Bookmarklets</h1>
+                        <button onclick="openBookmarkModal(true)" class="px-4 py-2 rounded-full bg-[#0b57d0] dark:bg-[#a8c7fa] text-white dark:text-[#041e49] text-xs font-semibold flex items-center gap-1.5">
+                            <span class="material-symbols-outlined" style="font-size: 16px;">add</span> Add Bookmark / Bookmarklet
+                        </button>
+                    </div>
+                    <div class="rounded-2xl bg-[#f8f9fa] dark:bg-[#292a2d] border border-black/10 dark:border-white/10 divide-y divide-black/10 dark:divide-white/10">
+                        ${listHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHistoryPage() {
+            const items = browserState.history.length === 0
+                ? `<div class="p-8 text-center text-xs text-[#5f6368] dark:text-[#9aa0a6]">Your browsing history is empty.</div>`
+                : browserState.history.map(h => `
+                    <div onclick="navigateCurrentTab('${escapeHtml(h.url)}')" class="p-3.5 flex items-center justify-between gap-3 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="text-[11px] text-[#5f6368] dark:text-[#9aa0a6] shrink-0">${escapeHtml(h.visitedAt)}</span>
+                            <span class="text-xs font-semibold truncate">${escapeHtml(h.title)}</span>
+                            <span class="text-xs text-[#5f6368] dark:text-[#9aa0a6] truncate">${escapeHtml(h.url)}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+            viewport.innerHTML = `
+                <div class="max-w-3xl mx-auto w-full py-8 px-4 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-2xl font-bold flex items-center gap-2.5"><span class="material-symbols-outlined">history</span> History</h1>
+                        <button onclick="clearBrowsingData()" class="px-4 py-1.5 rounded-full border border-black/15 dark:border-white/15 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/10">Clear browsing data</button>
+                    </div>
+                    <div class="rounded-2xl bg-[#f8f9fa] dark:bg-[#292a2d] border border-black/10 dark:border-white/10 divide-y divide-black/10 dark:divide-white/10">
+                        ${items}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDownloadsPage() {
+            const items = browserState.downloads.length === 0
+                ? `<div class="p-8 text-center text-xs text-[#5f6368] dark:text-[#9aa0a6]">Files you download or save from Chrome will appear here.</div>`
+                : browserState.downloads.map(d => `
+                    <div class="p-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-[#0b57d0] dark:text-[#a8c7fa]">description</span>
+                            <div>
+                                <div class="text-xs font-semibold">${escapeHtml(d.name)}</div>
+                                <div class="text-[11px] text-[#5f6368] dark:text-[#9aa0a6]">${escapeHtml(d.time)} • Saved</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+            viewport.innerHTML = `
+                <div class="max-w-3xl mx-auto w-full py-8 px-4 space-y-5">
+                    <h1 class="text-2xl font-bold flex items-center gap-2.5"><span class="material-symbols-outlined">download</span> Downloads</h1>
+                    <div class="rounded-2xl bg-[#f8f9fa] dark:bg-[#292a2d] border border-black/10 dark:border-white/10 divide-y divide-black/10 dark:divide-white/10">
+                        ${items}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // BUILT-IN CHROME DEVTOOLS (INSPECT EVERYWHERE)
+        // ==========================================
+        window.inspectTargetElement = function() {
+            devToolsOpen = true;
+            activeDevToolsTab = 'elements';
+            inspectedElement = lastContextTarget || viewport.firstElementChild || viewport;
+            document.getElementById('devtools-panel').classList.remove('hidden');
+            updateDevToolsTabHighlights();
+            renderDevToolsContent();
+        };
+
+        window.closeDevTools = function() {
+            devToolsOpen = false;
+            deactivateElementPicker();
+            document.getElementById('devtools-panel').classList.add('hidden');
+        };
+
+        function deactivateElementPicker() {
+            elementPickerActive = false;
+            document.getElementById('devtools-picker-btn')?.classList.remove('text-[#0b57d0]', 'dark:text-[#a8c7fa]', 'bg-black/10', 'dark:bg-white/10');
+            document.getElementById('iframe-picker-shield')?.classList.add('hidden');
+            document.querySelectorAll('[data-prev-outline]').forEach(el => {
+                el.style.outline = el.dataset.prevOutline || '';
+                delete el.dataset.prevOutline;
+            });
+        }
+
+        window.activateElementPicker = function() {
+            if (elementPickerActive) {
+                deactivateElementPicker();
+                return;
+            }
+            elementPickerActive = true;
+            const btn = document.getElementById('devtools-picker-btn');
+            btn?.classList.add('text-[#0b57d0]', 'dark:text-[#a8c7fa]', 'bg-black/10', 'dark:bg-white/10');
+            document.getElementById('iframe-picker-shield')?.classList.remove('hidden');
+            showToast('Click any element anywhere in the browser to inspect it');
+        };
+
+        function updateDevToolsTabHighlights() {
+            document.querySelectorAll('.dt-tab-btn').forEach(btn => {
+                const active = btn.dataset.dtTab === activeDevToolsTab;
+                btn.className = active
+                    ? 'dt-tab-btn px-2.5 py-1 font-semibold border-b-2 border-[#0b57d0] dark:border-[#a8c7fa] text-[#0b57d0] dark:text-[#a8c7fa]'
+                    : 'dt-tab-btn px-2.5 py-1 font-medium border-b-2 border-transparent text-[#5f6368] dark:text-[#9aa0a6] hover:text-[#1f1f1f] dark:hover:text-white';
+            });
+        }
+
+        window.switchDevToolsTab = function(tabName) {
+            activeDevToolsTab = tabName;
+            devToolsOpen = true;
+            document.getElementById('devtools-panel').classList.remove('hidden');
+            updateDevToolsTabHighlights();
+            renderDevToolsContent();
+        };
+
+        window.clearDevToolsConsole = function() {
+            consoleLogs = [];
+            if (activeDevToolsTab === 'console') renderDevToolsContent();
+        };
+
+        function renderDevToolsContent() {
+            const body = document.getElementById('devtools-body');
+            if (!body) return;
+
+            if (activeDevToolsTab === 'elements') {
+                const el = inspectedElement || viewport.firstElementChild || viewport;
+                const computed = el instanceof Element ? window.getComputedStyle(el) : null;
+                const outerHtml = el instanceof Element ? el.outerHTML : String(el);
+
+                body.innerHTML = `
+                    <div class="flex-1 grid grid-cols-1 md:grid-cols-3 min-h-0 divide-y md:divide-y-0 md:divide-x divide-black/10 dark:divide-white/10">
+                        <!-- DOM HTML Editor -->
+                        <div class="md:col-span-2 flex flex-col p-2.5 min-h-0">
+                            <div class="flex items-center justify-between mb-1.5 text-[11px]">
+                                <span class="font-mono font-bold text-[#0b57d0] dark:text-[#a8c7fa]">
+                                    &lt;${el.tagName ? el.tagName.toLowerCase() : 'node'}${el.id ? '#' + escapeHtml(el.id) : ''}&gt;
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="selectParentNode()" class="px-2 py-0.5 rounded bg-black/5 dark:bg-white/10 hover:bg-black/10 font-medium">↑ Parent</button>
+                                    <button onclick="applyEditedHtml()" class="px-2.5 py-0.5 rounded bg-[#0b57d0] dark:bg-[#a8c7fa] text-white dark:text-[#041e49] font-semibold">Apply HTML</button>
+                                    <button onclick="deleteInspectedNode()" class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold">Delete Node</button>
+                                </div>
+                            </div>
+                            <textarea id="dt-html-editor" class="flex-1 w-full p-2 rounded-lg bg-white dark:bg-[#171717] border border-black/10 dark:border-white/10 font-mono text-[11px] outline-none resize-none custom-scrollbar">${escapeHtml(outerHtml)}</textarea>
+                        </div>
+
+                        <!-- Computed Styles Panel -->
+                        <div class="p-2.5 overflow-y-auto custom-scrollbar text-[11px] font-mono space-y-1.5">
+                            <div class="font-sans font-bold text-xs mb-1">Computed Styles</div>
+                            ${computed ? `
+                                <div><span class="text-[#5f6368] dark:text-[#9aa0a6]">display:</span> ${computed.display}</div>
+                                <div><span class="text-[#5f6368] dark:text-[#9aa0a6]">position:</span> ${computed.position}</div>
+                                <div><span class="text-[#5f6368] dark:text-[#9aa0a6]">width × height:</span> ${Math.round(el.getBoundingClientRect().width)}px × ${Math.round(el.getBoundingClientRect().height)}px</div>
+                                <div><span class="text-[#5f6368] dark:text-[#9aa0a6]">color:</span> ${computed.color}</div>
+                                <div><span class="text-[#5f6368] dark:text-[#9aa0a6]">background:</span> ${computed.backgroundColor}</div>
+                                <div><span class="text-[#5f6368] dark:text-[#9aa0a6]">font-size:</span> ${computed.fontSize}</div>
+                                <div><span class="text-[#5f6368] dark:text-[#9aa0a6]">padding:</span> ${computed.padding}</div>
+                                <div><span class="text-[#5f6368] dark:text-[#9aa0a6]">margin:</span> ${computed.margin}</div>
+                            ` : '<div>No computed styles available</div>'}
+                        </div>
+                    </div>
+                `;
+            } else if (activeDevToolsTab === 'console') {
+                const logsHtml = consoleLogs.map(item => {
+                    const colorClass = item.type === 'error'
+                        ? 'text-rose-600 dark:text-rose-400 bg-rose-500/10'
+                        : item.type === 'warn'
+                            ? 'text-amber-600 dark:text-amber-300 bg-amber-500/10'
+                            : 'text-[#1f1f1f] dark:text-[#e3e3e3]';
+                    return `<div class="px-2.5 py-1 border-b border-black/5 dark:border-white/5 font-mono text-[11px] ${colorClass} selectable-text">${escapeHtml(item.text)}</div>`;
+                }).join('');
+
+                body.innerHTML = `
+                    <div class="flex-1 overflow-y-auto custom-scrollbar bg-white dark:bg-[#171717]">${logsHtml}</div>
+                    <div class="flex items-center gap-2 px-2.5 py-1.5 bg-[#f8f9fa] dark:bg-[#202124] border-t border-black/10 dark:border-white/10">
+                        <span class="font-mono text-xs font-bold text-[#0b57d0] dark:text-[#a8c7fa]">&gt;</span>
+                        <input id="dt-console-input" type="text" placeholder="Run JavaScript expression (e.g. document.title)" class="flex-1 bg-transparent font-mono text-xs outline-none" />
+                    </div>
+                `;
+
+                const consoleInput = document.getElementById('dt-console-input');
+                consoleInput.focus();
+                consoleInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && consoleInput.value.trim()) {
+                        const code = consoleInput.value.trim();
+                        pushConsoleLog('info', '> ' + code);
+                        try {
+                            const res = (new Function('return (' + code + ')'))();
+                            pushConsoleLog('log', '< ' + formatConsoleArg(res));
+                        } catch (err) {
+                            try {
+                                (new Function(code))();
+                                pushConsoleLog('log', '< undefined');
+                            } catch (err2) {
+                                pushConsoleLog('error', err2.message);
+                            }
+                        }
+                        consoleInput.value = '';
+                    }
+                });
+            } else if (activeDevToolsTab === 'sources') {
+                const tab = getActiveTab();
+                body.innerHTML = `
+                    <div class="flex-1 p-3 overflow-auto custom-scrollbar font-mono text-[11px] bg-white dark:bg-[#171717] selectable-text whitespace-pre-wrap">${escapeHtml(`// Active URL: ${tab?.url || 'chrome://newtab'}\n` + viewport.innerHTML)}</div>
+                `;
+            } else if (activeDevToolsTab === 'network') {
+                const rows = networkLogs.length === 0
+                    ? `<div class="p-4 text-xs text-[#5f6368]">No network requests recorded yet. Navigate to a URL to see requests.</div>`
+                    : networkLogs.map(n => `
+                        <div class="grid grid-cols-4 px-3 py-1.5 border-b border-black/5 dark:border-white/5 font-mono text-[11px]">
+                            <span class="truncate col-span-2">${escapeHtml(n.url)}</span>
+                            <span class="text-emerald-600 dark:text-emerald-400">${escapeHtml(n.status)}</span>
+                            <span class="text-[#5f6368]">${escapeHtml(n.time)}</span>
+                        </div>
+                    `).join('');
+                body.innerHTML = `<div class="flex-1 overflow-y-auto custom-scrollbar bg-white dark:bg-[#171717]">${rows}</div>`;
+            } else if (activeDevToolsTab === 'application') {
+                body.innerHTML = `
+                    <div class="flex-1 p-3 overflow-y-auto custom-scrollbar font-mono text-[11px] bg-white dark:bg-[#171717] space-y-2 selectable-text">
+                        <div class="font-sans font-bold text-xs">LocalStorage & Sync State</div>
+                        <div>Signed-in User: ${escapeHtml(currentProfile?.email || 'Guest')}</div>
+                        <div>Bookmarks Count: ${browserState.bookmarks.length}</div>
+                        <div>History Entries: ${browserState.history.length}</div>
+                        <pre class="p-2 rounded bg-black/5 dark:bg-white/5 overflow-x-auto">${escapeHtml(JSON.stringify(browserState.settings, null, 2))}</pre>
+                    </div>
+                `;
+            }
+        }
+
+        window.selectParentNode = function() {
+            if (inspectedElement && inspectedElement.parentElement && inspectedElement.parentElement !== document.documentElement) {
+                inspectedElement = inspectedElement.parentElement;
+                renderDevToolsContent();
+            }
+        };
+
+        window.applyEditedHtml = function() {
+            const editor = document.getElementById('dt-html-editor');
+            const protectedIds = ['app-body', 'browser-window', 'viewport', 'devtools-panel', 'chrome-context-menu'];
+            if (!editor || !inspectedElement || protectedIds.includes(inspectedElement.id) || inspectedElement === document.documentElement) {
+                showToast('Cannot replace core browser container directly');
+                return;
+            }
+            try {
+                const wrapper = document.createElement('div');
+                wrapper.innerHTML = editor.value.trim();
+                const replacement = wrapper.firstElementChild;
+                if (replacement) {
+                    inspectedElement.replaceWith(replacement);
+                    inspectedElement = replacement;
+                } else {
+                    inspectedElement.outerHTML = editor.value;
+                }
+                showToast('DOM updated');
+            } catch (e) {
+                showToast('Invalid HTML');
+            }
+        };
+
+        window.deleteInspectedNode = function() {
+            const protectedIds = ['app-body', 'browser-window', 'viewport', 'devtools-panel', 'chrome-context-menu'];
+            if (!inspectedElement || protectedIds.includes(inspectedElement.id) || inspectedElement === document.documentElement) {
+                showToast('Cannot delete core browser container');
+                return;
+            }
+            inspectedElement.remove();
+            inspectedElement = viewport.firstElementChild || viewport;
+            renderDevToolsContent();
+            showToast('Element removed');
+        };
+
+        window.viewPageSource = function() {
+            switchDevToolsTab('sources');
+        };
+
+        window.savePageHtml = function() {
+            const tab = getActiveTab();
+            const fileName = (tab?.title || 'page').replace(/[^a-z0-9_-]/gi, '_').toLowerCase() + '.html';
+            browserState.downloads.unshift({
+                name: fileName,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            saveBrowserState();
+            const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Saved ${fileName}`);
+        };
+
+        window.copySelectedOrUrl = function() {
+            const selected = window.getSelection()?.toString();
+            const textToCopy = selected || getActiveTab()?.url || '';
+            const temp = document.createElement('textarea');
+            temp.value = textToCopy;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            temp.remove();
+            showToast('Copied to clipboard');
+        };
+
+        // Context Menu Positioning
+        function openContextMenu(x, y) {
+            closeAllMenus();
+            const menu = document.getElementById('chrome-context-menu');
+            menu.classList.remove('hidden');
+            const rect = menu.getBoundingClientRect();
+            const left = Math.min(x, window.innerWidth - rect.width - 8);
+            const top = Math.min(y, window.innerHeight - rect.height - 8);
+            menu.style.left = Math.max(8, left) + 'px';
+            menu.style.top = Math.max(8, top) + 'px';
+        }
+
+        // Modals & Popovers Helpers
+        window.closeAllMenus = function() {
+            document.getElementById('tab-search-popover').classList.add('hidden');
+            document.getElementById('profile-popover').classList.add('hidden');
+            document.getElementById('chrome-menu-popover').classList.add('hidden');
+            document.getElementById('chrome-context-menu').classList.add('hidden');
+        };
+
+        window.openAccountPage = function() {
+            closeAllMenus();
+            const existing = browserState.tabs.find(t => t.url === 'chrome://account');
+            if (existing) {
+                switchTab(existing.id);
+            } else {
+                navigateCurrentTab('chrome://account');
+            }
+        };
+
+        window.openBookmarkModal = function(forceNew = false) {
+            const tab = getActiveTab();
+            const existing = !forceNew ? browserState.bookmarks.find(b => b.url === tab?.url) : null;
+            const modal = document.getElementById('bookmark-modal');
+            const titleEl = document.getElementById('bookmark-modal-title');
+            const nameInput = document.getElementById('bookmark-name-input');
+            const urlInput = document.getElementById('bookmark-url-input');
+            const removeBtn = document.getElementById('bookmark-remove-btn');
+
+            if (existing) {
+                titleEl.textContent = 'Edit bookmark';
+                nameInput.value = existing.title;
+                urlInput.value = existing.url;
+                removeBtn.classList.remove('hidden');
+                removeBtn.onclick = () => {
+                    deleteBookmarkById(existing.id);
+                    closeBookmarkModal();
+                };
+            } else {
+                titleEl.textContent = 'Add bookmark or bookmarklet';
+                nameInput.value = (!forceNew && tab && tab.url !== 'chrome://newtab') ? tab.title : '';
+                urlInput.value = (!forceNew && tab && tab.url !== 'chrome://newtab') ? tab.url : '';
+                removeBtn.classList.add('hidden');
+            }
+            modal.classList.remove('hidden');
+            nameInput.focus();
+        };
+
+        window.closeBookmarkModal = function() {
+            document.getElementById('bookmark-modal').classList.add('hidden');
+        };
+
+        window.deleteBookmarkById = function(id) {
+            browserState.bookmarks = browserState.bookmarks.filter(b => b.id !== id);
+            saveBrowserState();
+            renderBookmarksBar();
+            updateToolbarUI();
+            if (getActiveTab()?.url === 'chrome://bookmarks') renderBookmarksManagerPage();
+            showToast('Bookmark removed');
+        };
+
+        window.openShortcutModal = function() {
+            document.getElementById('shortcut-name-input').value = '';
+            document.getElementById('shortcut-url-input').value = '';
+            document.getElementById('shortcut-modal').classList.remove('hidden');
+            document.getElementById('shortcut-name-input').focus();
+        };
+
+        window.closeShortcutModal = function() {
+            document.getElementById('shortcut-modal').classList.add('hidden');
+        };
+
+        window.removeShortcut = function(id, e) {
+            if (e) e.stopPropagation();
+            browserState.shortcuts = browserState.shortcuts.filter(s => s.id !== id);
+            saveBrowserState();
+            renderNewTabPage();
+            showToast('Shortcut removed');
+        };
+
+        // Settings & Theme Controls
+        function applySettingsToUI() {
+            document.documentElement.classList.toggle('dark', browserState.settings.darkMode);
+            document.getElementById('theme-icon').textContent = browserState.settings.darkMode ? 'light_mode' : 'dark_mode';
+
+            const homeBtn = document.getElementById('btn-home');
+            homeBtn.classList.toggle('hidden', !browserState.settings.showHomeButton);
+            homeBtn.classList.toggle('flex', browserState.settings.showHomeButton);
+
+            document.getElementById('zoom-level-text').textContent = `${browserState.settings.zoom}%`;
+            renderBookmarksBar();
+        }
+
+        window.toggleDarkMode = function() {
+            browserState.settings.darkMode = !browserState.settings.darkMode;
+            applySettingsToUI();
+            saveBrowserState();
+            if (getActiveTab()?.url === 'chrome://settings') renderSettingsPage();
+        };
+
+        window.toggleSetting = function(key, value) {
+            browserState.settings[key] = value;
+            applySettingsToUI();
+            saveBrowserState();
+        };
+
+        window.changeZoom = function(delta) {
+            browserState.settings.zoom = Math.min(200, Math.max(50, browserState.settings.zoom + delta));
+            document.getElementById('zoom-level-text').textContent = `${browserState.settings.zoom}%`;
+            viewport.style.zoom = `${browserState.settings.zoom}%`;
+            saveBrowserState();
+        };
+
+        window.toggleIncognito = function() {
+            browserState.incognito = !browserState.incognito;
+            document.body.classList.toggle('incognito-mode', browserState.incognito);
+            document.getElementById('incognito-badge').classList.toggle('hidden', !browserState.incognito);
+            document.getElementById('incognito-badge').classList.toggle('flex', browserState.incognito);
+            document.getElementById('popover-incognito-label').textContent = browserState.incognito ? 'Exit Incognito mode' : 'Open Incognito mode';
+            renderTabs();
+            renderActiveViewport();
+            showToast(browserState.incognito ? 'Incognito mode enabled' : 'Exited Incognito mode');
+        };
+
+        window.toggleFullScreen = function() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => showToast('Fullscreen blocked by sandbox'));
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        };
+
+        window.clearBrowsingData = function() {
+            browserState.history = [];
+            browserState.downloads = [];
+            saveBrowserState();
+            if (getActiveTab()?.url === 'chrome://history') renderHistoryPage();
+            if (getActiveTab()?.url === 'chrome://downloads') renderDownloadsPage();
+            showToast('Browsing history & downloads cleared');
+        };
+
+        window.showToast = function(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.add('opacity-0'), 2400);
+        };
+
+        // Firebase Account UI Sync
+        function updateAccountUI() {
+            const toolbarAvatar = document.getElementById('toolbar-avatar');
+            const toolbarName = document.getElementById('toolbar-profile-name');
+            const popoverAvatar = document.getElementById('popover-avatar');
+            const popoverName = document.getElementById('popover-name');
+            const popoverEmail = document.getElementById('popover-email');
+            const popoverAdminBadge = document.getElementById('popover-admin-badge');
+            const popoverAccountBtn = document.getElementById('popover-account-btn');
+            const popoverSyncStatus = document.getElementById('popover-sync-status');
+            const popoverSignoutBtn = document.getElementById('popover-signout-btn');
+
+            if (currentUser && currentProfile) {
+                const initials = (currentProfile.displayName || 'U').slice(0, 2).toUpperCase();
+                const avatarHtml = currentProfile.photoURL
+                    ? `<img src="${escapeHtml(currentProfile.photoURL)}" class="w-full h-full object-cover" alt="" />`
+                    : escapeHtml(initials);
+
+                toolbarAvatar.innerHTML = avatarHtml;
+                toolbarName.textContent = currentProfile.displayName;
+                popoverAvatar.innerHTML = avatarHtml;
+                popoverName.textContent = currentProfile.displayName;
+                popoverEmail.textContent = currentProfile.email;
+                popoverAdminBadge.classList.toggle('hidden', !currentProfile.isAdmin);
+                popoverAccountBtn.textContent = 'Manage JUSTICE+ Account';
+                popoverSyncStatus.textContent = 'Sync is on';
+                popoverSignoutBtn.classList.remove('hidden');
+            } else {
+                toolbarAvatar.innerHTML = `<span class="material-symbols-outlined" style="font-size: 15px;">person</span>`;
+                toolbarName.textContent = 'Sign in';
+                popoverAvatar.innerHTML = `<span class="material-symbols-outlined" style="font-size: 30px;">person</span>`;
+                popoverName.textContent = 'Chrome Guest';
+                popoverEmail.textContent = 'Sign in to sync bookmarks & settings';
+                popoverAdminBadge.classList.add('hidden');
+                popoverAccountBtn.textContent = 'Sign in with JUSTICE+';
+                popoverSyncStatus.textContent = 'Sync is off';
+                popoverSignoutBtn.classList.add('hidden');
+            }
+        }
+
+        window.handleFirebaseSignOut = async function() {
+            try {
+                await signOut(auth);
+                closeAllMenus();
+                showToast('Signed out of JUSTICE+');
+            } catch (e) {}
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            if (!user) {
+                currentProfile = null;
+                updateAccountUI();
+                if (getActiveTab()?.url === 'chrome://account') renderAccountPage();
+                return;
+            }
+
+            let existing = {};
+            try {
+                const snap = await getDoc(doc(db, "artifacts", appId, "users", user.uid, "profile", "main"));
+                if (snap.exists()) existing = snap.data();
+            } catch (e) {}
+
+            currentProfile = {
+                uid: user.uid,
+                email: user.email || '',
+                displayName: existing.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'Player'),
+                photoURL: user.photoURL || existing.photoURL || '',
+                bio: existing.bio || '',
+                isAdmin: isAdminEmail(user.email)
+            };
+
+            try {
+                await setDoc(doc(db, "artifacts", appId, "users", user.uid, "profile", "main"), {
+                    ...currentProfile,
+                    lastLoginMs: Date.now(),
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } catch (e) {}
+
+            updateAccountUI();
+            await loadCloudBrowserSync(user.uid);
+            if (getActiveTab()?.url === 'chrome://account') renderAccountPage();
+        });
+
+        // Wire Event Listeners
+        function bindEvents() {
+            document.getElementById('new-tab-btn').onclick = () => createNewTab('chrome://newtab');
+            btnBack.onclick = goBack;
+            btnForward.onclick = goForward;
+            document.getElementById('btn-reload').onclick = reloadCurrentTab;
+            document.getElementById('btn-home').onclick = () => navigateCurrentTab('chrome://newtab');
+            document.getElementById('theme-toggle-btn').onclick = toggleDarkMode;
+            document.getElementById('bookmark-star-btn').onclick = () => openBookmarkModal(false);
+            document.getElementById('add-bookmark-bar-btn').onclick = () => openBookmarkModal(true);
+            document.getElementById('extensions-btn').onclick = () => showToast('Extensions & Bookmarklets ready');
+
+            omniboxInput.addEventListener('input', () => {
+                omniboxClearBtn.classList.toggle('hidden', !omniboxInput.value);
+                omniboxClearBtn.classList.toggle('flex', Boolean(omniboxInput.value));
+            });
+
+            omniboxInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && omniboxInput.value.trim()) {
+                    navigateCurrentTab(omniboxInput.value.trim());
+                    omniboxInput.blur();
+                }
+            });
+
+            omniboxClearBtn.onclick = () => {
+                omniboxInput.value = '';
+                omniboxClearBtn.classList.add('hidden');
+                omniboxInput.focus();
+            };
+
+            // Popover Toggles
+            document.getElementById('profile-btn').onclick = (e) => {
+                e.stopPropagation();
+                const pop = document.getElementById('profile-popover');
+                const wasHidden = pop.classList.contains('hidden');
+                closeAllMenus();
+                if (wasHidden) pop.classList.remove('hidden');
+            };
+
+            document.getElementById('chrome-menu-btn').onclick = (e) => {
+                e.stopPropagation();
+                const pop = document.getElementById('chrome-menu-popover');
+                const wasHidden = pop.classList.contains('hidden');
+                closeAllMenus();
+                if (wasHidden) pop.classList.remove('hidden');
+            };
+
+            document.getElementById('tab-search-btn').onclick = (e) => {
+                e.stopPropagation();
+                const pop = document.getElementById('tab-search-popover');
+                const wasHidden = pop.classList.contains('hidden');
+                closeAllMenus();
+                if (wasHidden) {
+                    pop.classList.remove('hidden');
+                    renderTabSearchResults('');
+                    document.getElementById('tab-search-input').focus();
+                }
+            };
+
+            document.getElementById('tab-search-input').oninput = (e) => {
+                renderTabSearchResults(e.target.value);
+            };
+
+            function renderTabSearchResults(query) {
+                const container = document.getElementById('tab-search-results');
+                const q = query.trim().toLowerCase();
+                const matches = browserState.tabs.filter(t => t.title.toLowerCase().includes(q) || t.url.toLowerCase().includes(q));
+                container.innerHTML = matches.map(t => `
+                    <button onclick="switchTab('${t.id}'); closeAllMenus();" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-left text-xs">
+                        <span class="material-symbols-outlined text-[#0b57d0] dark:text-[#a8c7fa]" style="font-size: 16px;">${escapeHtml(t.icon)}</span>
+                        <span class="truncate flex-1 font-medium">${escapeHtml(t.title)}</span>
+                    </button>
+                `).join('');
+            }
+
+            // Close menus on outside click
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#profile-popover') && !e.target.closest('#profile-btn') &&
+                    !e.target.closest('#chrome-menu-popover') && !e.target.closest('#chrome-menu-btn') &&
+                    !e.target.closest('#tab-search-popover') && !e.target.closest('#tab-search-btn') &&
+                    !e.target.closest('#chrome-context-menu')) {
+                    closeAllMenus();
+                }
+            });
+
+            // Right-Click & Double-Press Context Menu EVERYWHERE in the browser
+            document.addEventListener('contextmenu', (e) => {
+                if (e.target.closest('#devtools-panel') && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) {
+                    return;
+                }
+                e.preventDefault();
+                lastContextTarget = e.target;
+                openContextMenu(e.clientX, e.clientY);
+            });
+
+            // Touch Double-Tap / Two-Finger Tap EVERYWHERE
+            let lastTouchTime = 0;
+            document.addEventListener('touchstart', (e) => {
+                if (e.target.closest('#chrome-context-menu') || e.target.closest('#devtools-panel')) return;
+                if (e.touches.length === 2) {
+                    e.preventDefault();
+                    const t = e.touches[0];
+                    lastContextTarget = document.elementFromPoint(t.clientX, t.clientY) || document.body;
+                    openContextMenu(t.clientX, t.clientY);
+                    return;
+                }
+                const now = Date.now();
+                if (now - lastTouchTime < 300 && e.touches.length === 1) {
+                    const t = e.touches[0];
+                    lastContextTarget = document.elementFromPoint(t.clientX, t.clientY) || document.body;
+                    openContextMenu(t.clientX, t.clientY);
+                }
+                lastTouchTime = now;
+            }, { passive: false });
+
+            // Interactive Element Picker EVERYWHERE
+            document.addEventListener('click', (e) => {
+                if (!elementPickerActive) return;
+                if (e.target.closest('#devtools-panel') || e.target.closest('#chrome-context-menu')) return;
+                e.preventDefault();
+                e.stopPropagation();
+
+                if (e.target.id === 'iframe-picker-shield') {
+                    inspectedElement = document.getElementById('web-frame') || e.target;
+                } else {
+                    inspectedElement = e.target;
+                }
+
+                deactivateElementPicker();
+                switchDevToolsTab('elements');
+                showToast(`Inspected <${inspectedElement.tagName.toLowerCase()}>`);
+            }, true);
+
+            let hoveredPickerEl = null;
+            document.addEventListener('mouseover', (e) => {
+                if (!elementPickerActive) return;
+                if (e.target.closest('#devtools-panel') || e.target.closest('#chrome-context-menu')) return;
+                if (hoveredPickerEl && hoveredPickerEl !== e.target) {
+                    hoveredPickerEl.style.outline = hoveredPickerEl.dataset.prevOutline || '';
+                }
+                hoveredPickerEl = e.target;
+                if (!hoveredPickerEl.dataset.prevOutline) {
+                    hoveredPickerEl.dataset.prevOutline = hoveredPickerEl.style.outline || '';
+                }
+                hoveredPickerEl.style.outline = '2px solid #0b57d0';
+            }, true);
+
+            document.addEventListener('mouseout', (e) => {
+                if (!elementPickerActive || !hoveredPickerEl) return;
+                hoveredPickerEl.style.outline = hoveredPickerEl.dataset.prevOutline || '';
+                delete hoveredPickerEl.dataset.prevOutline;
+                hoveredPickerEl = null;
+            }, true);
+
+            // Bookmark Form Submit
+            document.getElementById('bookmark-form').onsubmit = (e) => {
+                e.preventDefault();
+                const title = document.getElementById('bookmark-name-input').value.trim();
+                const rawUrl = document.getElementById('bookmark-url-input').value.trim();
+                const finalUrl = rawUrl.toLowerCase().startsWith('javascript:') ? rawUrl : normalizeUrlInput(rawUrl);
+
+                const existing = browserState.bookmarks.find(b => b.url === finalUrl);
+                if (existing) {
+                    existing.title = title;
+                } else {
+                    browserState.bookmarks.push({
+                        id: 'bm_' + Date.now(),
+                        title,
+                        url: finalUrl
+                    });
+                }
+                saveBrowserState();
+                renderBookmarksBar();
+                updateToolbarUI();
+                if (getActiveTab()?.url === 'chrome://bookmarks') renderBookmarksManagerPage();
+                closeBookmarkModal();
+                showToast(finalUrl.toLowerCase().startsWith('javascript:') ? 'Bookmarklet saved' : 'Bookmark saved');
+            };
+
+            // Shortcut Form Submit
+            document.getElementById('shortcut-form').onsubmit = (e) => {
+                e.preventDefault();
+                const title = document.getElementById('shortcut-name-input').value.trim();
+                const url = normalizeUrlInput(document.getElementById('shortcut-url-input').value.trim());
+                browserState.shortcuts.push({
+                    id: 'sc_' + Date.now(),
+                    title,
+                    url
+                });
+                saveBrowserState();
+                renderNewTabPage();
+                closeShortcutModal();
+                showToast('Shortcut added');
+            };
+
+            // Keyboard Shortcuts (F12, Ctrl+Shift+I, Ctrl+L)
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'i')) {
+                    e.preventDefault();
+                    devToolsOpen ? closeDevTools() : inspectTargetElement();
+                } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
+                    e.preventDefault();
+                    omniboxInput.focus();
+                    omniboxInput.select();
+                } else if (e.key === 'Escape') {
+                    closeAllMenus();
+                    closeBookmarkModal();
+                    closeShortcutModal();
+                    if (elementPickerActive) deactivateElementPicker();
+                }
+            });
+        }
+
+        // Initialize Browser
+        function init() {
+            loadLocalState();
+            applySettingsToUI();
+            bindEvents();
+            createNewTab('chrome://newtab', true);
+        }
+
+        init();
+    </script>
+</body>
+</html>
