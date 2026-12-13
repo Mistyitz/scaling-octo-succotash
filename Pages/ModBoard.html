@@ -425,10 +425,22 @@
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-        const PRIMARY_ADMIN_EMAIL = "bcarter9@students.wcpss.net";
+        // Owners: always admins, cannot be changed here, and the only people
+        // who can make or remove admins. Other admins can only make or
+        // remove developers.
+        const OWNER_EMAILS = ["bcarter9@students.wcpss.net", "pointberry8@gmail.com"];
+        const PRIMARY_ADMIN_EMAIL = OWNER_EMAILS[0];
 
         function isPrimaryAdminEmail(email) {
-            return Boolean(email && email.trim().toLowerCase() === PRIMARY_ADMIN_EMAIL);
+            return Boolean(email && OWNER_EMAILS.includes(email.trim().toLowerCase()));
+        }
+
+        function viewerIsOwner() {
+            let email = auth?.currentUser?.email || "";
+            if (!email) {
+                try { email = window.parent?.justiceCurrentUser?.email || ""; } catch (e) {}
+            }
+            return isPrimaryAdminEmail(email);
         }
 
         function isAdminEmail(email) {
@@ -951,7 +963,8 @@
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <span class="text-sm font-bold text-white truncate">${escapeHtml(u.displayName || "Player")}</span>
-                                        ${targetIsAdmin ? `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-300">★ Admin</span>` : ""}
+                                                        ${isAdminEmail(u.email) ? `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/45 text-pink-200">♛ Owner</span>` : targetIsAdmin ? `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-300">★ Admin</span>` : ""}
+                                        ${u.isDev === true ? `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/45 text-blue-200">&lt;/&gt; Dev</span>` : ""}
                                         ${isBanned ? `<span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-200">BANNED</span>` : ""}
                                     </div>
                                     <div class="text-xs text-white/55 truncate">${escapeHtml(u.email || "No email")}</div>
@@ -972,6 +985,8 @@
                                 </button>
                             ` : ""}
                         </div>
+
+                        ${renderRoleControls(u)}
 
                         ${!targetIsAdmin ? `
                             <div class="pt-2.5 border-t border-white/10 space-y-2">
@@ -1012,6 +1027,65 @@
 
             updateBulkSelectionUI();
         }
+
+        // --- Roles: owners can set Admin and Developer; other admins can only set Developer ---
+        function canChangeRole(target, role) {
+            if (!target || isAdminEmail(target.email)) return false;           // owners can't be changed
+            if (role === "isAdmin") return viewerIsOwner();
+            if (role === "isDev") return viewerIsOwner() || target.isAdmin !== true;
+            return false;
+        }
+
+        function renderRoleControls(u) {
+            const roles = [
+                { field: "isAdmin", label: "Admin", on: "bg-amber-500/20 border-amber-400/45 text-amber-200" },
+                { field: "isDev", label: "Developer", on: "bg-blue-500/20 border-blue-400/45 text-blue-200" }
+            ].filter(r => canChangeRole(u, r.field));
+            if (!roles.length) return "";
+            return `
+                <div class="pt-2.5 border-t border-white/10 space-y-2">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-white/50">Roles</div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${roles.map(r => {
+                            const has = u[r.field] === true;
+                            return `
+                                <button type="button"
+                                    onclick="window.toggleUserRole('${escapeHtml(u.uid)}', '${r.field}')"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${has ? r.on : "bg-white/[0.04] border-white/15 text-white/60 hover:text-white hover:bg-white/[0.08]"}"
+                                    title="${has ? `Remove ${r.label}` : `Make ${r.label}`}">
+                                    ${has ? "✓" : "+"} ${r.label}
+                                </button>`;
+                        }).join("")}
+                    </div>
+                </div>`;
+        }
+
+        window.toggleUserRole = async function(uid, field) {
+            const userObj = allUsers.find(u => u.uid === uid);
+            if (!userObj) return;
+            if (!canChangeRole(userObj, field)) {
+                showToast(field === "isAdmin" ? "Only owners can make or remove admins." : "You can't change this person's roles.");
+                return;
+            }
+            const next = userObj[field] !== true;
+            const label = field === "isAdmin" ? "Admin" : "Developer";
+            const name = userObj.displayName || userObj.email || "user";
+            const article = label === "Admin" ? "an" : "a";
+            if (!confirm(next ? `Make ${name} ${article} ${label}?` : `Take ${label} away from ${name}?`)) return;
+            try {
+                const fields = { [field]: next };
+                const isAdminAfter = field === "isAdmin" ? next : userObj.isAdmin === true;
+                const isDevAfter = field === "isDev" ? next : userObj.isDev === true;
+                fields.role = isAdminAfter ? "admin" : isDevAfter ? "developer" : "user";
+                await writeUserModUpdate(uid, fields);
+                Object.assign(userObj, fields);
+                if (field === "isAdmin" && next) selectedUserIds.delete(uid);
+                renderUsersList();
+                showToast(next ? `${name} is now ${article} ${label}` : `${name} is no longer ${article} ${label}`);
+            } catch (err) {
+                showToast("Couldn't change role: " + err.message);
+            }
+        };
 
         window.toggleUserAppPrivilege = async function(uid, appKey) {
             const userObj = allUsers.find(u => u.uid === uid);
@@ -1232,7 +1306,7 @@
             const uid = getMessageUid(message);
             const user = allUsers.find(u => uid && u.uid === uid);
             const email = (message.email || user?.email || "").toLowerCase();
-            return email === PRIMARY_ADMIN_EMAIL.toLowerCase() || user?.isAdmin === true;
+            return isPrimaryAdminEmail(email) || user?.isAdmin === true;
         }
 
         function isAiModerationActiveForAnyUser() {
