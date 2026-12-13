@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="dark">
 <title>JUSTICE+</title>
 <style>
 /* ============================================================
@@ -21,7 +20,7 @@
   --blue: #60a5fa;
   --text: #ffffff;
   --muted: rgba(255, 255, 255, 0.62);
-  --rail: 64px;
+  --rail: 48px;
   --radius: 14px;
   --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -49,48 +48,43 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rail {
   position: fixed; inset: 0 auto 0 0; width: var(--rail); z-index: 50;
   display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding: 12px 0;
+  padding: 10px 0;
   background: rgba(255, 255, 255, 0.025);
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   border-right: 1px solid var(--line);
 }
-.rail-logo {
-  width: 38px; height: 38px; border-radius: 12px; margin-bottom: 6px;
-  display: grid; place-items: center; font-weight: 900; font-size: 15px;
-  background: linear-gradient(135deg, var(--pink), var(--rose));
-  box-shadow: 0 0 18px rgba(244, 114, 182, 0.4);
-  border: 0;
-}
-.rail-group { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.rail-group { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; }
 .rail-scroll {
   flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
   mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 10px), transparent);
   padding: 4px 0;
 }
 .rail-scroll::-webkit-scrollbar { display: none; }
-.rail-divider { width: 28px; height: 1px; background: var(--line); margin: 4px 0; flex-shrink: 0; }
+.rail-divider { width: 22px; height: 1px; background: var(--line); margin: 4px 0; flex-shrink: 0; }
 .rail-bottom { padding-top: 8px; border-top: 1px solid var(--line); width: 100%; }
 
 .nav-btn {
   --tone: var(--pink);
   --tone-bg: var(--pink-soft);
   position: relative; flex-shrink: 0;
-  width: 40px; height: 40px; border-radius: 12px;
+  width: 34px; height: 34px; border-radius: 10px;
   display: grid; place-items: center;
   background: transparent; border: 1px solid transparent;
   color: var(--tone);
   transition: background .18s, border-color .18s, box-shadow .18s, transform .18s;
 }
-.nav-btn svg { width: 19px; height: 19px; transition: transform .18s; }
+.nav-btn svg { width: 17px; height: 17px; transition: transform .18s; }
 .nav-btn:hover { background: var(--tone-bg); }
 .nav-btn:hover svg { transform: scale(1.1); }
 .nav-btn.active {
-  background: var(--tone-bg); border-color: color-mix(in srgb, var(--tone) 55%, transparent);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--tone) 35%, transparent);
+  background: color-mix(in srgb, var(--tone) 26%, transparent);
+  border-color: color-mix(in srgb, var(--tone) 70%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--tone) 45%, transparent);
+  color: #fff;
 }
 .nav-btn.active::before {
-  content: ""; position: absolute; left: -12px; top: 10px; bottom: 10px; width: 3px;
-  border-radius: 0 3px 3px 0; background: var(--tone);
+  content: ""; position: absolute; left: -8px; top: 7px; bottom: 7px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--tone); box-shadow: 0 0 8px var(--tone);
 }
 .nav-btn.tone-amber { --tone: var(--amber); --tone-bg: rgba(251, 191, 36, 0.14); }
 .nav-btn.tone-blue  { --tone: var(--blue);  --tone-bg: rgba(96, 165, 250, 0.14); }
@@ -114,7 +108,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- main area ---------- */
 main { position: relative; z-index: 10; height: 100vh; margin-left: var(--rail); }
 .page { position: absolute; inset: 0; }
-.page iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+.page iframe { width: 100%; height: 100%; border: 0; display: block; background: transparent; color-scheme: normal; }
 
 /* home */
 .home { display: flex; align-items: center; justify-content: center; padding: 24px; overflow-y: auto; }
@@ -188,8 +182,8 @@ main { position: relative; z-index: 10; height: 100vh; margin-left: var(--rail);
 .sheet-head .actions { display: flex; gap: 8px; }
 .icon-btn { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
 .icon-btn:hover { background: var(--pink-soft); }
-.sheet-body { flex: 1; position: relative; background: #000; }
-.sheet-body iframe { width: 100%; height: 100%; border: 0; display: block; }
+.sheet-body { flex: 1; position: relative; background: transparent; }
+.sheet-body iframe { width: 100%; height: 100%; border: 0; display: block; background: transparent; color-scheme: normal; }
 
 .card {
   width: 100%; max-width: 480px; padding: 28px; border-radius: 24px;
@@ -207,6 +201,21 @@ main { position: relative; z-index: 10; height: 100vh; margin-left: var(--rail);
 #bannedScreen { z-index: 100; padding-left: 16px; background: rgba(0,0,0,.95); }
 #updateModal { z-index: 90; padding-left: 16px; }
 
+/* ---------- page name, shown briefly when you switch pages ---------- */
+.page-label {
+  position: fixed; z-index: 70; top: 14px; left: 50%; transform: translate(-50%, -8px);
+  margin-left: calc(var(--rail) / 2);
+  display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; pointer-events: none;
+  background: var(--panel); border: 1px solid var(--line-strong); box-shadow: 0 8px 24px rgba(0,0,0,.55);
+  opacity: 0; transition: opacity .2s, transform .2s;
+}
+.page-label svg { width: 15px; height: 15px; color: var(--pink); }
+.page-label.show { opacity: 1; transform: translate(-50%, 0); }
+body.sb-right .page-label { margin-left: calc(var(--rail) / -2); }
+body.horizontal .page-label { margin-left: 0; }
+body.horizontal.sb-top .page-label { top: calc(var(--bar) + 12px); }
+
 /* ---------- toast ---------- */
 .toasts { position: fixed; right: 18px; bottom: 18px; z-index: 95; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
 .toast {
@@ -222,34 +231,33 @@ main { position: relative; z-index: 10; height: 100vh; margin-left: var(--rail);
 /* right */
 body.sb-right .rail { inset: 0 0 0 auto; border-right: 0; border-left: 1px solid var(--line); }
 body.sb-right main { margin-left: 0; margin-right: var(--rail); }
-body.sb-right .nav-btn.active::before { left: auto; right: -12px; border-radius: 3px 0 0 3px; }
+body.sb-right .nav-btn.active::before { left: auto; right: -8px; border-radius: 3px 0 0 3px; }
 body.sb-right .scrim { padding-left: 16px; padding-right: calc(var(--rail) + 16px); }
 body.sb-right .toasts { right: calc(var(--rail) + 18px); }
 
 /* top and bottom (phones always use one of these) */
-body.horizontal { --bar: 62px; }
+body.horizontal { --bar: 52px; }
 body.horizontal .rail {
   inset: auto 0 0 0; width: 100%; height: var(--bar); flex-direction: row; padding: 0 10px;
   border-right: 0; border-top: 1px solid var(--line); background: rgba(10,10,14,.88);
 }
-body.horizontal .rail-logo { margin: 0 6px 0 0; }
 body.horizontal .rail-divider { width: 1px; height: 26px; margin: 0 4px; }
 body.horizontal .rail-group { flex-direction: row; width: auto; }
 body.horizontal .rail-scroll { overflow-x: auto; overflow-y: hidden; height: 100%; align-items: center; padding: 0 4px;
   mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent); }
 body.horizontal .rail-bottom { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 0 8px; width: auto; height: 100%; align-items: center; }
-body.horizontal .nav-btn.active::before { left: 10px; right: 10px; top: auto; bottom: -11px; width: auto; height: 3px; border-radius: 3px 3px 0 0; }
+body.horizontal .nav-btn.active::before { left: 7px; right: 7px; top: auto; bottom: -9px; width: auto; height: 3px; border-radius: 3px 3px 0 0; }
 body.horizontal main { margin: 0; height: calc(100vh - var(--bar)); }
 body.horizontal .scrim { padding: 16px 16px calc(var(--bar) + 16px); }
 body.horizontal .toasts { bottom: calc(var(--bar) + 14px); }
 body.horizontal.sb-top .rail { inset: 0 0 auto 0; border-top: 0; border-bottom: 1px solid var(--line); }
 body.horizontal.sb-top main { margin-top: var(--bar); }
-body.horizontal.sb-top .nav-btn.active::before { top: -11px; bottom: auto; border-radius: 0 0 3px 3px; }
+body.horizontal.sb-top .nav-btn.active::before { top: -9px; bottom: auto; border-radius: 0 0 3px 3px; }
 body.horizontal.sb-top .scrim { padding: calc(var(--bar) + 16px) 16px 16px; }
 body.horizontal.sb-top .toasts { bottom: 18px; }
 
 @media (max-width: 640px) {
-  body.horizontal .rail-logo, body.horizontal .rail-divider { display: none; }
+  body.horizontal .rail-divider { display: none; }
   .scrim, body.horizontal .scrim { padding-left: 10px; padding-right: 10px; }
   .sheet { height: 100%; border-radius: 18px; }
   .toasts { right: 10px; left: 10px; align-items: stretch; }
@@ -273,11 +281,11 @@ body.horizontal.sb-top .toasts { bottom: 18px; }
 <div class="glow a"></div><div class="glow b"></div><div class="glow c"></div>
 
 <nav class="rail" aria-label="Main">
-  <button class="rail-logo" type="button" data-go="home" aria-label="JUSTICE+ home">J+</button>
   <div class="rail-group rail-scroll" id="navMain"></div>
   <div class="rail-group rail-bottom" id="navBottom"></div>
 </nav>
 <div class="tooltip" id="tooltip" role="tooltip"></div>
+<div class="page-label" id="pageLabel" aria-hidden="true"></div>
 
 <main id="pages">
   <section class="page home" id="page-home">
@@ -487,10 +495,11 @@ function mountFrame(host, html, title) {
   frame.setAttribute("sandbox", CONFIG.frameSandbox);
   frame.setAttribute("allow", "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write");
   frame.allowFullscreen = true;
+  frame.setAttribute("allowtransparency", "true");
   host.appendChild(frame);
   const doc = frame.contentDocument || frame.contentWindow.document;
   doc.open();
-  doc.write(html || "<!DOCTYPE html><html><body style='background:#000'></body></html>");
+  doc.write(html || "<!DOCTYPE html><html><body style='background:transparent'></body></html>");
   doc.close();
   frame.addEventListener("load", () => syncFrames());
   syncFrames();
@@ -607,8 +616,24 @@ function renderNav() {
   markActive();
 }
 
+let lastShownKey = "home";
+function showPageName(key) {
+  const page = findPage(key) || SHEETS.find((s) => s.key === key);
+  const label = page ? page.label : "JUSTICE+";
+  document.title = !page || page.home ? "JUSTICE+" : `${label} · JUSTICE+`;
+  if (key === lastShownKey) return;
+  lastShownKey = key;
+  if (!page || page.home) { $("pageLabel").classList.remove("show"); return; }
+  const el = $("pageLabel");
+  el.innerHTML = svg(page.icon || ICONS[page.key] || ICONS.star) + esc(label);
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 1600);
+}
+
 function markActive() {
   const activeKey = state.sheet || state.current;
+  showPageName(activeKey);
   document.querySelectorAll("[data-go], [data-sheet]").forEach((b) => {
     const key = b.dataset.go || b.dataset.sheet;
     b.classList.toggle("active", key === activeKey && b.classList.contains("nav-btn"));
