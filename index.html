@@ -1,34 +1,972 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2775.2">
-  <style type="text/css">
-    body {background-color: #060608}
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'; -webkit-text-stroke: #ffffff; background-color: #e2410e; background-color: rgba(226, 65, 14, 0.28); min-height: 15.0px}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'; -webkit-text-stroke: #ffffff; background-color: #f9b31d; background-color: rgba(249, 179, 29, 0.22); min-height: 15.0px}
-    p.p3 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'Helvetica Neue'; -webkit-text-stroke: #ffffff; background-color: #ee57a7; background-color: rgba(238, 87, 167, 0.12); min-height: 15.0px}
-    p.p4 {margin: 0.0px 0.0px 0.0px 0.0px; font: 15.0px '.SF NS'; -webkit-text-stroke: #ffffff; background-color: #ffffff; background-color: rgba(255, 255, 255, 0.024)}
-    p.p5 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px '.SF NS'; -webkit-text-stroke: #ffffff; background-color: #0f0f13; background-color: rgba(15, 15, 19, 0.92); min-height: 15.0px}
-    p.p6 {margin: 0.0px 0.0px 0.0px 0.0px; text-align: right; font: 28.0px '.SF NS'; -webkit-text-stroke: #ffffff; min-height: 33.0px}
-    p.p7 {margin: 0.0px 0.0px 0.0px 0.0px; text-align: right; font: 12.0px 'Helvetica Neue'; color: #ffffff; color: rgba(255, 255, 255, 0.62); -webkit-text-stroke: rgba(255, 255, 255, 0.62); min-height: 15.0px}
-    p.p9 {margin: 0.0px 0.0px 0.0px 0.0px; text-align: center; font: 18.0px '.SF NS'; -webkit-text-stroke: #ffffff; min-height: 21.0px}
-    span.s1 {font-kerning: none}
-    span.s2 {font-kerning: none; color: #ee57a7; -webkit-text-stroke: 0px #ee57a7}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>JUSTICE+</title>
+<style>
+/* ============================================================
+   JUSTICE+  ·  shell styles (no Tailwind CDN needed)
+   ============================================================ */
+:root {
+  --bg: #050507;
+  --panel: rgba(18, 18, 24, 0.92);
+  --line: rgba(244, 114, 182, 0.18);
+  --line-strong: rgba(244, 114, 182, 0.45);
+  --pink: #f472b6;
+  --pink-soft: rgba(244, 114, 182, 0.14);
+  --rose: #f43f5e;
+  --amber: #fbbf24;
+  --blue: #60a5fa;
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.62);
+  --rail: 64px;
+  --radius: 14px;
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- background glow ---------- */
+.glow { position: fixed; pointer-events: none; border-radius: 50%; z-index: 0; }
+.glow.a { width: min(85vw, 850px); aspect-ratio: 1; left: -8rem; bottom: -8rem; background: rgba(234, 88, 12, 0.28); filter: blur(140px); }
+.glow.b { width: min(45vw, 450px); aspect-ratio: 1; left: -4rem; bottom: -4rem; background: rgba(251, 191, 36, 0.22); filter: blur(90px); }
+.glow.c { width: min(50vw, 600px); aspect-ratio: 1; right: -10rem; top: -10rem; background: rgba(244, 114, 182, 0.12); filter: blur(140px); }
+
+/* ---------- sidebar rail ---------- */
+.rail {
+  position: fixed; inset: 0 auto 0 0; width: var(--rail); z-index: 50;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 0;
+  background: rgba(255, 255, 255, 0.025);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid var(--line);
+}
+.rail-logo {
+  width: 38px; height: 38px; border-radius: 12px; margin-bottom: 6px;
+  display: grid; place-items: center; font-weight: 900; font-size: 15px;
+  background: linear-gradient(135deg, var(--pink), var(--rose));
+  box-shadow: 0 0 18px rgba(244, 114, 182, 0.4);
+  border: 0;
+}
+.rail-group { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.rail-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+  mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 10px), transparent);
+  padding: 4px 0;
+}
+.rail-scroll::-webkit-scrollbar { display: none; }
+.rail-divider { width: 28px; height: 1px; background: var(--line); margin: 4px 0; flex-shrink: 0; }
+.rail-bottom { padding-top: 8px; border-top: 1px solid var(--line); width: 100%; }
+
+.nav-btn {
+  --tone: var(--pink);
+  --tone-bg: var(--pink-soft);
+  position: relative; flex-shrink: 0;
+  width: 40px; height: 40px; border-radius: 12px;
+  display: grid; place-items: center;
+  background: transparent; border: 1px solid transparent;
+  color: var(--tone);
+  transition: background .18s, border-color .18s, box-shadow .18s, transform .18s;
+}
+.nav-btn svg { width: 19px; height: 19px; transition: transform .18s; }
+.nav-btn:hover { background: var(--tone-bg); }
+.nav-btn:hover svg { transform: scale(1.1); }
+.nav-btn.active {
+  background: var(--tone-bg); border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--tone) 35%, transparent);
+}
+.nav-btn.active::before {
+  content: ""; position: absolute; left: -12px; top: 10px; bottom: 10px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--tone);
+}
+.nav-btn.tone-amber { --tone: var(--amber); --tone-bg: rgba(251, 191, 36, 0.14); }
+.nav-btn.tone-blue  { --tone: var(--blue);  --tone-bg: rgba(96, 165, 250, 0.14); }
+.nav-btn.locked { opacity: .38; }
+.nav-btn.locked::after {
+  content: ""; position: absolute; right: 3px; bottom: 3px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--rose); border: 2px solid var(--bg);
+}
+
+/* tooltip (one shared element, positioned by JS) */
+.tooltip {
+  position: fixed; z-index: 80; pointer-events: none;
+  padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  background: var(--panel); border: 1px solid var(--line-strong);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .6);
+  opacity: 0; transition: opacity .12s;
+}
+.tooltip.show { opacity: 1; }
+.tooltip kbd { margin-left: 8px; padding: 1px 5px; border-radius: 5px; font: 600 10px var(--font); color: var(--muted); border: 1px solid rgba(255,255,255,.15); }
+
+/* ---------- main area ---------- */
+main { position: relative; z-index: 10; height: 100vh; margin-left: var(--rail); }
+.page { position: absolute; inset: 0; }
+.page iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+
+/* home */
+.home { display: flex; align-items: center; justify-content: center; padding: 24px; overflow-y: auto; }
+.home-inner { width: 100%; max-width: 920px; text-align: center; }
+.brand {
+  margin: 0; font-weight: 900; letter-spacing: -0.05em; line-height: .95;
+  font-size: clamp(3.2rem, 11vw, 7.5rem);
+  background: linear-gradient(180deg, #fff 30%, #fbcfe8);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 30px rgba(255, 255, 255, .15));
+}
+.brand span { color: var(--pink); -webkit-text-fill-color: var(--pink); }
+.tagline { margin: 18px 0 0; min-height: 2rem; font-size: clamp(1rem, 2.4vw, 1.5rem); font-weight: 300; letter-spacing: .02em; }
+.cursor { display: inline-block; width: 2px; height: 1.1em; margin-left: 4px; vertical-align: -.16em; background: #fff; animation: blink .85s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.who {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 26px;
+  padding: 8px 14px 8px 8px; border-radius: 999px; font-size: 13px;
+  background: rgba(255,255,255,.04); border: 1px solid var(--line);
+}
+.who img, .who .avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: var(--pink-soft); display: grid; place-items: center; font-weight: 800; font-size: 12px; color: var(--pink); }
+.who button { background: none; border: 0; color: var(--pink); font-weight: 700; padding: 0; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 40px; text-align: left; }
+.tile {
+  position: relative; padding: 16px; border-radius: var(--radius);
+  background: rgba(255,255,255,.03); border: 1px solid var(--line);
+  transition: border-color .18s, background .18s, transform .18s;
+}
+.tile:hover { border-color: var(--line-strong); background: var(--pink-soft); transform: translateY(-2px); }
+.tile svg { width: 22px; height: 22px; color: var(--pink); }
+.tile strong { display: block; margin-top: 10px; font-size: 14px; }
+.tile small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
+.tile kbd { position: absolute; top: 12px; right: 12px; font: 600 10px var(--font); color: var(--muted); padding: 1px 6px; border-radius: 5px; border: 1px solid rgba(255,255,255,.12); }
+.tile.locked { opacity: .45; }
+
+/* loading / error states inside pages */
+.state { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: var(--muted); font-size: 13px; }
+.spinner { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(244,114,182,.25); border-top-color: var(--pink); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.state .err { color: #fbcfe8; font-weight: 700; font-size: 14px; }
+.btn {
+  padding: 9px 16px; border-radius: 11px; font-size: 13px; font-weight: 700;
+  background: var(--pink-soft); border: 1px solid var(--line-strong); color: #fbcfe8;
+  transition: background .15s;
+}
+.btn:hover { background: rgba(244,114,182,.26); }
+.btn.primary { background: linear-gradient(90deg, var(--pink), var(--rose)); border: 0; color: #fff; box-shadow: 0 0 20px rgba(244,114,182,.35); }
+.btn.danger { background: var(--rose); border: 0; color: #fff; }
+.btn.ghost { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.1); color: rgba(255,255,255,.8); }
+
+/* ---------- modals ---------- */
+.scrim {
+  position: fixed; inset: 0; z-index: 60; padding: 16px; padding-left: calc(var(--rail) + 16px);
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  animation: fade .15s ease-out;
+}
+@keyframes fade { from { opacity: 0; } }
+.sheet {
+  width: 100%; max-width: 960px; height: 86vh; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 24px; background: var(--panel); border: 1px solid rgba(244,114,182,.3);
+  box-shadow: 0 0 50px rgba(244,114,182,.16);
+  animation: pop .18s ease-out;
+}
+@keyframes pop { from { transform: scale(.97); opacity: 0; } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.sheet-head h2 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+.sheet-head h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); }
+.sheet-head .actions { display: flex; gap: 8px; }
+.icon-btn { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+.icon-btn:hover { background: var(--pink-soft); }
+.sheet-body { flex: 1; position: relative; background: #000; }
+.sheet-body iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+.card {
+  width: 100%; max-width: 480px; padding: 28px; border-radius: 24px;
+  background: #0b0b0f; border: 1px solid var(--line-strong);
+  box-shadow: 0 0 60px rgba(244,114,182,.25); animation: pop .18s ease-out;
+}
+.card h2 { margin: 12px 0 10px; font-size: 22px; font-weight: 900; letter-spacing: -.02em; }
+.card .body { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,.8); white-space: pre-line; max-height: 16rem; overflow-y: auto; }
+.card .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.card .foot { display: flex; justify-content: flex-end; margin-top: 20px; }
+.badge { padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--pink-soft); border: 1px solid var(--line-strong); color: #fbcfe8; }
+.banned { text-align: center; border-color: rgba(244,63,94,.5); box-shadow: 0 0 60px rgba(244,63,94,.25); }
+.banned .mark { width: 56px; height: 56px; margin: 0 auto; border-radius: 16px; display: grid; place-items: center; font-size: 26px; font-weight: 900; color: #fda4af; background: rgba(244,63,94,.18); border: 1px solid rgba(251,113,133,.45); }
+.banned .btn { width: 100%; margin-top: 18px; }
+#bannedScreen { z-index: 100; padding-left: 16px; background: rgba(0,0,0,.95); }
+#updateModal { z-index: 90; padding-left: 16px; }
+
+/* ---------- toast ---------- */
+.toasts { position: fixed; right: 18px; bottom: 18px; z-index: 95; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.toast {
+  max-width: 360px; padding: 11px 15px; border-radius: 12px; font-size: 13px; color: #fbcfe8;
+  background: var(--panel); border: 1px solid var(--line-strong); box-shadow: 0 10px 30px rgba(0,0,0,.6);
+  animation: toastIn .2s ease-out;
+}
+.toast.alert { color: #fff; border-color: var(--amber); }
+.toast.out { opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- sidebar position (chosen in Settings) ---------- */
+/* right */
+body.sb-right .rail { inset: 0 0 0 auto; border-right: 0; border-left: 1px solid var(--line); }
+body.sb-right main { margin-left: 0; margin-right: var(--rail); }
+body.sb-right .nav-btn.active::before { left: auto; right: -12px; border-radius: 3px 0 0 3px; }
+body.sb-right .scrim { padding-left: 16px; padding-right: calc(var(--rail) + 16px); }
+body.sb-right .toasts { right: calc(var(--rail) + 18px); }
+
+/* top and bottom (phones always use one of these) */
+body.horizontal { --bar: 62px; }
+body.horizontal .rail {
+  inset: auto 0 0 0; width: 100%; height: var(--bar); flex-direction: row; padding: 0 10px;
+  border-right: 0; border-top: 1px solid var(--line); background: rgba(10,10,14,.88);
+}
+body.horizontal .rail-logo { margin: 0 6px 0 0; }
+body.horizontal .rail-divider { width: 1px; height: 26px; margin: 0 4px; }
+body.horizontal .rail-group { flex-direction: row; width: auto; }
+body.horizontal .rail-scroll { overflow-x: auto; overflow-y: hidden; height: 100%; align-items: center; padding: 0 4px;
+  mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent); }
+body.horizontal .rail-bottom { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 0 8px; width: auto; height: 100%; align-items: center; }
+body.horizontal .nav-btn.active::before { left: 10px; right: 10px; top: auto; bottom: -11px; width: auto; height: 3px; border-radius: 3px 3px 0 0; }
+body.horizontal main { margin: 0; height: calc(100vh - var(--bar)); }
+body.horizontal .scrim { padding: 16px 16px calc(var(--bar) + 16px); }
+body.horizontal .toasts { bottom: calc(var(--bar) + 14px); }
+body.horizontal.sb-top .rail { inset: 0 0 auto 0; border-top: 0; border-bottom: 1px solid var(--line); }
+body.horizontal.sb-top main { margin-top: var(--bar); }
+body.horizontal.sb-top .nav-btn.active::before { top: -11px; bottom: auto; border-radius: 0 0 3px 3px; }
+body.horizontal.sb-top .scrim { padding: calc(var(--bar) + 16px) 16px 16px; }
+body.horizontal.sb-top .toasts { bottom: 18px; }
+
+@media (max-width: 640px) {
+  body.horizontal .rail-logo, body.horizontal .rail-divider { display: none; }
+  .scrim, body.horizontal .scrim { padding-left: 10px; padding-right: 10px; }
+  .sheet { height: 100%; border-radius: 18px; }
+  .toasts { right: 10px; left: 10px; align-items: stretch; }
+  .tooltip { display: none; }
+  .clock { display: none; }
+}
+
+/* ---------- clock (home screen, top right) ---------- */
+.clock { position: absolute; top: 20px; right: 24px; text-align: right; pointer-events: none; }
+.clock-time { font-size: 28px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.clock-time small { font-size: 13px; font-weight: 700; margin-left: 4px; color: var(--pink); }
+.clock-date { margin-top: 2px; font-size: 12px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+</style>
 </head>
 <body>
-<p class="p1"><span class="s1"></span><br></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p3"><span class="s1"></span><br></p>
-<p class="p4"><span class="s1">J+</span></p>
-<p class="p5"><span class="s1"></span><br></p>
-<p class="p6"><span class="s1"><b></b></span><br></p>
-<p class="p7"><span class="s1"></span><br></p>
-<h1 style="margin: 0.0px 0.0px 0.0px 0.0px; text-align: center; font: 88.0px '.SF NS'; -webkit-text-stroke: #ffffff"><span class="s1">JUSTICE</span><span class="s2">+</span></h1>
-<p class="p9"><span class="s1"></span><br></p>
+
+<div class="glow a"></div><div class="glow b"></div><div class="glow c"></div>
+
+<nav class="rail" aria-label="Main">
+  <button class="rail-logo" type="button" data-go="home" aria-label="JUSTICE+ home">J+</button>
+  <div class="rail-group rail-scroll" id="navMain"></div>
+  <div class="rail-group rail-bottom" id="navBottom"></div>
+</nav>
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+
+<main id="pages">
+  <section class="page home" id="page-home">
+    <div class="clock" aria-live="off">
+      <div class="clock-time" id="clockTime"></div>
+      <div class="clock-date" id="clockDate"></div>
+    </div>
+    <div class="home-inner">
+      <h1 class="brand">JUSTICE<span>+</span></h1>
+      <p class="tagline"><span id="typewriter"></span><span class="cursor" aria-hidden="true"></span></p>
+      <div class="who" id="whoChip"></div>
+      <div class="tiles" id="homeTiles"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Account / Settings sheet -->
+<div class="scrim hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">Account</h2>
+      <div class="actions">
+        <button class="btn ghost" type="button" id="sheetReload">Reload</button>
+        <button class="icon-btn" type="button" id="sheetClose" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- Suspended account -->
+<div class="scrim hidden" id="bannedScreen" role="alertdialog" aria-modal="true" aria-labelledby="bannedTitle">
+  <div class="card banned">
+    <div class="mark">!</div>
+    <h2 id="bannedTitle">Account Suspended</h2>
+    <p class="body" id="bannedReason"></p>
+    <button class="btn danger" type="button" id="bannedSignOut">Sign Out</button>
+  </div>
+</div>
+
+<!-- Update log -->
+<div class="scrim hidden" id="updateModal" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
+  <div class="card">
+    <div class="row">
+      <span class="badge" id="updateBadge">UPDATE</span>
+      <button class="icon-btn" type="button" data-ack-update aria-label="Close">✕</button>
+    </div>
+    <h2 id="updateTitle">What's New on JUSTICE+</h2>
+    <div class="body" id="updateBody"></div>
+    <div class="foot"><button class="btn primary" type="button" data-ack-update>Got it!</button></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- ============================================================
+     App shell (plain script, so the UI still works if Firebase
+     can't load)
+     ============================================================ -->
+<script>
+(function () {
+"use strict";
+
+/* ---------------- settings ---------------- */
+const CONFIG = {
+  rawBase: "https://raw.githubusercontent.com/Mistyitz/scaling-octo-succotash/main/",
+  // Owners are always admins and are the only people who can make
+  // others admins (in ModBoard). Other admins come from the profile's
+  // isAdmin field. These lists only change what the UI shows: real
+  // protection has to come from Firestore security rules.
+  ownerEmails: ["bcarter9@students.wcpss.net", "pointberry8@gmail.com"],
+  devEmails: ["bcarter9@students.wcpss.net", "shpersinger@students.wcpss.net", "abohra2@students.wcpss.net"],
+  storage: {
+    session: "justice_plus_session_backup",
+    globalMod: "justice_plus_global_mod_cache",
+    sidebar: "justice_plus_sidebar_position",
+    seenUpdate: (id) => `justice_plus_seen_update_${id}`
+  },
+  phrases: ["Play Without Limits.", "Explore Without Boundaries.", "Music, Games & Media.", "Your Digital Universe."],
+  frameSandbox: "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"
+};
+
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 20v-6h5v6"/>',
+  play: '<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r=".8"/><circle cx="17.5" cy="13" r=".8"/>',
+  apps: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  chat: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
+  listen: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  watch: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m10 9 5.5 3-5.5 3z"/>',
+  browse: '<circle cx="12" cy="12" r="9"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
+  modboard: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  devboard: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+  account: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.1 2 9.3l6.9-1z"/>'
+};
+
+// Every entry in the app. `path` is a file in the GitHub repo.
+const PAGES = [
+  { key: "home",     label: "Home",   home: true },
+  { key: "play",     label: "Play",   path: "Pages/game",          blurb: "Games library",      lockable: true },
+  { key: "apps",     label: "Apps",   path: "Pages/apps.html",     blurb: "Tools and apps",     lockable: true },
+  { key: "chat",     label: "Chat",   path: "Pages/chat.html",     blurb: "Talk with friends",  lockable: true },
+  { key: "listen",   label: "Listen", path: "Pages/SongSparrow.html", blurb: "SongSparrow music", lockable: true },
+  { key: "watch",    label: "Watch",  path: "Pages/Watch.html",    blurb: "Shows and videos",   lockable: true },
+  { key: "browse",   label: "Browse", path: "Pages/Browser.html",  blurb: "Web browser",        lockable: true },
+  { key: "modboard", label: "ModBoard", path: "Pages/ModBoard.html", role: "admin", tone: "amber" },
+  { key: "devboard", label: "Developer Dashboard", path: "Pages/developer/Dashboard.html", role: "dev", tone: "blue" }
+];
+const SHEETS = [
+  { key: "account",  label: "Account",  path: "Pages/account.html" },
+  { key: "settings", label: "Settings", path: "Pages/Settings.html" }
+];
+
+/* ---------------- tiny helpers ---------------- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const svg = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} },
+  del(key) { try { localStorage.removeItem(key); } catch {} }
+};
+
+// Custom-app icons come from the database, so strip anything that could run code.
+function safeSvgBody(markup) {
+  if (!markup) return ICONS.star;
+  try {
+    const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>`, "image/svg+xml");
+    if (doc.querySelector("parsererror")) return ICONS.star;
+    doc.querySelectorAll("script, foreignObject, iframe, a, use, image, style").forEach((n) => n.remove());
+    doc.querySelectorAll("*").forEach((n) => {
+      [...n.attributes].forEach((a) => {
+        if (/^on/i.test(a.name) || /javascript:/i.test(a.value) || /href$/i.test(a.name)) n.removeAttribute(a.name);
+      });
+    });
+    return doc.documentElement.innerHTML || ICONS.star;
+  } catch { return ICONS.star; }
+}
+
+/* ---------------- state ---------------- */
+const state = {
+  user: null,          // { uid, email, displayName, photoURL }
+  userDoc: null,       // profile document
+  global: Object.assign({ disabledApps: {}, updateLog: {}, customApps: [], liveAlert: null }, store.get(CONFIG.storage.globalMod, {})),
+  current: "home",
+  sheet: null,
+  loaded: new Map(),   // page key -> hash of what is mounted
+  lastAlertId: null,
+  signOut: null        // set by the Firebase module
+};
+
+const cached = store.get(CONFIG.storage.session, null);
+if (cached && cached.uid) state.user = { uid: cached.uid, email: cached.email || "", displayName: cached.displayName || "", photoURL: cached.photoURL || "" };
+
+const email = () => (state.user?.email || "").toLowerCase();
+const isSignedIn = () => Boolean(state.user?.uid);
+const isOwner = () => CONFIG.ownerEmails.includes(email());
+const isAdmin = () => isOwner() || state.userDoc?.isAdmin === true;
+const isDev = () => CONFIG.devEmails.includes(email()) || Boolean(state.userDoc?.isDev);
+const isBanned = () => !isAdmin() && Boolean(state.userDoc?.banned);
+const canSee = (p) => !p.role || (p.role === "admin" ? isAdmin() : p.role === "dev" ? isDev() : p.role === "admin_dev" ? isAdmin() || isDev() : true);
+const isLocked = (key) => !isAdmin() && Boolean(state.global.disabledApps?.[key] || state.userDoc?.disabledApps?.[key]);
+
+function customPages() {
+  const list = Array.isArray(state.global.customApps) ? state.global.customApps : [];
+  return list
+    .filter((a) => a && a.id && /^[\w-]+$/.test(a.id))
+    .map((a) => ({ key: a.id, label: a.name || "App", custom: true, code: a.code || "", icon: safeSvgBody(a.logoSvg), role: a.visibility === "admin" ? "admin" : a.visibility === "admin_dev" ? "admin_dev" : null, lockable: true }))
+    .filter(canSee);
+}
+const allPages = () => [...PAGES.filter(canSee), ...customPages()];
+const findPage = (key) => allPages().find((p) => p.key === key);
+
+/* ---------------- toast ---------------- */
+function toast(message, kind) {
+  const el = document.createElement("div");
+  el.className = "toast" + (kind === "alert" ? " alert" : "");
+  el.textContent = message;
+  $("toasts").appendChild(el);
+  while ($("toasts").children.length > 3) $("toasts").firstChild.remove();
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 300); }, kind === "alert" ? 7000 : 3400);
+}
+
+/* ---------------- loading pages from GitHub ---------------- */
+async function fetchRepoFile(path) {
+  const res = await fetch(`${CONFIG.rawBase}${path}?t=${Date.now()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`HTTP ${res.status} while loading ${path}`);
+  return res.text();
+}
+
+function showLoading(host, label) {
+  host.innerHTML = `<div class="state"><div class="spinner"></div><span>Loading ${esc(label)}…</span></div>`;
+}
+
+function showError(host, label, err, retry) {
+  host.innerHTML = `<div class="state"><p class="err">Couldn't load ${esc(label)}</p><p>${esc(err.message || err)}</p><button class="btn" type="button">Try again</button></div>`;
+  host.querySelector("button").addEventListener("click", retry);
+}
+
+// Writes HTML into a same-origin iframe (document.write keeps the page's
+// real URL, which Firebase sign-in needs; srcdoc would not).
+function mountFrame(host, html, title) {
+  host.innerHTML = "";
+  const frame = document.createElement("iframe");
+  frame.title = `JUSTICE+ ${title}`;
+  frame.setAttribute("sandbox", CONFIG.frameSandbox);
+  frame.setAttribute("allow", "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write");
+  frame.allowFullscreen = true;
+  host.appendChild(frame);
+  const doc = frame.contentDocument || frame.contentWindow.document;
+  doc.open();
+  doc.write(html || "<!DOCTYPE html><html><body style='background:#000'></body></html>");
+  doc.close();
+  frame.addEventListener("load", () => syncFrames());
+  syncFrames();
+  return frame;
+}
+
+function pageHost(page) {
+  let host = $(`page-${page.key}`);
+  if (!host) {
+    host = document.createElement("section");
+    host.className = "page hidden";
+    host.id = `page-${page.key}`;
+    if (page.custom) host.dataset.custom = "true";
+    $("pages").appendChild(host);
+  }
+  return host;
+}
+
+async function loadPage(page, force) {
+  const host = pageHost(page);
+  if (page.custom) {
+    const hash = `${page.label}|${page.code}`;
+    if (!force && state.loaded.get(page.key) === hash) return;
+    state.loaded.set(page.key, hash);
+    mountFrame(host, page.code, page.label);
+    return;
+  }
+  if (!force && state.loaded.has(page.key)) return;
+  state.loaded.set(page.key, "loading");
+  showLoading(host, page.label);
+  try {
+    const html = await fetchRepoFile(page.path);
+    mountFrame(host, html, page.label);
+    state.loaded.set(page.key, "ok");
+  } catch (err) {
+    state.loaded.delete(page.key);
+    showError(host, page.label, err, () => loadPage(page, true));
+  }
+}
+window.reloadGitHubSection = (key) => { const p = findPage(key); if (p) loadPage(p, true); };
+
+/* ---------------- navigation ---------------- */
+function go(key, { quiet } = {}) {
+  const page = findPage(key);
+  if (!page) { if (key !== "home") go("home", { quiet: true }); return; }
+
+  if (!page.home) {
+    if (!isSignedIn()) { if (!quiet) toast("Sign in with your JUSTICE+ account first."); openSheet("account"); return; }
+    if (isLocked(page.key)) { if (!quiet) toast("An administrator has turned this off for now."); return; }
+  }
+
+  closeSheet();
+  state.current = page.key;
+  document.querySelectorAll("#pages > .page").forEach((s) => s.classList.toggle("hidden", s.id !== `page-${page.key}`));
+  if (!page.home) { pageHost(page).classList.remove("hidden"); loadPage(page); }
+  const wanted = page.home ? "" : `#${page.key}`;
+  if (location.hash !== wanted) history.replaceState(null, "", wanted || location.pathname + location.search);
+  markActive();
+}
+
+function openSheet(key, force) {
+  const sheet = SHEETS.find((s) => s.key === key);
+  if (!sheet) return;
+  state.sheet = key;
+  $("sheetTitle").textContent = sheet.label;
+  $("sheet").classList.remove("hidden");
+  markActive();
+  const body = $("sheetBody");
+  if (!force && body.dataset.key === key && body.querySelector("iframe")) return;
+  body.dataset.key = key;
+  showLoading(body, sheet.label);
+  fetchRepoFile(sheet.path)
+    .then((html) => { if (state.sheet === key) mountFrame(body, html, sheet.label); })
+    .catch((err) => { delete body.dataset.key; showError(body, sheet.label, err, () => openSheet(key, true)); });
+}
+
+function closeSheet() {
+  if (!state.sheet) return;
+  state.sheet = null;
+  $("sheet").classList.add("hidden");
+  markActive();
+}
+
+/* ---------------- drawing the nav ---------------- */
+function navButton(page, index) {
+  const tone = page.tone ? ` tone-${page.tone}` : "";
+  const shortcut = index && index < 10 ? index : "";
+  return `<button type="button" class="nav-btn${tone}" data-go="${esc(page.key)}" aria-label="${esc(page.label)}" data-tip="${esc(page.label)}" data-kbd="${shortcut}">${svg(page.icon || ICONS[page.key] || ICONS.star)}</button>`;
+}
+
+function renderNav() {
+  const visible = allPages();
+  const core = visible.filter((p) => !p.custom && !p.role);
+  const staff = visible.filter((p) => !p.custom && p.role);
+  const custom = visible.filter((p) => p.custom);
+  let n = 0;
+  $("navMain").innerHTML =
+    core.map((p) => navButton(p, ++n)).join("") +
+    (custom.length ? `<div class="rail-divider"></div>` + custom.map((p) => navButton(p, ++n)).join("") : "") +
+    (staff.length ? `<div class="rail-divider"></div>` + staff.map((p) => navButton(p)).join("") : "");
+  $("navBottom").innerHTML = SHEETS.map((s) => `<button type="button" class="nav-btn" data-sheet="${s.key}" aria-label="${s.label}" data-tip="${s.label}">${svg(ICONS[s.key])}</button>`).join("");
+
+  $("homeTiles").innerHTML = visible.filter((p) => !p.home && !p.role).map((p, i) =>
+    `<button type="button" class="tile" data-go="${esc(p.key)}">${i < 8 ? `<kbd>${i + 2}</kbd>` : ""}${svg(p.icon || ICONS[p.key] || ICONS.star)}<strong>${esc(p.label)}</strong><small>${esc(p.blurb || "Custom app")}</small></button>`
+  ).join("");
+
+  // Remove pages for custom apps that were deleted or hidden.
+  const keys = new Set(visible.map((p) => p.key));
+  document.querySelectorAll('#pages > .page[data-custom="true"]').forEach((s) => {
+    const k = s.id.slice(5);
+    if (!keys.has(k)) { s.remove(); state.loaded.delete(k); }
+  });
+  if (!keys.has(state.current)) go("home", { quiet: true });
+  markActive();
+}
+
+function markActive() {
+  const activeKey = state.sheet || state.current;
+  document.querySelectorAll("[data-go], [data-sheet]").forEach((b) => {
+    const key = b.dataset.go || b.dataset.sheet;
+    b.classList.toggle("active", key === activeKey && b.classList.contains("nav-btn"));
+    b.classList.toggle("locked", isLocked(key) && Boolean(findPage(key)?.lockable));
+    if (b.classList.contains("nav-btn")) b.setAttribute("aria-current", key === activeKey ? "page" : "false");
+  });
+}
+
+function renderWho() {
+  const chip = $("whoChip");
+  if (!isSignedIn()) {
+    chip.innerHTML = `<span class="avatar">?</span><span>Not signed in ·</span><button type="button" data-sheet="account">Sign in</button>`;
+    return;
+  }
+  const name = state.userDoc?.displayName || state.user.displayName || state.user.email.split("@")[0] || "Player";
+  const photo = state.userDoc?.photoURL || state.user.photoURL;
+  const roles = [isAdmin() && "Admin", isDev() && "Dev"].filter(Boolean).join(" · ");
+  chip.innerHTML = (photo ? `<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="avatar">${esc(name[0].toUpperCase())}</span>`) +
+    `<span>Signed in as <strong>${esc(name)}</strong>${roles ? ` · ${roles}` : ""}</span>`;
+}
+
+/* ---------------- moderation ---------------- */
+function applyModeration() {
+  renderNav();
+  renderWho();
+
+  $("bannedScreen").classList.toggle("hidden", !isBanned());
+  if (isBanned()) {
+    $("bannedReason").textContent = state.userDoc?.banReason || "Your JUSTICE+ account has been suspended by an administrator.";
+    closeSheet();
+  }
+
+  const page = findPage(state.current);
+  if (!page) go("home", { quiet: true });
+  else if (!page.home && isLocked(page.key)) { toast("An administrator has turned this app off."); go("home", { quiet: true }); }
+
+  const upd = state.global.updateLog;
+  if (upd && upd.enabled && upd.versionId && !isBanned() && !store.get(CONFIG.storage.seenUpdate(upd.versionId), false)) {
+    $("updateBadge").textContent = upd.versionTag || "UPDATE";
+    $("updateTitle").textContent = upd.title || "What's New on JUSTICE+";
+    $("updateBody").textContent = upd.body || "";
+    $("updateModal").dataset.version = upd.versionId;
+    $("updateModal").classList.remove("hidden");
+  }
+
+  const alert = state.global.liveAlert;
+  if (alert && alert.id && alert.text && alert.id !== state.lastAlertId && Date.now() - (alert.sentAtMs || 0) < 60000) {
+    state.lastAlertId = alert.id;
+    toast(`Admin alert: ${alert.text}`, "alert");
+  }
+  syncFrames();
+}
+
+/* ---------------- talking to child pages ---------------- */
+// Same message format as before, so existing pages keep working.
+function syncFrames() {
+  const payload = {
+    type: "JUSTICE_SYNC_SESSION",
+    session: state.user,
+    userDoc: state.userDoc,
+    globalSettings: state.global,
+    isAdmin: isAdmin(),
+    isDev: isDev(),
+    isOwner: isOwner()
+  };
+  document.querySelectorAll("iframe").forEach((f) => {
+    try {
+      f.contentWindow.JusticeAuth = window.JusticeAuth;
+      f.contentWindow.postMessage(payload, location.origin === "null" ? "*" : location.origin);
+    } catch {}
+  });
+}
+
+// Only listen to our own frames: any other site could otherwise post a fake "signed in".
+function fromOwnFrame(source) {
+  return [...document.querySelectorAll("iframe")].some((f) => f.contentWindow === source);
+}
+
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || typeof d !== "object" || !fromOwnFrame(e.source)) return;
+  switch (d.type) {
+    case "JUSTICE_REQUEST_SESSION":
+      syncFrames();
+      break;
+    case "JUSTICE_AUTH_SIGNED_IN":
+      if (d.session && d.session.uid) {
+        Justice.setUser(d.session);
+        toast(`Welcome back, ${d.session.displayName || d.session.email || "Player"}!`);
+      }
+      break;
+    case "JUSTICE_AUTH_SIGNED_OUT":
+      Justice.setUser(null);
+      break;
+    case "JUSTICE_SET_SIDEBAR":
+      setSidebar(d.position);
+      break;
+    case "JUSTICE_CUSTOM_APPS_UPDATED":
+      if (Array.isArray(d.customApps)) Justice.setGlobal({ ...state.global, customApps: d.customApps });
+      break;
+  }
+});
+
+/* ---------------- public hooks (used by the Firebase module) ---------------- */
+const Justice = window.Justice = {
+  setUser(user) {
+    const before = state.user?.uid;
+    state.user = user && user.uid ? { uid: user.uid, email: user.email || "", displayName: user.displayName || "", photoURL: user.photoURL || "" } : null;
+    if (state.user) store.set(CONFIG.storage.session, { ...state.user, savedAt: Date.now() });
+    else { store.del(CONFIG.storage.session); state.userDoc = null; }
+    if (state.user && state.sheet === "account" && !before) closeSheet();
+    if (!state.user && state.current !== "home") go("home", { quiet: true });
+    applyModeration();
+  },
+  setUserDoc(data) { state.userDoc = data; applyModeration(); },
+  setGlobal(data) {
+    if (!data || typeof data !== "object") return;
+    state.global = {
+      disabledApps: data.disabledApps || {},
+      updateLog: data.updateLog || {},
+      customApps: Array.isArray(data.customApps) ? data.customApps : [],
+      liveAlert: data.liveAlert || null
+    };
+    store.set(CONFIG.storage.globalMod, state.global);
+    applyModeration();
+  },
+  get user() { return state.user; }
+};
+
+window.JusticeAuth = {
+  getUser: () => state.user,
+  isAdmin, isDev, isOwner,
+  getModerationState: () => ({ user: state.user, userDoc: state.userDoc, global: state.global }),
+  signOut: () => state.signOut ? state.signOut() : Promise.resolve()
+};
+window.justiceSignOutUser = window.JusticeAuth.signOut;
+Object.defineProperties(window, {
+  justiceCurrentUser: { get: () => state.user, configurable: true },
+  justiceUserDocData: { get: () => state.userDoc, configurable: true },
+  justiceGlobalSettings: { get: () => state.global, configurable: true }
+});
+
+// Kept for pages that call it. Opens the game in a normal new tab.
+window.openIntentionalGameTab = (url) => {
+  if (!/^https?:\/\//i.test(url || "")) return;
+  const win = window.open(url, "_blank", "noopener");
+  if (!win) toast("Your browser blocked the new tab. Allow pop-ups for this site.");
+};
+
+// Another tab signed in or out, or got new moderation data.
+window.addEventListener("storage", (e) => {
+  if (e.key === CONFIG.storage.session) {
+    const s = e.newValue ? JSON.parse(e.newValue) : null;
+    if ((s?.uid || null) !== (state.user?.uid || null)) Justice.setUser(s);
+  } else if (e.key === CONFIG.storage.sidebar) {
+    applySidebar();
+  } else if (e.key === CONFIG.storage.globalMod && e.newValue) {
+    try { Justice.setGlobal(JSON.parse(e.newValue)); } catch {}
+  }
+});
+
+/* ---------------- events ---------------- */
+document.addEventListener("click", (e) => {
+  const goBtn = e.target.closest("[data-go]");
+  if (goBtn) { go(goBtn.dataset.go); return; }
+  const sheetBtn = e.target.closest("[data-sheet]");
+  if (sheetBtn) { state.sheet === sheetBtn.dataset.sheet ? closeSheet() : openSheet(sheetBtn.dataset.sheet); return; }
+  if (e.target.closest("[data-ack-update]")) {
+    const id = $("updateModal").dataset.version;
+    if (id) store.set(CONFIG.storage.seenUpdate(id), 1);
+    $("updateModal").classList.add("hidden");
+  }
+});
+$("sheetClose").addEventListener("click", closeSheet);
+$("sheetReload").addEventListener("click", () => state.sheet && openSheet(state.sheet, true));
+$("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeSheet(); });
+$("bannedSignOut").addEventListener("click", () => window.JusticeAuth.signOut().catch(() => {}));
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (!$("updateModal").classList.contains("hidden")) document.querySelector("[data-ack-update]").click();
+    else closeSheet();
+    return;
+  }
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[1-9]$/.test(e.key)) {
+    const btn = document.querySelector(`#navMain [data-kbd="${e.key}"]`);
+    if (btn) go(btn.dataset.go);
+  }
+});
+
+window.addEventListener("hashchange", () => go(location.hash.slice(1) || "home"));
+
+// Tooltips for the rail
+const tip = $("tooltip");
+document.addEventListener("pointerover", (e) => {
+  const b = e.target.closest(".nav-btn[data-tip]");
+  if (!b) { tip.classList.remove("show"); return; }
+  const r = b.getBoundingClientRect();
+  tip.innerHTML = esc(b.dataset.tip) + (b.dataset.kbd ? `<kbd>${b.dataset.kbd}</kbd>` : "");
+  tip.classList.add("show");
+  const w = tip.offsetWidth, h = tip.offsetHeight, pos = document.body.dataset.sidebar;
+  let x = r.right + 10, y = r.top + r.height / 2 - h / 2;
+  if (document.body.classList.contains("horizontal")) {
+    x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+    y = pos === "top" ? r.bottom + 10 : r.top - h - 10;
+  } else if (pos === "right") {
+    x = r.left - w - 10;
+  }
+  tip.style.left = `${x}px`;
+  tip.style.top = `${y}px`;
+});
+
+/* ---------------- sidebar position ---------------- */
+const SIDEBAR_SPOTS = ["left", "right", "top", "bottom"];
+const phone = matchMedia("(max-width: 640px)");
+function applySidebar(pos) {
+  if (!SIDEBAR_SPOTS.includes(pos)) pos = store.get(CONFIG.storage.sidebar, "left");
+  if (!SIDEBAR_SPOTS.includes(pos)) pos = "left";
+  const b = document.body;
+  // Phones have no room for a side rail, so left/right become a bottom bar there.
+  const horizontal = pos === "top" || pos === "bottom" || phone.matches;
+  b.classList.toggle("horizontal", horizontal);
+  b.classList.toggle("sb-top", pos === "top");
+  b.classList.toggle("sb-right", pos === "right" && !horizontal);
+  b.dataset.sidebar = pos;
+}
+function setSidebar(pos) {
+  if (!SIDEBAR_SPOTS.includes(pos)) return;
+  store.set(CONFIG.storage.sidebar, pos);
+  applySidebar(pos);
+}
+window.JusticeSetSidebar = setSidebar;
+phone.addEventListener("change", () => applySidebar());
+applySidebar();
+
+/* ---------------- clock ---------------- */
+(function clock() {
+  const t = $("clockTime"), d = $("clockDate");
+  const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+  const dateFmt = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
+  function draw() {
+    const now = new Date();
+    const parts = timeFmt.formatToParts(now);
+    const period = parts.find((p) => p.type === "dayPeriod")?.value || "";
+    const time = parts.filter((p) => p.type !== "dayPeriod").map((p) => p.value).join("").trim();
+    t.innerHTML = esc(time) + (period ? `<small>${esc(period)}</small>` : "");
+    d.textContent = dateFmt.format(now);
+  }
+  draw();
+  // tick exactly on each new minute
+  setTimeout(function tick() { draw(); setTimeout(tick, 60000 - (Date.now() % 60000)); }, 60000 - (Date.now() % 60000));
+})();
+
+/* ---------------- typewriter ---------------- */
+(function typewriter() {
+  const el = $("typewriter");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = CONFIG.phrases[0]; return; }
+  let p = 0, i = 0, deleting = false;
+  (function tick() {
+    const phrase = CONFIG.phrases[p];
+    i += deleting ? -1 : 1;
+    el.textContent = phrase.slice(0, i);
+    if (!deleting && i === phrase.length) { deleting = true; return setTimeout(tick, 2000); }
+    if (deleting && i === 0) { deleting = false; p = (p + 1) % CONFIG.phrases.length; return setTimeout(tick, 450); }
+    setTimeout(tick, deleting ? 40 : 75);
+  })();
+})();
+
+/* ---------------- start ---------------- */
+applyModeration();
+if (location.hash.length > 1) go(location.hash.slice(1), { quiet: true });
+})();
+</script>
+
+<!-- ============================================================
+     Firebase: sign-in state and live moderation
+     ============================================================ -->
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
+  authDomain: "justice-58f2f.firebaseapp.com",
+  projectId: "justice-58f2f",
+  storageBucket: "justice-58f2f.firebasestorage.app",
+  messagingSenderId: "797966299171",
+  appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
+};
+const APP_ID = typeof __app_id !== "undefined" ? __app_id : firebaseConfig.projectId;
+const MOD_DOC = ["artifacts", APP_ID, "public", "data", "system", "moderation"];
+
+const app = getApps()[0] || initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const Justice = window.Justice;
+
+window.JusticeAuth.signOut = () => signOut(auth);
+window.justiceSignOutUser = window.JusticeAuth.signOut;
+
+/* --- global moderation: live listener, with a REST fallback if it fails --- */
+function decode(v) {
+  if (!v || typeof v !== "object") return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("booleanValue" in v) return Boolean(v.booleanValue);
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return Number(v.doubleValue);
+  if ("timestampValue" in v) return v.timestampValue;
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(decode);
+  if ("mapValue" in v) return Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, decode(x)]));
+  return null;
+}
+
+let pollTimer = null;
+async function pollViaRest() {
+  try {
+    const headers = {};
+    if (auth.currentUser) headers.Authorization = `Bearer ${await auth.currentUser.getIdToken()}`;
+    const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${MOD_DOC.join("/")}?key=${firebaseConfig.apiKey}`;
+    const res = await fetch(url, { cache: "no-store", headers });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.fields) Justice.setGlobal(decode({ mapValue: { fields: json.fields } }));
+    }
+  } catch {}
+}
+
+let unsubGlobal = null;
+function watchGlobal() {
+  unsubGlobal?.();
+  unsubGlobal = onSnapshot(doc(db, ...MOD_DOC), (snap) => {
+    clearInterval(pollTimer); pollTimer = null;
+    Justice.setGlobal(snap.exists() ? snap.data() : {});
+  }, () => {
+    // Live listener refused (rules or network): check every 15 seconds instead.
+    pollViaRest();
+    if (!pollTimer) pollTimer = setInterval(pollViaRest, 15000);
+  });
+}
+
+/* --- the signed-in user's own profile (bans, per-user locks, roles) --- */
+let unsubUser = null;
+function watchUser(uid) {
+  unsubUser?.(); unsubUser = null;
+  if (!uid) { Justice.setUserDoc(null); return; }
+  unsubUser = onSnapshot(doc(db, "artifacts", APP_ID, "users", uid, "profile", "main"),
+    (snap) => Justice.setUserDoc(snap.exists() ? snap.data() : {}),
+    () => {});
+}
+
+onAuthStateChanged(auth, (user) => {
+  Justice.setUser(user);
+  watchUser(user?.uid || null);
+  watchGlobal(); // re-attach so rules that depend on sign-in apply
+});
+</script>
 </body>
 </html>
