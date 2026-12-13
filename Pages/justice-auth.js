@@ -12,10 +12,10 @@ const FIREBASE_CONFIG = {
 };
 
 const APP_ID = typeof __app_id !== "undefined" ? __app_id : "justice-58f2f";
+// Owners: always admins, and the only people who can make others admins.
 const ADMIN_EMAILS = [
     "bcarter9@students.wcpss.net",
-    "pointberry8@gmail.com",
-    "b633003649@gmail.com"
+    "pointberry8@gmail.com"
 ].map(e => e.toLowerCase());
 
 const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
@@ -153,8 +153,7 @@ onAuthStateChanged(auth, async (user) => {
         return;
     }
 
-    const admin = isAdminEmail(user.email);
-    subscribeLiveUserBan(user.uid, admin);
+    let admin = isAdminEmail(user.email);
     let displayName = user.displayName || (user.email ? user.email.split("@")[0] : "Player");
     let photoURL = user.photoURL || "";
 
@@ -164,8 +163,10 @@ onAuthStateChanged(auth, async (user) => {
             const d = snap.data();
             if (d.displayName) displayName = d.displayName;
             if (d.photoURL) photoURL = d.photoURL;
+            if (d.isAdmin === true) admin = true; // admins made in ModBoard
         }
     } catch (e) {}
+    subscribeLiveUserBan(user.uid, admin);
 
     currentSession = {
         uid: user.uid,
