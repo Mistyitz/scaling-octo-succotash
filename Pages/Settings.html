@@ -49,9 +49,14 @@
                 <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">JUSTICE+ Settings</h1>
                 <p class="text-xs text-white/60 mt-0.5">Customize your Browse engine and sync preferences across sessions.</p>
             </div>
-            <span id="syncStatusPill" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-white/[0.06] border border-pink-500/25 text-pink-200 shrink-0">
-                Local Ready
-            </span>
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="adminBadge" class="hidden text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300">
+                    Admin View
+                </span>
+                <span id="syncStatusPill" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-white/[0.06] border border-pink-500/25 text-pink-200">
+                    Local Ready
+                </span>
+            </div>
         </div>
 
         <!-- Browser Engine Selector Card -->
@@ -65,108 +70,15 @@
                         </svg>
                         <span>Default Browse Engine</span>
                     </h2>
-                    <p class="text-xs text-white/60 mt-0.5">Choose which web browser opens inside the <span class="text-pink-300 font-semibold">Browse</span> tab.</p>
+                    <p class="text-xs text-white/60 mt-0.5">Choose which web browser opens inside the <span class="text-pink-300 font-semibold">Browse</span> tab. Popups are blocked on all engines.</p>
                 </div>
+                <span id="healthCheckPill" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/10 text-white/60 shrink-0">
+                    Checking engines...
+                </span>
             </div>
 
-            <!-- Browser Options -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-                <!-- Option 1: Educationate (Default) -->
-                <button
-                    type="button"
-                    data-browser-id="educationate"
-                    class="browser-option-card group text-left rounded-2xl p-4 border transition-all duration-200 bg-white/[0.03] border-white/10 hover:border-pink-400/45 flex flex-col justify-between gap-3"
-                >
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="px-2.5 py-0.5 rounded-lg bg-pink-500/20 border border-pink-400/35 text-[10px] font-bold uppercase tracking-wider text-pink-200">
-                            Browser 1
-                        </span>
-                        <span class="active-indicator hidden px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[10px] font-bold text-emerald-300">
-                            ✓ Active
-                        </span>
-                    </div>
-                    <div>
-                        <div class="text-sm sm:text-base font-extrabold text-white group-hover:text-pink-200 transition-colors">
-                            Educationate
-                        </div>
-                        <div class="text-[11px] text-white/50 mt-0.5">
-                            Primary Browse Engine
-                        </div>
-                    </div>
-                </button>
-
-                <!-- Option 2: Bullpx -->
-                <button
-                    type="button"
-                    data-browser-id="bullpx"
-                    class="browser-option-card group text-left rounded-2xl p-4 border transition-all duration-200 bg-white/[0.03] border-white/10 hover:border-pink-400/45 flex flex-col justify-between gap-3"
-                >
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/35 text-[10px] font-bold uppercase tracking-wider text-amber-200">
-                            Browser 2
-                        </span>
-                        <span class="active-indicator hidden px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[10px] font-bold text-emerald-300">
-                            ✓ Active
-                        </span>
-                    </div>
-                    <div>
-                        <div class="text-sm sm:text-base font-extrabold text-white group-hover:text-pink-200 transition-colors">
-                            Bullpx
-                        </div>
-                        <div class="text-[11px] text-white/50 mt-0.5">
-                            Alternative Browse Engine
-                        </div>
-                    </div>
-                </button>
-
-                <!-- Option 3: Glim Study -->
-                <button
-                    type="button"
-                    data-browser-id="glim"
-                    class="browser-option-card group text-left rounded-2xl p-4 border transition-all duration-200 bg-white/[0.03] border-white/10 hover:border-pink-400/45 flex flex-col justify-between gap-3"
-                >
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="px-2.5 py-0.5 rounded-lg bg-purple-500/20 border border-purple-400/35 text-[10px] font-bold uppercase tracking-wider text-purple-200">
-                            Browser 3
-                        </span>
-                        <span class="active-indicator hidden px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[10px] font-bold text-emerald-300">
-                            ✓ Active
-                        </span>
-                    </div>
-                    <div>
-                        <div class="text-sm sm:text-base font-extrabold text-white group-hover:text-pink-200 transition-colors">
-                            Glim Study
-                        </div>
-                        <div class="text-[11px] text-white/50 mt-0.5">
-                            Alternative Browse Engine
-                        </div>
-                    </div>
-                </button>
-
-                <!-- Option 4: Daydream -->
-                <button
-                    type="button"
-                    data-browser-id="daydream"
-                    class="browser-option-card group text-left rounded-2xl p-4 border transition-all duration-200 bg-white/[0.03] border-white/10 hover:border-pink-400/45 flex flex-col justify-between gap-3"
-                >
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="px-2.5 py-0.5 rounded-lg bg-sky-500/20 border border-sky-400/35 text-[10px] font-bold uppercase tracking-wider text-sky-200">
-                            Browser 4
-                        </span>
-                        <span class="active-indicator hidden px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[10px] font-bold text-emerald-300">
-                            ✓ Active
-                        </span>
-                    </div>
-                    <div>
-                        <div class="text-sm sm:text-base font-extrabold text-white group-hover:text-pink-200 transition-colors">
-                            Daydream
-                        </div>
-                        <div class="text-[11px] text-white/50 mt-0.5">
-                            Alternative Browse Engine
-                        </div>
-                    </div>
-                </button>
-            </div>
+            <!-- Browser Options Grid -->
+            <div id="browserGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1"></div>
         </section>
 
     </div>
@@ -183,22 +95,74 @@
             educationate: {
                 id: "educationate",
                 label: "Educationate",
+                subtitle: "Primary Browse Engine",
+                badgeText: "Browser 1",
+                badgeStyle: "bg-pink-500/20 border-pink-400/35 text-pink-200",
                 url: "https://storage.googleapis.com/educationate/index.html"
             },
             bullpx: {
                 id: "bullpx",
                 label: "Bullpx",
+                subtitle: "Alternative Browse Engine",
+                badgeText: "Browser 2",
+                badgeStyle: "bg-amber-500/20 border-amber-400/35 text-amber-200",
                 url: "https://bullpxbklol.s3.dualstack.us-east-1.amazonaws.com/index.svg"
             },
             glim: {
                 id: "glim",
                 label: "Glim Study",
+                subtitle: "Alternative Browse Engine",
+                badgeText: "Browser 3",
+                badgeStyle: "bg-purple-500/20 border-purple-400/35 text-purple-200",
                 url: "https://s3.amazonaws.com/glimstudy/index.html"
             },
             daydream: {
                 id: "daydream",
                 label: "Daydream",
+                subtitle: "Alternative Browse Engine",
+                badgeText: "Browser 4",
+                badgeStyle: "bg-sky-500/20 border-sky-400/35 text-sky-200",
                 url: "https://s3.us-east-1.amazonaws.com/h7ww/index.html"
+            },
+            desync: {
+                id: "desync",
+                label: "DeSync",
+                subtitle: "S3 Browse Engine",
+                badgeText: "Browser 5",
+                badgeStyle: "bg-rose-500/20 border-rose-400/35 text-rose-200",
+                url: "https://s3.amazonaws.com/desynctutorsyou/index.html"
+            },
+            desync_cdn: {
+                id: "desync_cdn",
+                label: "DeSync (CDN)",
+                subtitle: "jsDelivr Mirror Engine",
+                badgeText: "Browser 6",
+                badgeStyle: "bg-orange-500/20 border-orange-400/35 text-orange-200",
+                url: "https://cdn.jsdelivr.net/gh/omaristhefunny/desynctutorsyou@main/index.svg"
+            },
+            learningtogether: {
+                id: "learningtogether",
+                label: "Learning Together",
+                subtitle: "S3 Browse Engine",
+                badgeText: "Browser 7",
+                badgeStyle: "bg-teal-500/20 border-teal-400/35 text-teal-200",
+                url: "https://learningtogether.s3.amazonaws.com/index.html"
+            },
+            math_s3: {
+                id: "math_s3",
+                label: "Math (S3)",
+                subtitle: "S3 Path Engine",
+                badgeText: "Browser 8",
+                badgeStyle: "bg-indigo-500/20 border-indigo-400/35 text-indigo-200",
+                url: "https://s3.amazonaws.com/math/index.html"
+            },
+            math_sub: {
+                id: "math_sub",
+                label: "Math (Subdomain)",
+                subtitle: "S3 Subdomain Engine",
+                badgeText: "Browser 9",
+                badgeStyle: "bg-cyan-500/20 border-cyan-400/35 text-cyan-200",
+                url: "https://math.s3.amazonaws.com/index.html"
             }
         };
 
@@ -219,8 +183,15 @@
         const db = getFirestore(app);
 
         let currentUser = null;
+        let isAdminUser = false;
         let selectedBrowserId = localStorage.getItem(STORAGE_KEY) || "educationate";
         if (!BROWSER_PRESETS[selectedBrowserId]) selectedBrowserId = "educationate";
+
+        // Track health status per browserId: "checking" | "ok" | "failed"
+        const browserHealth = {};
+        Object.keys(BROWSER_PRESETS).forEach(id => {
+            browserHealth[id] = "checking";
+        });
 
         function showToast(message) {
             const toast = document.getElementById("settingsToast");
@@ -237,7 +208,6 @@
                 localStorage.setItem(STORAGE_KEY, preset.id);
             } catch (e) {}
 
-            // Notify parent window & any open Browse iframe immediately
             const payload = {
                 type: "JUSTICE_BROWSER_CHANGED",
                 browserId: preset.id,
@@ -257,34 +227,115 @@
             } catch (e) {}
         }
 
-        function renderBrowserSelection(browserId) {
-            const preset = BROWSER_PRESETS[browserId] || BROWSER_PRESETS.educationate;
-            selectedBrowserId = preset.id;
+        async function checkUrlReachable(url, timeoutMs = 6000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-            document.querySelectorAll(".browser-option-card").forEach(card => {
-                const cardId = card.getAttribute("data-browser-id");
-                const isSelected = cardId === preset.id;
-                const badge = card.querySelector(".active-indicator");
-
-                if (isSelected) {
-                    card.classList.add("bg-pink-500/15", "border-pink-400/60", "shadow-[0_0_25px_rgba(244,114,182,0.2)]");
-                    card.classList.remove("bg-white/[0.03]", "border-white/10");
-                    if (badge) badge.classList.remove("hidden");
-                } else {
-                    card.classList.remove("bg-pink-500/15", "border-pink-400/60", "shadow-[0_0_25px_rgba(244,114,182,0.2)]");
-                    card.classList.add("bg-white/[0.03]", "border-white/10");
-                    if (badge) badge.classList.add("hidden");
+            try {
+                // First attempt CORS-enabled fetch to inspect HTTP status codes (e.g. 403/404 on S3)
+                const res = await fetch(url, {
+                    method: "GET",
+                    mode: "cors",
+                    cache: "no-store",
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                return res.ok;
+            } catch (corsOrNetErr) {
+                clearTimeout(timer);
+                if (corsOrNetErr.name === "AbortError") {
+                    return false;
                 }
+
+                // If CORS blocked reading the response, fall back to no-cors probe to distinguish
+                // an opaque reachable server from a DNS/connection/network failure.
+                const fallbackController = new AbortController();
+                const fallbackTimer = setTimeout(() => fallbackController.abort(), timeoutMs);
+                try {
+                    await fetch(url, {
+                        method: "GET",
+                        mode: "no-cors",
+                        cache: "no-store",
+                        signal: fallbackController.signal
+                    });
+                    clearTimeout(fallbackTimer);
+                    return true;
+                } catch (netErr) {
+                    clearTimeout(fallbackTimer);
+                    return false;
+                }
+            }
+        }
+
+        function renderBrowserGrid() {
+            const grid = document.getElementById("browserGrid");
+            if (!grid) return;
+
+            grid.innerHTML = "";
+
+            Object.values(BROWSER_PRESETS).forEach(preset => {
+                const status = browserHealth[preset.id];
+                const isFailed = status === "failed";
+
+                // Hide broken engines for everyone except admins
+                if (isFailed && !isAdminUser) {
+                    return;
+                }
+
+                const isSelected = selectedBrowserId === preset.id;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.setAttribute("data-browser-id", preset.id);
+                btn.className = [
+                    "browser-option-card group text-left rounded-2xl p-4 border transition-all duration-200 flex flex-col justify-between gap-3",
+                    isSelected
+                        ? "bg-pink-500/15 border-pink-400/60 shadow-[0_0_25px_rgba(244,114,182,0.2)]"
+                        : "bg-white/[0.03] border-white/10 hover:border-pink-400/45",
+                    isFailed ? "opacity-75 border-red-500/40" : ""
+                ].join(" ");
+
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-lg border text-[10px] font-bold uppercase tracking-wider ${preset.badgeStyle}">
+                            ${preset.badgeText}
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            ${isFailed ? `
+                                <span class="px-2 py-0.5 rounded-full bg-red-500/20 border border-red-400/45 text-[10px] font-bold text-red-300">
+                                    Unreachable (Admin)
+                                </span>
+                            ` : ""}
+                            <span class="active-indicator ${isSelected ? "" : "hidden"} px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[10px] font-bold text-emerald-300">
+                                ✓ Active
+                            </span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-sm sm:text-base font-extrabold text-white group-hover:text-pink-200 transition-colors">
+                            ${preset.label}
+                        </div>
+                        <div class="text-[11px] text-white/50 mt-0.5">
+                            ${preset.subtitle}
+                        </div>
+                    </div>
+                `;
+
+                btn.addEventListener("click", () => selectBrowser(preset.id));
+                grid.appendChild(btn);
             });
         }
 
-        async function selectBrowser(browserId) {
+        async function selectBrowser(browserId, silent = false) {
             const preset = BROWSER_PRESETS[browserId];
             if (!preset) return;
 
-            renderBrowserSelection(preset.id);
+            selectedBrowserId = preset.id;
+            renderBrowserGrid();
             broadcastBrowserChange(preset);
-            showToast(`Switched Browse engine to ${preset.label}`);
+
+            if (!silent) {
+                showToast(`Switched Browse engine to ${preset.label}`);
+            }
 
             if (currentUser) {
                 const pill = document.getElementById("syncStatusPill");
@@ -304,36 +355,79 @@
             }
         }
 
-        document.querySelectorAll(".browser-option-card").forEach(card => {
-            card.addEventListener("click", () => {
-                const id = card.getAttribute("data-browser-id");
-                selectBrowser(id);
-            });
-        });
+        async function runEngineHealthChecks() {
+            const healthPill = document.getElementById("healthCheckPill");
+            const entries = Object.values(BROWSER_PRESETS);
 
-        // Initial render from localStorage
-        renderBrowserSelection(selectedBrowserId);
+            await Promise.all(entries.map(async (preset) => {
+                const ok = await checkUrlReachable(preset.url);
+                browserHealth[preset.id] = ok ? "ok" : "failed";
+            }));
+
+            const onlineCount = Object.values(browserHealth).filter(s => s === "ok").length;
+            if (healthPill) {
+                healthPill.textContent = `${onlineCount}/${entries.length} Online`;
+            }
+
+            // If non-admin currently has a broken engine selected, reset to primary default
+            if (!isAdminUser && browserHealth[selectedBrowserId] === "failed") {
+                await selectBrowser("educationate", true);
+                showToast("Previous engine was unavailable — switched to Educationate");
+            } else {
+                renderBrowserGrid();
+            }
+        }
+
+        // Initial render & health verification
+        renderBrowserGrid();
+        runEngineHealthChecks();
 
         onAuthStateChanged(auth, async (user) => {
             currentUser = user;
             const pill = document.getElementById("syncStatusPill");
+            const adminBadge = document.getElementById("adminBadge");
 
             if (!user) {
+                isAdminUser = false;
+                if (adminBadge) adminBadge.classList.add("hidden");
                 pill.textContent = "Local Storage";
+                renderBrowserGrid();
                 return;
             }
 
             pill.textContent = "Cloud Synced";
+
             try {
+                // Check Firebase Auth custom claims for admin status
+                const tokenResult = await user.getIdTokenResult();
+                const claimAdmin = Boolean(tokenResult?.claims?.admin || tokenResult?.claims?.role === "admin");
+
+                // Check Firestore profile document for admin flag & saved browser preference
                 const snap = await getDoc(doc(db, "artifacts", appId, "users", user.uid, "profile", "main"));
-                if (snap.exists()) {
-                    const savedBrowserId = snap.data()?.preferences?.browserId;
-                    if (savedBrowserId && BROWSER_PRESETS[savedBrowserId]) {
-                        renderBrowserSelection(savedBrowserId);
+                const data = snap.exists() ? snap.data() : {};
+                const profileAdmin = Boolean(
+                    data?.isAdmin === true ||
+                    data?.admin === true ||
+                    data?.role === "admin"
+                );
+
+                isAdminUser = claimAdmin || profileAdmin;
+
+                if (adminBadge) {
+                    adminBadge.classList.toggle("hidden", !isAdminUser);
+                }
+
+                const savedBrowserId = data?.preferences?.browserId;
+                if (savedBrowserId && BROWSER_PRESETS[savedBrowserId]) {
+                    // Only restore failed browser if user is admin or health check hasn't failed
+                    if (isAdminUser || browserHealth[savedBrowserId] !== "failed") {
+                        selectedBrowserId = savedBrowserId;
                         broadcastBrowserChange(BROWSER_PRESETS[savedBrowserId]);
                     }
                 }
             } catch (e) {}
+
+            renderBrowserGrid();
         });
     </script>
 </body>
