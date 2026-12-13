@@ -275,10 +275,10 @@
             }
         }
 
+        // Owners: always admins. Other admins are set in ModBoard.
         const ADMIN_EMAILS = [
             "bcarter9@students.wcpss.net",
-            "pointberry8@gmail.com",
-            "b633003649@gmail.com"
+            "pointberry8@gmail.com"
         ].map(e => e.toLowerCase());
 
         function isAdminEmail(email) {
@@ -495,8 +495,8 @@
                 displayName: existing.displayName || fallbackName,
                 photoURL: user.photoURL || existing.photoURL || "",
                 bio: existing.bio || "",
-                isAdmin: admin,
-                role: admin ? "admin" : "user",
+                isAdmin: admin || existing.isAdmin === true,
+                role: (admin || existing.isAdmin === true) ? "admin" : (existing.isDev === true ? "developer" : "user"),
                 setupComplete: Boolean(existing.setupComplete || existing.displayName)
             };
 
