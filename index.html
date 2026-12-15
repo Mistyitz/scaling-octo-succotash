@@ -94,7 +94,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--rose); border: 2px solid var(--bg);
 }
 
-/* tooltip (one shared element, positioned by JS) */
+/* tooltip */
 .tooltip {
   position: fixed; z-index: 80; pointer-events: none;
   padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; white-space: nowrap;
@@ -228,14 +228,12 @@ body.horizontal.sb-top .page-label { top: calc(var(--bar) + 12px); }
 @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } }
 
 /* ---------- sidebar position (chosen in Settings) ---------- */
-/* right */
 body.sb-right .rail { inset: 0 0 0 auto; border-right: 0; border-left: 1px solid var(--line); }
 body.sb-right main { margin-left: 0; margin-right: var(--rail); }
 body.sb-right .nav-btn.active::before { left: auto; right: -8px; border-radius: 3px 0 0 3px; }
 body.sb-right .scrim { padding-left: 16px; padding-right: calc(var(--rail) + 16px); }
 body.sb-right .toasts { right: calc(var(--rail) + 18px); }
 
-/* top and bottom (phones always use one of these) */
 body.horizontal { --bar: 52px; }
 body.horizontal .rail {
   inset: auto 0 0 0; width: 100%; height: var(--bar); flex-direction: row; padding: 0 10px;
@@ -341,10 +339,6 @@ body.horizontal.sb-top .toasts { bottom: 18px; }
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<!-- ============================================================
-     App shell (plain script, so the UI still works if Firebase
-     can't load)
-     ============================================================ -->
 <script>
 (function () {
 "use strict";
@@ -352,16 +346,13 @@ body.horizontal.sb-top .toasts { bottom: 18px; }
 /* ---------------- settings ---------------- */
 const CONFIG = {
   rawBase: "https://raw.githubusercontent.com/Mistyitz/scaling-octo-succotash/main/",
-  // Owners are always admins and are the only people who can make
-  // others admins (in ModBoard). Other admins come from the profile's
-  // isAdmin field. These lists only change what the UI shows: real
-  // protection has to come from Firestore security rules.
   ownerEmails: ["bcarter9@students.wcpss.net", "pointberry8@gmail.com"],
   devEmails: ["bcarter9@students.wcpss.net", "shpersinger@students.wcpss.net", "abohra2@students.wcpss.net"],
   storage: {
     session: "justice_plus_session_backup",
     globalMod: "justice_plus_global_mod_cache",
     sidebar: "justice_plus_sidebar_position",
+    installedPlugins: "justice_plus_installed_plugins",
     seenUpdate: (id) => `justice_plus_seen_update_${id}`
   },
   phrases: ["Play Without Limits.", "Explore Without Boundaries.", "Music, Games & Media.", "Your Digital Universe."],
@@ -372,6 +363,7 @@ const ICONS = {
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 20v-6h5v6"/>',
   play: '<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r=".8"/><circle cx="17.5" cy="13" r=".8"/>',
   apps: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  shop: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
   chat: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
   listen: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   watch: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m10 9 5.5 3-5.5 3z"/>',
@@ -383,11 +375,11 @@ const ICONS = {
   star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.1 2 9.3l6.9-1z"/>'
 };
 
-// Every entry in the app. `path` is a file in the GitHub repo.
 const PAGES = [
   { key: "home",     label: "Home",   home: true },
   { key: "play",     label: "Play",   path: "Pages/game",          blurb: "Games library",      lockable: true },
   { key: "apps",     label: "Apps",   path: "Pages/apps.html",     blurb: "Tools and apps",     lockable: true },
+  { key: "shop",     label: "Shop",   path: "Plugins/shop.html",   blurb: "App store & plugins", lockable: true },
   { key: "chat",     label: "Chat",   path: "Pages/chat.html",     blurb: "Talk with friends",  lockable: true },
   { key: "listen",   label: "Listen", path: "Pages/SongSparrow.html", blurb: "SongSparrow music", lockable: true },
   { key: "watch",    label: "Watch",  path: "Pages/Watch.html",    blurb: "Shows and videos",   lockable: true },
@@ -410,7 +402,6 @@ const store = {
   del(key) { try { localStorage.removeItem(key); } catch {} }
 };
 
-// Custom-app icons come from the database, so strip anything that could run code.
 function safeSvgBody(markup) {
   if (!markup) return ICONS.star;
   try {
@@ -428,14 +419,14 @@ function safeSvgBody(markup) {
 
 /* ---------------- state ---------------- */
 const state = {
-  user: null,          // { uid, email, displayName, photoURL }
-  userDoc: null,       // profile document
+  user: null,
+  userDoc: null,
   global: Object.assign({ disabledApps: {}, updateLog: {}, customApps: [], liveAlert: null }, store.get(CONFIG.storage.globalMod, {})),
   current: "home",
   sheet: null,
-  loaded: new Map(),   // page key -> hash of what is mounted
+  loaded: new Map(),
   lastAlertId: null,
-  signOut: null        // set by the Firebase module
+  signOut: null
 };
 
 const cached = store.get(CONFIG.storage.session, null);
@@ -451,11 +442,17 @@ const canSee = (p) => !p.role || (p.role === "admin" ? isAdmin() : p.role === "d
 const isLocked = (key) => !isAdmin() && Boolean(state.global.disabledApps?.[key] || state.userDoc?.disabledApps?.[key]);
 
 function customPages() {
-  const list = Array.isArray(state.global.customApps) ? state.global.customApps : [];
-  return list
+  const dbList = Array.isArray(state.global.customApps) ? state.global.customApps : [];
+  const dbMapped = dbList
     .filter((a) => a && a.id && /^[\w-]+$/.test(a.id))
-    .map((a) => ({ key: a.id, label: a.name || "App", custom: true, code: a.code || "", icon: safeSvgBody(a.logoSvg), role: a.visibility === "admin" ? "admin" : a.visibility === "admin_dev" ? "admin_dev" : null, lockable: true }))
-    .filter(canSee);
+    .map((a) => ({ key: a.id, label: a.name || "App", custom: true, code: a.code || "", icon: safeSvgBody(a.logoSvg), role: a.visibility === "admin" ? "admin" : a.visibility === "admin_dev" ? "admin_dev" : null, lockable: true }));
+
+  const shopList = isSignedIn() && Array.isArray(state.userDoc?.installedPlugins) ? state.userDoc.installedPlugins : [];
+  const shopMapped = shopList
+    .filter((p) => p && p.id && p.path && /^[\w-]+$/.test(p.id))
+    .map((p) => ({ key: p.id, label: p.name || "Plugin", custom: true, path: p.path, blurb: "Installed plugin", icon: ICONS.star, lockable: true }));
+
+  return [...dbMapped, ...shopMapped].filter(canSee);
 }
 const allPages = () => [...PAGES.filter(canSee), ...customPages()];
 const findPage = (key) => allPages().find((p) => p.key === key);
@@ -486,8 +483,6 @@ function showError(host, label, err, retry) {
   host.querySelector("button").addEventListener("click", retry);
 }
 
-// Writes HTML into a same-origin iframe (document.write keeps the page's
-// real URL, which Firebase sign-in needs; srcdoc would not).
 function mountFrame(host, html, title) {
   host.innerHTML = "";
   const frame = document.createElement("iframe");
@@ -520,7 +515,7 @@ function pageHost(page) {
 
 async function loadPage(page, force) {
   const host = pageHost(page);
-  if (page.custom) {
+  if (page.custom && !page.path) {
     const hash = `${page.label}|${page.code}`;
     if (!force && state.loaded.get(page.key) === hash) return;
     state.loaded.set(page.key, hash);
@@ -606,7 +601,6 @@ function renderNav() {
     `<button type="button" class="tile" data-go="${esc(p.key)}">${i < 8 ? `<kbd>${i + 2}</kbd>` : ""}${svg(p.icon || ICONS[p.key] || ICONS.star)}<strong>${esc(p.label)}</strong><small>${esc(p.blurb || "Custom app")}</small></button>`
   ).join("");
 
-  // Remove pages for custom apps that were deleted or hidden.
   const keys = new Set(visible.map((p) => p.key));
   document.querySelectorAll('#pages > .page[data-custom="true"]').forEach((s) => {
     const k = s.id.slice(5);
@@ -688,7 +682,6 @@ function applyModeration() {
 }
 
 /* ---------------- talking to child pages ---------------- */
-// Same message format as before, so existing pages keep working.
 function syncFrames() {
   const payload = {
     type: "JUSTICE_SYNC_SESSION",
@@ -707,7 +700,6 @@ function syncFrames() {
   });
 }
 
-// Only listen to our own frames: any other site could otherwise post a fake "signed in".
 function fromOwnFrame(source) {
   return [...document.querySelectorAll("iframe")].some((f) => f.contentWindow === source);
 }
@@ -734,10 +726,18 @@ window.addEventListener("message", (e) => {
     case "JUSTICE_CUSTOM_APPS_UPDATED":
       if (Array.isArray(d.customApps)) Justice.setGlobal({ ...state.global, customApps: d.customApps });
       break;
+    case "JUSTICE_PLUGINS_UPDATED":
+      if (Array.isArray(d.plugins) && state.user?.uid && window.JusticeSavePlugins) {
+        state.userDoc = { ...(state.userDoc || {}), installedPlugins: d.plugins };
+        renderNav();
+        syncFrames();
+        window.JusticeSavePlugins(state.user.uid, d.plugins);
+      }
+      break;
   }
 });
 
-/* ---------------- public hooks (used by the Firebase module) ---------------- */
+/* ---------------- public hooks ---------------- */
 const Justice = window.Justice = {
   setUser(user) {
     const before = state.user?.uid;
@@ -776,14 +776,12 @@ Object.defineProperties(window, {
   justiceGlobalSettings: { get: () => state.global, configurable: true }
 });
 
-// Kept for pages that call it. Opens the game in a normal new tab.
 window.openIntentionalGameTab = (url) => {
   if (!/^https?:\/\//i.test(url || "")) return;
   const win = window.open(url, "_blank", "noopener");
   if (!win) toast("Your browser blocked the new tab. Allow pop-ups for this site.");
 };
 
-// Another tab signed in or out, or got new moderation data.
 window.addEventListener("storage", (e) => {
   if (e.key === CONFIG.storage.session) {
     const s = e.newValue ? JSON.parse(e.newValue) : null;
@@ -828,7 +826,6 @@ document.addEventListener("keydown", (e) => {
 
 window.addEventListener("hashchange", () => go(location.hash.slice(1) || "home"));
 
-// Tooltips for the rail
 const tip = $("tooltip");
 document.addEventListener("pointerover", (e) => {
   const b = e.target.closest(".nav-btn[data-tip]");
@@ -855,7 +852,6 @@ function applySidebar(pos) {
   if (!SIDEBAR_SPOTS.includes(pos)) pos = store.get(CONFIG.storage.sidebar, "left");
   if (!SIDEBAR_SPOTS.includes(pos)) pos = "left";
   const b = document.body;
-  // Phones have no room for a side rail, so left/right become a bottom bar there.
   const horizontal = pos === "top" || pos === "bottom" || phone.matches;
   b.classList.toggle("horizontal", horizontal);
   b.classList.toggle("sb-top", pos === "top");
@@ -885,7 +881,6 @@ applySidebar();
     d.textContent = dateFmt.format(now);
   }
   draw();
-  // tick exactly on each new minute
   setTimeout(function tick() { draw(); setTimeout(tick, 60000 - (Date.now() % 60000)); }, 60000 - (Date.now() % 60000));
 })();
 
@@ -916,7 +911,7 @@ if (location.hash.length > 1) go(location.hash.slice(1), { quiet: true });
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
@@ -937,7 +932,15 @@ const Justice = window.Justice;
 window.JusticeAuth.signOut = () => signOut(auth);
 window.justiceSignOutUser = window.JusticeAuth.signOut;
 
-/* --- global moderation: live listener, with a REST fallback if it fails --- */
+window.JusticeSavePlugins = async (uid, plugins) => {
+  if (!uid) return;
+  try {
+    await setDoc(doc(db, "artifacts", APP_ID, "users", uid, "profile", "main"), { installedPlugins: plugins }, { merge: true });
+  } catch (err) {
+    console.error("Failed to save installed plugins:", err);
+  }
+};
+
 function decode(v) {
   if (!v || typeof v !== "object") return null;
   if ("stringValue" in v) return v.stringValue;
@@ -971,13 +974,11 @@ function watchGlobal() {
     clearInterval(pollTimer); pollTimer = null;
     Justice.setGlobal(snap.exists() ? snap.data() : {});
   }, () => {
-    // Live listener refused (rules or network): check every 15 seconds instead.
     pollViaRest();
     if (!pollTimer) pollTimer = setInterval(pollViaRest, 15000);
   });
 }
 
-/* --- the signed-in user's own profile (bans, per-user locks, roles) --- */
 let unsubUser = null;
 function watchUser(uid) {
   unsubUser?.(); unsubUser = null;
@@ -990,7 +991,7 @@ function watchUser(uid) {
 onAuthStateChanged(auth, (user) => {
   Justice.setUser(user);
   watchUser(user?.uid || null);
-  watchGlobal(); // re-attach so rules that depend on sign-in apply
+  watchGlobal();
 });
 </script>
 </body>
