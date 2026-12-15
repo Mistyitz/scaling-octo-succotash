@@ -350,6 +350,7 @@ const CONFIG = {
   devEmails: ["bcarter9@students.wcpss.net", "shpersinger@students.wcpss.net", "abohra2@students.wcpss.net"],
   storage: {
     session: "justice_plus_session_backup",
+    userDoc: (uid) => `justice_plus_user_doc_${uid}`,
     globalMod: "justice_plus_global_mod_cache",
     sidebar: "justice_plus_sidebar_position",
     installedPlugins: "justice_plus_installed_plugins",
@@ -430,7 +431,11 @@ const state = {
 };
 
 const cached = store.get(CONFIG.storage.session, null);
-if (cached && cached.uid) state.user = { uid: cached.uid, email: cached.email || "", displayName: cached.displayName || "", photoURL: cached.photoURL || "" };
+if (cached && cached.uid) {
+  state.user = { uid: cached.uid, email: cached.email || "", displayName: cached.displayName || "", photoURL: cached.photoURL || "" };
+  state.userDoc = store.get(CONFIG.storage.userDoc(cached.uid), null);
+  if (state.userDoc?.sidebarPosition) setSidebar(state.userDoc.sidebarPosition);
+}
 
 const email = () => (state.user?.email || "").toLowerCase();
 const isSignedIn = () => Boolean(state.user?.uid);
@@ -722,6 +727,11 @@ window.addEventListener("message", (e) => {
       break;
     case "JUSTICE_SET_SIDEBAR":
       setSidebar(d.position);
+      if (state.user?.uid && window.JusticeSaveUserDoc) {
+        state.userDoc = { ...(state.userDoc || {}), sidebarPosition: d.position };
+        store.set(CONFIG.storage.userDoc(state.user.uid), state.userDoc);
+        window.JusticeSaveUserDoc(state.user.uid, { sidebarPosition: d.position });
+      }
       break;
     case "JUSTICE_CUSTOM_APPS_UPDATED":
       if (Array.isArray(d.customApps)) Justice.setGlobal({ ...state.global, customApps: d.customApps });
@@ -729,9 +739,19 @@ window.addEventListener("message", (e) => {
     case "JUSTICE_PLUGINS_UPDATED":
       if (Array.isArray(d.plugins) && state.user?.uid && window.JusticeSavePlugins) {
         state.userDoc = { ...(state.userDoc || {}), installedPlugins: d.plugins };
+        store.set(CONFIG.storage.userDoc(state.user.uid), state.userDoc);
         renderNav();
         syncFrames();
         window.JusticeSavePlugins(state.user.uid, d.plugins);
+      }
+      break;
+    case "JUSTICE_USER_SETTINGS_UPDATED":
+      if (d.settings && typeof d.settings === "object" && state.user?.uid) {
+        state.userDoc = { ...(state.userDoc || {}), ...d.settings };
+        store.set(CONFIG.storage.userDoc(state.user.uid), state.userDoc);
+        if (d.settings.sidebarPosition) setSidebar(d.settings.sidebarPosition);
+        applyModeration();
+        if (window.JusticeSaveUserDoc) window.JusticeSaveUserDoc(state.user.uid, d.settings);
       }
       break;
   }
@@ -742,13 +762,27 @@ const Justice = window.Justice = {
   setUser(user) {
     const before = state.user?.uid;
     state.user = user && user.uid ? { uid: user.uid, email: user.email || "", displayName: user.displayName || "", photoURL: user.photoURL || "" } : null;
-    if (state.user) store.set(CONFIG.storage.session, { ...state.user, savedAt: Date.now() });
-    else { store.del(CONFIG.storage.session); state.userDoc = null; }
+    if (state.user) {
+      store.set(CONFIG.storage.session, { ...state.user, savedAt: Date.now() });
+      if (!state.userDoc || before !== state.user.uid) {
+        state.userDoc = store.get(CONFIG.storage.userDoc(state.user.uid), null);
+      }
+    } else {
+      store.del(CONFIG.storage.session);
+      state.userDoc = null;
+    }
     if (state.user && state.sheet === "account" && !before) closeSheet();
     if (!state.user && state.current !== "home") go("home", { quiet: true });
     applyModeration();
   },
-  setUserDoc(data) { state.userDoc = data; applyModeration(); },
+  setUserDoc(data) {
+    state.userDoc = data;
+    if (state.user?.uid && data) {
+      store.set(CONFIG.storage.userDoc(state.user.uid), data);
+      if (data.sidebarPosition) setSidebar(data.sidebarPosition);
+    }
+    applyModeration();
+  },
   setGlobal(data) {
     if (!data || typeof data !== "object") return;
     state.global = {
@@ -911,7 +945,7 @@ if (location.hash.length > 1) go(location.hash.slice(1), { quiet: true });
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
@@ -932,13 +966,18 @@ const Justice = window.Justice;
 window.JusticeAuth.signOut = () => signOut(auth);
 window.justiceSignOutUser = window.JusticeAuth.signOut;
 
+window.JusticeSaveUserDoc = async (uid, partialData) => {
+  if (!uid || !partialData) return;
+  try {
+    await setDoc(doc(db, "artifacts", APP_ID, "users", uid, "profile", "main"), partialData, { merge: true });
+  } catch (err) {
+    console.error("Failed to save user profile data:", err);
+  }
+};
+
 window.JusticeSavePlugins = async (uid, plugins) => {
   if (!uid) return;
-  try {
-    await setDoc(doc(db, "artifacts", APP_ID, "users", uid, "profile", "main"), { installedPlugins: plugins }, { merge: true });
-  } catch (err) {
-    console.error("Failed to save installed plugins:", err);
-  }
+  await window.JusticeSaveUserDoc(uid, { installedPlugins: plugins });
 };
 
 function decode(v) {
@@ -980,10 +1019,17 @@ function watchGlobal() {
 }
 
 let unsubUser = null;
-function watchUser(uid) {
+async function watchUser(uid) {
   unsubUser?.(); unsubUser = null;
   if (!uid) { Justice.setUserDoc(null); return; }
-  unsubUser = onSnapshot(doc(db, "artifacts", APP_ID, "users", uid, "profile", "main"),
+  const userRef = doc(db, "artifacts", APP_ID, "users", uid, "profile", "main");
+  try {
+    const initialSnap = await getDoc(userRef);
+    if (initialSnap.exists()) {
+      Justice.setUserDoc(initialSnap.data());
+    }
+  } catch {}
+  unsubUser = onSnapshot(userRef,
     (snap) => Justice.setUserDoc(snap.exists() ? snap.data() : {}),
     () => {});
 }
