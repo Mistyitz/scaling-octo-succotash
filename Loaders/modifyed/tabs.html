@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>JUSTICE+ OS</title>
+<style>
+/* ============================================================
+   JUSTICE+ OS  ·  Tablet & Desktop Windowed Shell
+   ============================================================ */
+:root {
+  --bg: #050507;
+  --panel: rgba(18, 18, 25, 0.88);
+  --panel-solid: #111118;
+  --glass: rgba(255, 255, 255, 0.045);
+  --line: rgba(244, 114, 182, 0.22);
+  --line-strong: rgba(244, 114, 182, 0.5);
+  --pink: #f472b6;
+  --pink-soft: rgba(244, 114, 182, 0.16);
+  --rose: #f43f5e;
+  --amber: #fbbf24;
+  --blue: #60a5fa;
+  --emerald: #34d399;
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.65);
+  --topbar-h: 34px;
+  --dock-h: 76px;
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; user-select: none; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.hidden { display: none !important; }
+
+/* ---------- Ambient Wallpaper Glows ---------- */
+.wallpaper {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 82%, rgba(234, 88, 12, 0.28), transparent 45%),
+    radial-gradient(circle at 84% 16%, rgba(244, 114, 182, 0.22), transparent 48%),
+    radial-gradient(circle at 52% 48%, rgba(96, 165, 250, 0.08), transparent 60%),
+    #050507;
+}
+.wallpaper-grid {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.22;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ---------- Top OS Status Bar ---------- */
+.topbar {
+  position: fixed; inset: 0 0 auto 0; height: var(--topbar-h); z-index: 80;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px;
+  background: rgba(10, 10, 15, 0.72);
+  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px; font-weight: 600;
+}
+.topbar-left, .topbar-right { display: flex; align-items: center; gap: 12px; }
+.os-brand {
+  font-weight: 900; letter-spacing: -0.03em; font-size: 13px;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 0; padding: 3px 8px; border-radius: 7px;
+}
+.os-brand:hover { background: rgba(255, 255, 255, 0.08); }
+.os-brand span { color: var(--pink); }
+.active-app-label { color: var(--muted); font-weight: 500; }
+
+.status-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 3px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11px; font-weight: 700;
+}
+.status-pill img, .status-pill .mini-avatar {
+  width: 16px; height: 16px; border-radius: 50%; object-fit: cover;
+  background: var(--pink-soft); color: var(--pink); display: grid; place-items: center; font-size: 9px;
+}
+.status-btn {
+  background: none; border: 0; padding: 3px 7px; border-radius: 6px;
+  color: var(--muted); display: inline-flex; align-items: center; gap: 5px;
+}
+.status-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.topbar-clock { font-variant-numeric: tabular-nums; font-weight: 700; color: #fff; }
+
+/* ---------- Desktop / Tablet Home Screen ---------- */
+.desktop {
+  position: fixed;
+  inset: var(--topbar-h) 0 calc(var(--dock-h) + 18px) 0;
+  z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: clamp(18px, 3.5vh, 36px) clamp(18px, 5vw, 56px);
+  overflow-y: auto;
+}
+
+/* Tablet/Desktop Clock & Greeting Widget */
+.hero-widget {
+  text-align: center;
+  margin-top: clamp(4px, 1.5vh, 18px);
+}
+.widget-time {
+  font-size: clamp(3rem, 7vw, 5.2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffffff 35%, #fbcfe8 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.45));
+}
+.widget-date {
+  margin-top: 6px;
+  font-size: clamp(0.9rem, 1.8vw, 1.15rem);
+  font-weight: 500;
+  color: var(--muted);
+}
+.widget-search {
+  margin: 16px auto 0;
+  width: min(380px, 86vw);
+  position: relative;
+}
+.widget-search input {
+  width: 100%;
+  padding: 9px 16px 9px 36px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(18, 18, 26, 0.65);
+  backdrop-filter: blur(16px);
+  color: #fff;
+  font: inherit; font-size: 13px;
+  outline: none;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+.widget-search input:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.18);
+}
+.widget-search svg {
+  position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+  width: 15px; height: 15px; color: var(--muted); pointer-events: none;
+}
+
+/* App Launcher Icon Grid (iPadOS / macOS Launchpad feel) */
+.app-grid {
+  width: 100%;
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: clamp(16px, 2.5vw, 26px) clamp(12px, 2vw, 22px);
+  justify-items: center;
+  margin: auto 0;
+  padding: 12px 0;
+}
+.app-tile {
+  position: relative;
+  width: 100px;
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  background: none; border: 0; padding: 6px; border-radius: 18px;
+  transition: transform 0.18s cubic-bezier(.2,.8,.2,1);
+}
+.app-tile:hover { transform: translateY(-4px) scale(1.04); }
+.app-tile:active { transform: scale(0.95); }
+
+.squircle {
+  position: relative;
+  width: 66px; height: 66px;
+  border-radius: 18px;
+  display: grid; place-items: center;
+  background: linear-gradient(145deg, rgba(244, 114, 182, 0.26), rgba(244, 63, 94, 0.12));
+  border: 1px solid rgba(244, 114, 182, 0.38);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.app-tile:hover .squircle {
+  border-color: var(--pink);
+  box-shadow: 0 14px 30px rgba(244, 114, 182, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.squircle svg { width: 30px; height: 30px; }
+
+/* Distinct icon color accents */
+.squircle.c-play   { background: linear-gradient(145deg, #f43f5e, #be123c); border-color: rgba(255,255,255,0.25); }
+.squircle.c-apps   { background: linear-gradient(145deg, #3b82f6, #1d4ed8); border-color: rgba(255,255,255,0.25); }
+.squircle.c-shop   { background: linear-gradient(145deg, #ec4899, #db2777); border-color: rgba(255,255,255,0.25); }
+.squircle.c-chat   { background: linear-gradient(145deg, #10b981, #047857); border-color: rgba(255,255,255,0.25); }
+.squircle.c-listen { background: linear-gradient(145deg, #a855f7, #7e22ce); border-color: rgba(255,255,255,0.25); }
+.squircle.c-watch  { background: linear-gradient(145deg, #f97316, #c2410c); border-color: rgba(255,255,255,0.25); }
+.squircle.c-browse { background: linear-gradient(145deg, #06b6d4, #0369a1); border-color: rgba(255,255,255,0.25); }
+.squircle.c-modboard { background: linear-gradient(145deg, #f59e0b, #b45309); border-color: rgba(255,255,255,0.25); }
+.squircle.c-devboard { background: linear-gradient(145deg, #6366f1, #4338ca); border-color: rgba(255,255,255,0.25); }
+.squircle.c-plugin { background: linear-gradient(145deg, #f472b6, #9333ea); border-color: rgba(255,255,255,0.25); }
+
+.app-tile .label {
+  font-size: 12px; font-weight: 600; color: #fff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.app-tile.locked { opacity: 0.42; }
+.app-tile .running-dot {
+  position: absolute; bottom: -2px; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--pink); box-shadow: 0 0 8px var(--pink);
+}
+
+/* ---------- Floating Bottom Dock ---------- */
+.dock-wrap {
+  position: fixed; left: 0; right: 0; bottom: 12px; z-index: 75;
+  display: flex; justify-content: center; pointer-events: none;
+  padding: 0 12px;
+}
+.dock {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 14px;
+  border-radius: 24px;
+  background: rgba(20, 20, 28, 0.76);
+  backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  max-width: 100%; overflow-x: auto; scrollbar-width: none;
+}
+.dock::-webkit-scrollbar { display: none; }
+.dock-sep { width: 1px; height: 34px; background: rgba(255, 255, 255, 0.14); flex-shrink: 0; }
+.dock-btn {
+  position: relative; flex-shrink: 0;
+  width: 48px; height: 48px; border-radius: 14px;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  transition: transform 0.16s cubic-bezier(.2,.8,.2,1), background 0.16s;
+}
+.dock-btn:hover { transform: translateY(-6px) scale(1.12); background: var(--pink-soft); border-color: var(--pink); }
+.dock-btn:active { transform: scale(0.94); }
+.dock-btn svg { width: 22px; height: 22px; }
+.dock-btn.open::after {
+  content: ""; position: absolute; bottom: -6px; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--pink); box-shadow: 0 0 8px var(--pink);
+}
+
+/* ---------- Desktop / Tablet App Windows ---------- */
+.windows-layer {
+  position: fixed;
+  inset: var(--topbar-h) 0 0 0;
+  z-index: 40;
+  pointer-events: none;
+}
+.os-window {
+  position: absolute;
+  pointer-events: auto;
+  display: flex; flex-direction: column;
+  border-radius: 18px;
+  background: var(--panel-solid);
+  border: 1px solid rgba(244, 114, 182, 0.34);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  transition: box-shadow 0.15s, border-color 0.15s;
+  animation: winOpen 0.2s cubic-bezier(.2,.85,.3,1);
+}
+@keyframes winOpen {
+  from { opacity: 0; transform: scale(0.94) translateY(14px); }
+}
+.os-window.focused {
+  border-color: var(--pink);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 32px rgba(244, 114, 182, 0.2);
+}
+.os-window.maximized {
+  inset: 0 0 calc(var(--dock-h) + 18px) 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  border-radius: 0 0 18px 18px;
+  border-left: 0; border-right: 0; border-top: 0;
+}
+.os-window.minimized {
+  display: none;
+}
+
+/* Window Titlebar (macOS / iPadOS style) */
+.win-bar {
+  height: 40px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: grab;
+  touch-action: none;
+}
+.win-bar:active { cursor: grabbing; }
+.win-lights { display: flex; align-items: center; gap: 8px; }
+.light {
+  width: 13px; height: 13px; border-radius: 50%; border: 0; padding: 0;
+  display: grid; place-items: center; font-size: 9px; font-weight: 900; color: transparent;
+  transition: transform 0.12s, color 0.12s;
+}
+.win-lights:hover .light { color: rgba(0, 0, 0, 0.75); }
+.light:hover { transform: scale(1.15); }
+.light.close { background: #ff5f57; }
+.light.min   { background: #febc2e; }
+.light.max   { background: #28c840; }
+
+.win-title {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 13px; font-weight: 700; color: #fff;
+  pointer-events: none;
+}
+.win-title svg { width: 15px; height: 15px; color: var(--pink); }
+.win-actions { display: flex; align-items: center; gap: 6px; }
+.win-reload {
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 600; color: var(--muted);
+}
+.win-reload:hover { background: var(--pink-soft); color: #fff; border-color: var(--pink); }
+
+.win-body {
+  flex: 1; position: relative; background: #08080c;
+}
+.win-body iframe {
+  width: 100%; height: 100%; border: 0; display: block;
+}
+/* Drag shield prevents iframe from swallowing pointermove during window drag/resize */
+.drag-shield {
+  position: absolute; inset: 0; z-index: 20; display: none;
+}
+body.dragging .drag-shield { display: block; }
+
+/* Resize Handle (bottom-right corner) */
+.win-resize {
+  position: absolute; right: 0; bottom: 0; width: 20px; height: 20px;
+  cursor: nwse-resize; touch-action: none; z-index: 25;
+}
+.win-resize::after {
+  content: ""; position: absolute; right: 5px; bottom: 5px;
+  width: 8px; height: 8px;
+  border-right: 2px solid rgba(255, 255, 255, 0.28);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.28);
+  border-radius: 0 0 3px 0;
+}
+.os-window.maximized .win-resize { display: none; }
+
+/* Loading / Error states */
+.state { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: var(--muted); font-size: 13px; }
+.spinner { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(244,114,182,.25); border-top-color: var(--pink); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn { padding: 9px 16px; border-radius: 11px; font-size: 13px; font-weight: 700; background: var(--pink-soft); border: 1px solid var(--line-strong); color: #fbcfe8; }
+.btn.primary { background: linear-gradient(90deg, var(--pink), var(--rose)); border: 0; color: #fff; }
+.btn.danger { background: var(--rose); border: 0; color: #fff; }
+
+/* Modals (Banned / Update) */
+.scrim {
+  position: fixed; inset: 0; z-index: 100; padding: 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(12px);
+}
+.card {
+  width: 100%; max-width: 460px; padding: 26px; border-radius: 22px;
+  background: #0d0d13; border: 1px solid var(--line-strong);
+  box-shadow: 0 0 60px rgba(244, 114, 182, 0.28);
+}
+.card h2 { margin: 12px 0 10px; font-size: 20px; font-weight: 900; }
+.card .body { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,.8); white-space: pre-line; max-height: 15rem; overflow-y: auto; }
+.card .row { display: flex; justify-content: space-between; align-items: center; }
+.card .foot { display: flex; justify-content: flex-end; margin-top: 18px; }
+.badge { padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; background: var(--pink-soft); border: 1px solid var(--line-strong); color: #fbcfe8; }
+
+/* Toasts */
+.toasts { position: fixed; right: 16px; top: calc(var(--topbar-h) + 12px); z-index: 95; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  max-width: 340px; padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 600; color: #fbcfe8;
+  background: var(--panel); border: 1px solid var(--line-strong); backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+.toast.alert { color: #fff; border-color: var(--amber); }
+
+@media (max-width: 680px) {
+  .app-grid { grid-template-columns: repeat(3, 1fr); gap: 16px 8px; }
+  .squircle { width: 60px; height: 60px; border-radius: 16px; }
+  .dock-btn { width: 42px; height: 42px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wallpaper"></div>
+<div class="wallpaper-grid"></div>
+
+<!-- Top OS Status Bar -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button type="button" class="os-brand" id="btnShowDesktop" title="Show Home Screen">
+      JUSTICE<span>+</span> OS
+    </button>
+    <span class="active-app-label" id="topbarActiveApp">Home Screen</span>
+  </div>
+  <div class="topbar-right">
+    <button type="button" class="status-pill" id="topbarUserBtn" title="Open Account">
+      <span class="mini-avatar">?</span>
+      <span>Sign In</span>
+    </button>
+    <button type="button" class="status-btn" id="topbarSettingsBtn" title="Open Settings">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+    <span class="topbar-clock" id="topbarClock"></span>
+  </div>
+</header>
+
+<!-- Tablet / Desktop Home Screen -->
+<main class="desktop" id="desktopHome">
+  <div class="hero-widget">
+    <div class="widget-time" id="heroClock"></div>
+    <div class="widget-date" id="heroDate"></div>
+    <div class="widget-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="appSearch" placeholder="Search apps & plugins...">
+    </div>
+  </div>
+
+  <div class="app-grid" id="appGrid" aria-label="Installed Apps"></div>
+  <div style="height: 8px;"></div>
+</main>
+
+<!-- Multi-Window Container -->
+<div class="windows-layer" id="windowsLayer"></div>
+
+<!-- Floating Bottom Dock -->
+<div class="dock-wrap">
+  <nav class="dock" id="osDock" aria-label="App Dock"></nav>
+</div>
+
+<!-- Suspended account -->
+<div class="scrim hidden" id="bannedScreen" role="alertdialog" aria-modal="true">
+  <div class="card" style="text-align:center; border-color: rgba(244,63,94,.55);">
+    <h2 style="color:#fda4af;">Account Suspended</h2>
+    <p class="body" id="bannedReason"></p>
+    <button class="btn danger" style="width:100%; margin-top:16px;" type="button" id="bannedSignOut">Sign Out</button>
+  </div>
+</div>
+
+<!-- Update log -->
+<div class="scrim hidden" id="updateModal" role="dialog" aria-modal="true">
+  <div class="card">
+    <div class="row">
+      <span class="badge" id="updateBadge">UPDATE</span>
+      <button class="status-btn" type="button" data-ack-update>✕</button>
+    </div>
+    <h2 id="updateTitle">What's New on JUSTICE+</h2>
+    <div class="body" id="updateBody"></div>
+    <div class="foot"><button class="btn primary" type="button" data-ack-update>Got it!</button></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function () {
+"use strict";
+
+const CONFIG = {
+  rawBase: "https://raw.githubusercontent.com/Mistyitz/scaling-octo-succotash/main/",
+  ownerEmails: ["bcarter9@students.wcpss.net", "pointberry8@gmail.com"],
+  devEmails: ["bcarter9@students.wcpss.net", "shpersinger@students.wcpss.net", "abohra2@students.wcpss.net"],
+  storage: {
+    session: "justice_plus_session_backup",
+    userDoc: (uid) => `justice_plus_user_doc_${uid}`,
+    globalMod: "justice_plus_global_mod_cache",
+    seenUpdate: (id) => `justice_plus_seen_update_${id}`
+  },
+  frameSandbox: "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"
+};
+
+const ICONS = {
+  home: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  play: '<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r=".8"/><circle cx="17.5" cy="13" r=".8"/>',
+  apps: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  shop: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  chat: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
+  listen: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  watch: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m10 9 5.5 3-5.5 3z"/>',
+  browse: '<circle cx="12" cy="12" r="9"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
+  modboard: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  devboard: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+  account: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.1 2 9.3l6.9-1z"/>'
+};
+
+const CORE_APPS = [
+  { key: "play",     label: "Play",      path: "Pages/game",               color: "c-play",     dock: true, lockable: true },
+  { key: "apps",     label: "Apps",      path: "Pages/apps.html",          color: "c-apps",     dock: true, lockable: true },
+  { key: "shop",     label: "Shop",      path: "Plugins/shop.html",        color: "c-shop",     dock: true, lockable: true },
+  { key: "chat",     label: "Chat",      path: "Pages/chat.html",          color: "c-chat",     dock: true, lockable: true },
+  { key: "listen",   label: "Listen",    path: "Pages/SongSparrow.html",   color: "c-listen",   dock: true, lockable: true },
+  { key: "watch",    label: "Watch",     path: "Pages/Watch.html",         color: "c-watch",    dock: false, lockable: true },
+  { key: "browse",   label: "Browse",    path: "Pages/Browser.html",       color: "c-browse",   dock: true, lockable: true },
+  { key: "modboard", label: "ModBoard",  path: "Pages/ModBoard.html",      color: "c-modboard", role: "admin" },
+  { key: "devboard", label: "DevBoard",  path: "Pages/developer/Dashboard.html", color: "c-devboard", role: "dev" },
+  { key: "account",  label: "Account",   path: "Pages/account.html",       color: "c-browse",   dock: false, authExempt: true },
+  { key: "settings", label: "Settings",  path: "Pages/Settings.html",      color: "c-apps",     dock: true, authExempt: true }
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const svg = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} },
+  del(key) { try { localStorage.removeItem(key); } catch {} }
+};
+
+function safeSvgBody(markup) {
+  if (!markup) return ICONS.star;
+  try {
+    const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>`, "image/svg+xml");
+    if (doc.querySelector("parsererror")) return ICONS.star;
+    doc.querySelectorAll("script, foreignObject, iframe, a, use, image, style").forEach((n) => n.remove());
+    return doc.documentElement.innerHTML || ICONS.star;
+  } catch { return ICONS.star; }
+}
+
+const state = {
+  user: null,
+  userDoc: null,
+  global: Object.assign({ disabledApps: {}, updateLog: {}, customApps: [], liveAlert: null }, store.get(CONFIG.storage.globalMod, {})),
+  windows: new Map(), // key -> { el, minimized, maximized }
+  zTop: 45,
+  search: "",
+  lastAlertId: null,
+  signOut: null
+};
+
+const cached = store.get(CONFIG.storage.session, null);
+if (cached && cached.uid) {
+  state.user = { uid: cached.uid, email: cached.email || "", displayName: cached.displayName || "", photoURL: cached.photoURL || "" };
+  state.userDoc = store.get(CONFIG.storage.userDoc(cached.uid), null);
+}
+
+const email = () => (state.user?.email || "").toLowerCase();
+const isSignedIn = () => Boolean(state.user?.uid);
+const isOwner = () => CONFIG.ownerEmails.includes(email());
+const isAdmin = () => isOwner() || state.userDoc?.isAdmin === true;
+const isDev = () => CONFIG.devEmails.includes(email()) || Boolean(state.userDoc?.isDev);
+const isBanned = () => !isAdmin() && Boolean(state.userDoc?.banned);
+const canSee = (p) => !p.role || (p.role === "admin" ? isAdmin() : p.role === "dev" ? isDev() : p.role === "admin_dev" ? isAdmin() || isDev() : true);
+const isLocked = (key) => !isAdmin() && Boolean(state.global.disabledApps?.[key] || state.userDoc?.disabledApps?.[key]);
+
+function customApps() {
+  const dbList = Array.isArray(state.global.customApps) ? state.global.customApps : [];
+  const dbMapped = dbList
+    .filter((a) => a && a.id && /^[\w-]+$/.test(a.id))
+    .map((a) => ({ key: a.id, label: a.name || "App", custom: true, code: a.code || "", color: "c-plugin", icon: safeSvgBody(a.logoSvg), role: a.visibility === "admin" ? "admin" : a.visibility === "admin_dev" ? "admin_dev" : null, lockable: true }));
+
+  const shopList = isSignedIn() && Array.isArray(state.userDoc?.installedPlugins) ? state.userDoc.installedPlugins : [];
+  const shopMapped = shopList
+    .filter((p) => p && p.id && p.path && /^[\w-]+$/.test(p.id))
+    .map((p) => ({ key: p.id, label: p.name || "Plugin", custom: true, path: p.path, color: "c-plugin", icon: ICONS.star, lockable: true }));
+
+  return [...dbMapped, ...shopMapped].filter(canSee);
+}
+
+const allApps = () => [...CORE_APPS.filter(canSee), ...customApps()];
+const findApp = (key) => allApps().find((a) => a.key === key);
+
+function toast(message, kind) {
+  const el = document.createElement("div");
+  el.className = "toast" + (kind === "alert" ? " alert" : "");
+  el.textContent = message;
+  $("toasts").appendChild(el);
+  while ($("toasts").children.length > 3) $("toasts").firstChild.remove();
+  setTimeout(() => el.remove(), kind === "alert" ? 6500 : 3200);
+}
+
+async function fetchRepoFile(path) {
+  const res = await fetch(`${CONFIG.rawBase}${path}?t=${Date.now()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`HTTP ${res.status} while loading ${path}`);
+  return res.text();
+}
+
+function mountFrame(host, html, title) {
+  host.innerHTML = `<div class="drag-shield"></div>`;
+  const frame = document.createElement("iframe");
+  frame.title = `JUSTICE+ ${title}`;
+  frame.setAttribute("sandbox", CONFIG.frameSandbox);
+  frame.setAttribute("allow", "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write");
+  frame.allowFullscreen = true;
+  host.appendChild(frame);
+  const doc = frame.contentDocument || frame.contentWindow.document;
+  doc.open();
+  doc.write(html || "<!DOCTYPE html><html><body style='background:#08080c'></body></html>");
+  doc.close();
+  frame.addEventListener("load", () => syncFrames());
+  syncFrames();
+}
+
+/* ---------------- Window Manager (Tablet + Computer OS) ---------------- */
+function focusWindow(key) {
+  const win = state.windows.get(key);
+  if (!win) return;
+  win.minimized = false;
+  win.el.classList.remove("minimized");
+  state.zTop += 1;
+  win.el.style.zIndex = state.zTop;
+  document.querySelectorAll(".os-window").forEach((w) => w.classList.toggle("focused", w === win.el));
+  const app = findApp(key);
+  $("topbarActiveApp").textContent = app ? app.label : "Home Screen";
+  renderDock();
+}
+
+function minimizeAllWindows() {
+  state.windows.forEach((w) => {
+    w.minimized = true;
+    w.el.classList.add("minimized");
+    w.el.classList.remove("focused");
+  });
+  $("topbarActiveApp").textContent = "Home Screen";
+  renderDock();
+}
+
+function closeWindow(key) {
+  const win = state.windows.get(key);
+  if (!win) return;
+  win.el.remove();
+  state.windows.delete(key);
+  $("topbarActiveApp").textContent = "Home Screen";
+  renderDesktop();
+  renderDock();
+}
+
+async function loadWindowContent(app, bodyEl) {
+  bodyEl.innerHTML = `<div class="drag-shield"></div><div class="state"><div class="spinner"></div><span>Opening ${esc(app.label)}…</span></div>`;
+  if (app.custom && !app.path) {
+    mountFrame(bodyEl, app.code, app.label);
+    return;
+  }
+  try {
+    const html = await fetchRepoFile(app.path);
+    mountFrame(bodyEl, html, app.label);
+  } catch (err) {
+    bodyEl.innerHTML = `<div class="drag-shield"></div><div class="state"><p style="color:#fbcfe8;font-weight:700;">Couldn't load ${esc(app.label)}</p><p>${esc(err.message)}</p><button class="btn" type="button">Retry</button></div>`;
+    bodyEl.querySelector("button").addEventListener("click", () => loadWindowContent(app, bodyEl));
+  }
+}
+
+function openApp(key) {
+  const app = findApp(key);
+  if (!app) return;
+
+  if (!app.authExempt && !isSignedIn()) {
+    toast("Sign in to your JUSTICE+ account first.");
+    openApp("account");
+    return;
+  }
+  if (isLocked(app.key)) {
+    toast("An administrator has turned this app off.");
+    return;
+  }
+
+  const existing = state.windows.get(key);
+  if (existing) {
+    focusWindow(key);
+    return;
+  }
+
+  const isTabletOrSmall = window.innerWidth <= 920;
+  const offset = (state.windows.size % 5) * 26;
+  const winEl = document.createElement("section");
+  winEl.className = "os-window" + (isTabletOrSmall ? " maximized" : "");
+  winEl.dataset.key = key;
+
+  if (!isTabletOrSmall) {
+    const w = Math.min(920, window.innerWidth - 96);
+    const h = Math.min(620, window.innerHeight - 160);
+    winEl.style.width = `${w}px`;
+    winEl.style.height = `${h}px`;
+    winEl.style.left = `${Math.max(24, (window.innerWidth - w) / 2 + offset - 30)}px`;
+    winEl.style.top = `${Math.max(18, (window.innerHeight - h - 110) / 2 + offset - 20)}px`;
+  }
+
+  winEl.innerHTML = `
+    <div class="win-bar">
+      <div class="win-lights">
+        <button type="button" class="light close" data-win-close="${esc(key)}" title="Close" aria-label="Close">✕</button>
+        <button type="button" class="light min" data-win-min="${esc(key)}" title="Minimize" aria-label="Minimize">–</button>
+        <button type="button" class="light max" data-win-max="${esc(key)}" title="Maximize / Restore" aria-label="Maximize">+</button>
+      </div>
+      <div class="win-title">${svg(app.icon || ICONS[app.key] || ICONS.star)}<span>${esc(app.label)}</span></div>
+      <div class="win-actions">
+        <button type="button" class="win-reload" data-win-reload="${esc(key)}">Reload</button>
+      </div>
+    </div>
+    <div class="win-body"></div>
+    <div class="win-resize" title="Resize window"></div>
+  `;
+
+  $("windowsLayer").appendChild(winEl);
+  const winObj = { el: winEl, minimized: false, maximized: isTabletOrSmall };
+  state.windows.set(key, winObj);
+
+  setupWindowInteractions(winObj, key);
+  focusWindow(key);
+  renderDesktop();
+  renderDock();
+  loadWindowContent(app, winEl.querySelector(".win-body"));
+}
+
+function setupWindowInteractions(winObj, key) {
+  const el = winObj.el;
+  const bar = el.querySelector(".win-bar");
+  const resizer = el.querySelector(".win-resize");
+
+  el.addEventListener("pointerdown", () => focusWindow(key));
+
+  // Dragging window titlebar
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button") || winObj.maximized) return;
+    document.body.classList.add("dragging");
+    bar.setPointerCapture(e.pointerId);
+    const startX = e.clientX, startY = e.clientY;
+    const origLeft = el.offsetLeft, origTop = el.offsetTop;
+
+    const onMove = (ev) => {
+      const nextLeft = Math.max(-el.offsetWidth + 100, Math.min(window.innerWidth - 100, origLeft + (ev.clientX - startX)));
+      const nextTop = Math.max(0, Math.min(window.innerHeight - 130, origTop + (ev.clientY - startY)));
+      el.style.left = `${nextLeft}px`;
+      el.style.top = `${nextTop}px`;
+    };
+    const onUp = () => {
+      document.body.classList.remove("dragging");
+      bar.removeEventListener("pointermove", onMove);
+      bar.removeEventListener("pointerup", onUp);
+    };
+    bar.addEventListener("pointermove", onMove);
+    bar.addEventListener("pointerup", onUp);
+  });
+
+  // Double-click titlebar to toggle maximize
+  bar.addEventListener("dblclick", (e) => {
+    if (e.target.closest("button")) return;
+    winObj.maximized = !winObj.maximized;
+    el.classList.toggle("maximized", winObj.maximized);
+  });
+
+  // Resizing window corner
+  resizer.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    document.body.classList.add("dragging");
+    resizer.setPointerCapture(e.pointerId);
+    const startX = e.clientX, startY = e.clientY;
+    const origW = el.offsetWidth, origH = el.offsetHeight;
+
+    const onMove = (ev) => {
+      el.style.width = `${Math.max(340, origW + (ev.clientX - startX))}px`;
+      el.style.height = `${Math.max(260, origH + (ev.clientY - startY))}px`;
+    };
+    const onUp = () => {
+      document.body.classList.remove("dragging");
+      resizer.removeEventListener("pointermove", onMove);
+      resizer.removeEventListener("pointerup", onUp);
+    };
+    resizer.addEventListener("pointermove", onMove);
+    resizer.addEventListener("pointerup", onUp);
+  });
+}
+
+/* ---------------- Rendering Home Screen & Dock ---------------- */
+function renderDesktop() {
+  const q = state.search.trim().toLowerCase();
+  const visible = allApps().filter((a) => a.label.toLowerCase().includes(q));
+
+  $("appGrid").innerHTML = visible.map((app) => {
+    const isRunning = state.windows.has(app.key);
+    const locked = isLocked(app.key);
+    return `
+      <button type="button" class="app-tile${locked ? " locked" : ""}" data-open-app="${esc(app.key)}">
+        <div class="squircle ${esc(app.color || "c-plugin")}">
+          ${svg(app.icon || ICONS[app.key] || ICONS.star)}
+        </div>
+        <span class="label">${esc(app.label)}</span>
+        ${isRunning ? '<span class="running-dot" aria-hidden="true"></span>' : ""}
+      </button>`;
+  }).join("");
+}
+
+function renderDock() {
+  const pinned = allApps().filter((a) => a.dock);
+  const openExtra = allApps().filter((a) => !a.dock && state.windows.has(a.key));
+
+  const homeBtn = `
+    <button type="button" class="dock-btn" id="dockHomeBtn" title="Home Screen" aria-label="Home Screen">
+      ${svg(ICONS.home)}
+    </button>`;
+
+  const renderBtn = (app) => {
+    const isOpen = state.windows.has(app.key);
+    return `
+      <button type="button" class="dock-btn${isOpen ? " open" : ""}" data-open-app="${esc(app.key)}" title="${esc(app.label)}" aria-label="${esc(app.label)}">
+        ${svg(app.icon || ICONS[app.key] || ICONS.star)}
+      </button>`;
+  };
+
+  $("osDock").innerHTML =
+    homeBtn +
+    `<div class="dock-sep"></div>` +
+    pinned.map(renderBtn).join("") +
+    (openExtra.length ? `<div class="dock-sep"></div>` + openExtra.map(renderBtn).join("") : "");
+}
+
+function renderTopbarUser() {
+  const btn = $("topbarUserBtn");
+  if (!isSignedIn()) {
+    btn.innerHTML = `<span class="mini-avatar">?</span><span>Sign In</span>`;
+    return;
+  }
+  const name = state.userDoc?.displayName || state.user.displayName || state.user.email.split("@")[0] || "Player";
+  const photo = state.userDoc?.photoURL || state.user.photoURL;
+  btn.innerHTML = (photo ? `<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="mini-avatar">${esc(name[0].toUpperCase())}</span>`) +
+    `<span>${esc(name)}</span>`;
+}
+
+function applyModeration() {
+  renderDesktop();
+  renderDock();
+  renderTopbarUser();
+
+  $("bannedScreen").classList.toggle("hidden", !isBanned());
+  if (isBanned()) {
+    $("bannedReason").textContent = state.userDoc?.banReason || "Your JUSTICE+ account has been suspended by an administrator.";
+  }
+
+  state.windows.forEach((_, key) => {
+    const app = findApp(key);
+    if (!app || isLocked(key)) closeWindow(key);
+  });
+
+  const upd = state.global.updateLog;
+  if (upd && upd.enabled && upd.versionId && !isBanned() && !store.get(CONFIG.storage.seenUpdate(upd.versionId), false)) {
+    $("updateBadge").textContent = upd.versionTag || "UPDATE";
+    $("updateTitle").textContent = upd.title || "What's New on JUSTICE+";
+    $("updateBody").textContent = upd.body || "";
+    $("updateModal").dataset.version = upd.versionId;
+    $("updateModal").classList.remove("hidden");
+  }
+
+  const alert = state.global.liveAlert;
+  if (alert && alert.id && alert.text && alert.id !== state.lastAlertId && Date.now() - (alert.sentAtMs || 0) < 60000) {
+    state.lastAlertId = alert.id;
+    toast(`Admin alert: ${alert.text}`, "alert");
+  }
+  syncFrames();
+}
+
+/* ---------------- Frame Messaging ---------------- */
+function syncFrames() {
+  const payload = {
+    type: "JUSTICE_SYNC_SESSION",
+    session: state.user,
+    userDoc: state.userDoc,
+    globalSettings: state.global,
+    isAdmin: isAdmin(),
+    isDev: isDev(),
+    isOwner: isOwner()
+  };
+  document.querySelectorAll("iframe").forEach((f) => {
+    try {
+      f.contentWindow.JusticeAuth = window.JusticeAuth;
+      f.contentWindow.postMessage(payload, location.origin === "null" ? "*" : location.origin);
+    } catch {}
+  });
+}
+
+function fromOwnFrame(source) {
+  return [...document.querySelectorAll("iframe")].some((f) => f.contentWindow === source);
+}
+
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || typeof d !== "object" || !fromOwnFrame(e.source)) return;
+  switch (d.type) {
+    case "JUSTICE_REQUEST_SESSION":
+      syncFrames();
+      break;
+    case "JUSTICE_AUTH_SIGNED_IN":
+      if (d.session && d.session.uid) {
+        Justice.setUser(d.session);
+        closeWindow("account");
+        toast(`Welcome back, ${d.session.displayName || d.session.email || "Player"}!`);
+      }
+      break;
+    case "JUSTICE_AUTH_SIGNED_OUT":
+      Justice.setUser(null);
+      break;
+    case "JUSTICE_CUSTOM_APPS_UPDATED":
+      if (Array.isArray(d.customApps)) Justice.setGlobal({ ...state.global, customApps: d.customApps });
+      break;
+    case "JUSTICE_PLUGINS_UPDATED":
+      if (Array.isArray(d.plugins) && state.user?.uid && window.JusticeSavePlugins) {
+        state.userDoc = { ...(state.userDoc || {}), installedPlugins: d.plugins };
+        store.set(CONFIG.storage.userDoc(state.user.uid), state.userDoc);
+        renderDesktop();
+        renderDock();
+        syncFrames();
+        window.JusticeSavePlugins(state.user.uid, d.plugins);
+      }
+      break;
+    case "JUSTICE_USER_SETTINGS_UPDATED":
+      if (d.settings && typeof d.settings === "object" && state.user?.uid) {
+        state.userDoc = { ...(state.userDoc || {}), ...d.settings };
+        store.set(CONFIG.storage.userDoc(state.user.uid), state.userDoc);
+        applyModeration();
+        if (window.JusticeSaveUserDoc) window.JusticeSaveUserDoc(state.user.uid, d.settings);
+      }
+      break;
+  }
+});
+
+/* ---------------- Public Hooks ---------------- */
+const Justice = window.Justice = {
+  setUser(user) {
+    const before = state.user?.uid;
+    state.user = user && user.uid ? { uid: user.uid, email: user.email || "", displayName: user.displayName || "", photoURL: user.photoURL || "" } : null;
+    if (state.user) {
+      store.set(CONFIG.storage.session, { ...state.user, savedAt: Date.now() });
+      if (!state.userDoc || before !== state.user.uid) {
+        state.userDoc = store.get(CONFIG.storage.userDoc(state.user.uid), null);
+      }
+    } else {
+      store.del(CONFIG.storage.session);
+      state.userDoc = null;
+      state.windows.forEach((_, k) => { if (!findApp(k)?.authExempt) closeWindow(k); });
+    }
+    applyModeration();
+  },
+  setUserDoc(data) {
+    state.userDoc = data;
+    if (state.user?.uid && data) store.set(CONFIG.storage.userDoc(state.user.uid), data);
+    applyModeration();
+  },
+  setGlobal(data) {
+    if (!data || typeof data !== "object") return;
+    state.global = {
+      disabledApps: data.disabledApps || {},
+      updateLog: data.updateLog || {},
+      customApps: Array.isArray(data.customApps) ? data.customApps : [],
+      liveAlert: data.liveAlert || null
+    };
+    store.set(CONFIG.storage.globalMod, state.global);
+    applyModeration();
+  },
+  get user() { return state.user; }
+};
+
+window.JusticeAuth = {
+  getUser: () => state.user,
+  isAdmin, isDev, isOwner,
+  getModerationState: () => ({ user: state.user, userDoc: state.userDoc, global: state.global }),
+  signOut: () => state.signOut ? state.signOut() : Promise.resolve()
+};
+window.justiceSignOutUser = window.JusticeAuth.signOut;
+
+/* ---------------- Events ---------------- */
+document.addEventListener("click", (e) => {
+  const openBtn = e.target.closest("[data-open-app]");
+  if (openBtn) { openApp(openBtn.dataset.openApp); return; }
+
+  const closeBtn = e.target.closest("[data-win-close]");
+  if (closeBtn) { closeWindow(closeBtn.dataset.winClose); return; }
+
+  const minBtn = e.target.closest("[data-win-min]");
+  if (minBtn) {
+    const w = state.windows.get(minBtn.dataset.winMin);
+    if (w) { w.minimized = true; w.el.classList.add("minimized"); $("topbarActiveApp").textContent = "Home Screen"; }
+    return;
+  }
+
+  const maxBtn = e.target.closest("[data-win-max]");
+  if (maxBtn) {
+    const w = state.windows.get(maxBtn.dataset.winMax);
+    if (w) { w.maximized = !w.maximized; w.el.classList.toggle("maximized", w.maximized); }
+    return;
+  }
+
+  const reloadBtn = e.target.closest("[data-win-reload]");
+  if (reloadBtn) {
+    const key = reloadBtn.dataset.winReload;
+    const app = findApp(key);
+    const w = state.windows.get(key);
+    if (app && w) loadWindowContent(app, w.el.querySelector(".win-body"));
+    return;
+  }
+
+  if (e.target.closest("#dockHomeBtn") || e.target.closest("#btnShowDesktop")) {
+    minimizeAllWindows();
+    return;
+  }
+
+  if (e.target.closest("[data-ack-update]")) {
+    const id = $("updateModal").dataset.version;
+    if (id) store.set(CONFIG.storage.seenUpdate(id), 1);
+    $("updateModal").classList.add("hidden");
+  }
+});
+
+$("topbarUserBtn").addEventListener("click", () => openApp("account"));
+$("topbarSettingsBtn").addEventListener("click", () => openApp("settings"));
+$("bannedSignOut").addEventListener("click", () => window.JusticeAuth.signOut().catch(() => {}));
+$("appSearch").addEventListener("input", (e) => { state.search = e.target.value; renderDesktop(); });
+
+/* ---------------- Clocks ---------------- */
+(function clocks() {
+  const topClock = $("topbarClock");
+  const heroClock = $("heroClock");
+  const heroDate = $("heroDate");
+  const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+  const dateFmt = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
+  function draw() {
+    const now = new Date();
+    const parts = timeFmt.formatToParts(now);
+    const timeOnly = parts.filter((p) => p.type !== "dayPeriod").map((p) => p.value).join("").trim();
+    topClock.textContent = timeFmt.format(now);
+    heroClock.textContent = timeOnly;
+    heroDate.textContent = dateFmt.format(now);
+  }
+  draw();
+  setInterval(draw, 10000);
+})();
+
+applyModeration();
+})();
+</script>
+
+<!-- ============================================================
+     Firebase: sign-in state and live moderation
+     ============================================================ -->
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
+  authDomain: "justice-58f2f.firebaseapp.com",
+  projectId: "justice-58f2f",
+  storageBucket: "justice-58f2f.firebasestorage.app",
+  messagingSenderId: "797966299171",
+  appId: "1:797966299171:web:d4b7e905320a29c3cf0196"
+};
+const APP_ID = typeof __app_id !== "undefined" ? __app_id : firebaseConfig.projectId;
+const MOD_DOC = ["artifacts", APP_ID, "public", "data", "system", "moderation"];
+
+const app = getApps()[0] || initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const Justice = window.Justice;
+
+window.JusticeAuth.signOut = () => signOut(auth);
+window.justiceSignOutUser = window.JusticeAuth.signOut;
+
+window.JusticeSaveUserDoc = async (uid, partialData) => {
+  if (!uid || !partialData) return;
+  try {
+    await setDoc(doc(db, "artifacts", APP_ID, "users", uid, "profile", "main"), partialData, { merge: true });
+  } catch (err) {
+    console.error("Failed to save user profile data:", err);
+  }
+};
+
+window.JusticeSavePlugins = async (uid, plugins) => {
+  if (!uid) return;
+  await window.JusticeSaveUserDoc(uid, { installedPlugins: plugins });
+};
+
+let unsubGlobal = null;
+function watchGlobal() {
+  unsubGlobal?.();
+  unsubGlobal = onSnapshot(doc(db, ...MOD_DOC), (snap) => {
+    Justice.setGlobal(snap.exists() ? snap.data() : {});
+  }, () => {});
+}
+
+let unsubUser = null;
+async function watchUser(uid) {
+  unsubUser?.(); unsubUser = null;
+  if (!uid) { Justice.setUserDoc(null); return; }
+  const userRef = doc(db, "artifacts", APP_ID, "users", uid, "profile", "main");
+  try {
+    const initialSnap = await getDoc(userRef);
+    if (initialSnap.exists()) Justice.setUserDoc(initialSnap.data());
+  } catch {}
+  unsubUser = onSnapshot(userRef,
+    (snap) => Justice.setUserDoc(snap.exists() ? snap.data() : {}),
+    () => {});
+}
+
+onAuthStateChanged(auth, (user) => {
+  Justice.setUser(user);
+  watchUser(user?.uid || null);
+  watchGlobal();
+});
+</script>
+</body>
+</html>
