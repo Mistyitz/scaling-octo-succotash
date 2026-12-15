@@ -1,1 +1,631 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JUSTICE+ Shop</title>
+<style>
+:root {
+  --bg: transparent;
+  --panel: rgba(255, 255, 255, 0.035);
+  --panel-hover: rgba(244, 114, 182, 0.1);
+  --line: rgba(244, 114, 182, 0.2);
+  --line-strong: rgba(244, 114, 182, 0.45);
+  --pink: #f472b6;
+  --pink-soft: rgba(244, 114, 182, 0.15);
+  --rose: #f43f5e;
+  --emerald: #34d399;
+  --emerald-soft: rgba(52, 211, 153, 0.14);
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.62);
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  padding: 28px clamp(18px, 4vw, 44px) 60px;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* Header & Hero */
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.14), rgba(244, 63, 94, 0.06) 60%, rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  margin-bottom: 28px;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--pink-soft);
+  border: 1px solid var(--line-strong);
+  color: #fbcfe8;
+  margin-bottom: 10px;
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.hero h1 span { color: var(--pink); }
+.hero p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 520px;
+}
+
+/* Search & Controls */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.search-wrap {
+  position: relative;
+  min-width: 240px;
+}
+.search-wrap svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  padding: 10px 14px 10px 36px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(10, 10, 15, 0.65);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.18s;
+}
+.search-input:focus {
+  border-color: var(--pink);
+}
+.refresh-btn {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.18s, border-color 0.18s;
+}
+.refresh-btn:hover {
+  background: var(--pink-soft);
+  border-color: var(--line-strong);
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.tab {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.18s;
+}
+.tab:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+.tab.active {
+  color: #fff;
+  background: var(--pink-soft);
+  border-color: var(--line-strong);
+}
+.tab .count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.tab.active .count {
+  background: var(--pink);
+  color: #050507;
+}
+
+/* Section Headers */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 26px 0 14px;
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.section-head span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* App Grid & Cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 16px;
+}
+.app-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  transition: transform 0.18s, border-color 0.18s, background 0.18s;
+}
+.app-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  background: var(--panel-hover);
+}
+.app-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.app-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(135deg, var(--pink), var(--rose));
+  box-shadow: 0 6px 18px rgba(244, 114, 182, 0.25);
+  text-transform: uppercase;
+}
+.app-meta {
+  min-width: 0;
+}
+.app-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Action Buttons */
+.btn-get {
+  flex-shrink: 0;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--pink-soft);
+  color: #fbcfe8;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-get:hover {
+  background: var(--pink);
+  color: #050507;
+  border-color: var(--pink);
+}
+
+/* Installed Checkmark Badge */
+.installed-check {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--emerald-soft);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: var(--emerald);
+}
+.installed-check svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Delete / Uninstall Button */
+.btn-delete {
+  flex-shrink: 0;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  background: rgba(244, 63, 94, 0.14);
+  color: #fda4af;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s;
+}
+.btn-delete:hover {
+  background: var(--rose);
+  color: #fff;
+  border-color: var(--rose);
+}
+.btn-delete svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Empty & Loading States */
+.empty-state {
+  padding: 44px 20px;
+  text-align: center;
+  border-radius: 18px;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.spinner {
+  width: 26px;
+  height: 26px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  border: 2px solid rgba(244, 114, 182, 0.25);
+  border-top-color: var(--pink);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header class="hero">
+    <div>
+      <div class="hero-badge">JUSTICE+ App Store</div>
+      <h1>Plugin <span>Shop</span></h1>
+      <p>Discover and install community plugins directly from the JUSTICE+ repository.</p>
+    </div>
+    <div class="controls">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="searchInput" class="search-input" placeholder="Search apps...">
+      </div>
+      <button type="button" id="refreshBtn" class="refresh-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab active" data-tab="all">Discover <span class="count" id="countAll">0</span></button>
+    <button type="button" class="tab" data-tab="installed">Installed &amp; Manage <span class="count" id="countInstalled">0</span></button>
+  </div>
+
+  <!-- Discover Section -->
+  <section id="discoverSection">
+    <div class="section-head">
+      <h2>Available Apps</h2>
+      <span id="repoStatus">Scanning Plugins folder...</span>
+    </div>
+    <div class="grid" id="discoverGrid">
+      <div class="empty-state" style="grid-column: 1 / -1;">
+        <div class="spinner"></div>
+        Fetching plugins from GitHub...
+      </div>
+    </div>
+  </section>
+
+  <!-- Installed / Delete Section -->
+  <section id="installedSection" style="margin-top: 36px;">
+    <div class="section-head">
+      <h2>Installed Apps</h2>
+      <span>Manage or remove installed plugins</span>
+    </div>
+    <div class="grid" id="installedGrid"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const REPO_API = "https://api.github.com/repos/Mistyitz/scaling-octo-succotash/contents/Plugins?ref=main";
+
+  const GRADIENTS = [
+    "linear-gradient(135deg, #f472b6, #f43f5e)",
+    "linear-gradient(135deg, #60a5fa, #6366f1)",
+    "linear-gradient(135deg, #fbbf24, #ea580c)",
+    "linear-gradient(135deg, #34d399, #059669)",
+    "linear-gradient(135deg, #c084fc, #db2777)"
+  ];
+
+  let availableApps = [];
+  let installedApps = [];
+  let currentUser = null;
+  let activeTab = "all";
+  let searchQuery = "";
+
+  const $ = (id) => document.getElementById(id);
+
+  function getInstalled() {
+    return Array.isArray(installedApps) ? installedApps : [];
+  }
+
+  function saveInstalled(list) {
+    installedApps = list;
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "JUSTICE_PLUGINS_UPDATED", plugins: list }, "*");
+    }
+  }
+
+  function isInstalled(fileName) {
+    return getInstalled().some((p) => p.file === fileName);
+  }
+
+  function installApp(app) {
+    if (!currentUser) return;
+    const list = [...getInstalled()];
+    if (!list.some((p) => p.file === app.file)) {
+      list.push({
+        id: "plugin_" + app.slug,
+        name: app.name,
+        file: app.file,
+        path: app.path,
+        installedAt: Date.now()
+      });
+      saveInstalled(list);
+    }
+    render();
+  }
+
+  function deleteApp(fileName) {
+    if (!currentUser) return;
+    const list = getInstalled().filter((p) => p.file !== fileName);
+    saveInstalled(list);
+    render();
+  }
+
+  function hashGradient(str) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return GRADIENTS[Math.abs(hash) % GRADIENTS.length];
+  }
+
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  async function fetchPlugins() {
+    $("repoStatus").textContent = "Scanning Plugins folder...";
+    try {
+      const res = await fetch(REPO_API, { cache: "no-store" });
+      if (!res.ok) throw new Error(`GitHub API error (${res.status})`);
+      const files = await res.json();
+
+      availableApps = (Array.isArray(files) ? files : [])
+        .filter((f) =>
+          f.type === "file" &&
+          /\.html$/i.test(f.name) &&
+          f.name.toLowerCase() !== "shop.html"
+        )
+        .map((f) => {
+          const rawName = f.name.replace(/\.html$/i, "");
+          const slug = rawName.toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+          return {
+            name: rawName,
+            slug,
+            file: f.name,
+            path: f.path
+          };
+        });
+
+      $("repoStatus").textContent = `${availableApps.length} plugin${availableApps.length === 1 ? "" : "s"} found`;
+      render();
+    } catch (err) {
+      $("repoStatus").textContent = "Failed to load plugins";
+      $("discoverGrid").innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          Could not load plugins from GitHub: ${esc(err.message)}
+        </div>`;
+    }
+  }
+
+  function render() {
+    const installed = getInstalled();
+    const q = searchQuery.trim().toLowerCase();
+
+    const filteredAvailable = availableApps.filter((a) => a.name.toLowerCase().includes(q));
+    const filteredInstalled = installed.filter((a) => a.name.toLowerCase().includes(q));
+
+    $("countAll").textContent = availableApps.length;
+    $("countInstalled").textContent = installed.length;
+
+    $("discoverSection").style.display = activeTab === "installed" ? "none" : "block";
+    $("installedSection").style.display = "block";
+
+    if (filteredAvailable.length === 0) {
+      $("discoverGrid").innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          No plugins found${searchQuery ? ` matching "${esc(searchQuery)}"` : ""}.
+        </div>`;
+    } else {
+      $("discoverGrid").innerHTML = filteredAvailable.map((app) => {
+        const installedFlag = isInstalled(app.file);
+        const initials = app.name.slice(0, 2);
+        return `
+          <div class="app-card">
+            <div class="app-left">
+              <div class="app-icon" style="background: ${hashGradient(app.name)}">${esc(initials)}</div>
+              <div class="app-meta">
+                <h3 class="app-name" title="${esc(app.name)}">${esc(app.name)}</h3>
+                <p class="app-sub">JUSTICE+ Plugin</p>
+              </div>
+            </div>
+            ${installedFlag
+              ? `<div class="installed-check" title="Installed" aria-label="Installed">
+                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                 </div>`
+              : `<button type="button" class="btn-get" data-install="${esc(app.file)}">Get</button>`
+            }
+          </div>`;
+      }).join("");
+    }
+
+    if (filteredInstalled.length === 0) {
+      $("installedGrid").innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          ${currentUser
+            ? 'No apps installed on your account yet. Click <strong>Get</strong> on any app above to install it.'
+            : 'Sign in to your JUSTICE+ account to view and sync your installed apps.'}
+        </div>`;
+    } else {
+      $("installedGrid").innerHTML = filteredInstalled.map((app) => {
+        const initials = app.name.slice(0, 2);
+        return `
+          <div class="app-card">
+            <div class="app-left">
+              <div class="app-icon" style="background: ${hashGradient(app.name)}">${esc(initials)}</div>
+              <div class="app-meta">
+                <h3 class="app-name" title="${esc(app.name)}">${esc(app.name)}</h3>
+                <p class="app-sub">Installed</p>
+              </div>
+            </div>
+            <button type="button" class="btn-delete" data-delete="${esc(app.file)}" title="Delete ${esc(app.name)}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              Delete
+            </button>
+          </div>`;
+      }).join("");
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const installBtn = e.target.closest("[data-install]");
+    if (installBtn) {
+      const app = availableApps.find((a) => a.file === installBtn.dataset.install);
+      if (app) installApp(app);
+      return;
+    }
+
+    const deleteBtn = e.target.closest("[data-delete]");
+    if (deleteBtn) {
+      deleteApp(deleteBtn.dataset.delete);
+      return;
+    }
+
+    const tabBtn = e.target.closest("[data-tab]");
+    if (tabBtn) {
+      activeTab = tabBtn.dataset.tab;
+      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === tabBtn));
+      render();
+    }
+  });
+
+  $("searchInput").addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    render();
+  });
+
+  $("refreshBtn").addEventListener("click", fetchPlugins);
+
+  // Receive account & installed plugins state from parent JUSTICE+ shell
+  window.addEventListener("message", (e) => {
+    const d = e.data;
+    if (!d || typeof d !== "object") return;
+    if (d.type === "JUSTICE_SYNC_SESSION") {
+      currentUser = d.session || null;
+      installedApps = currentUser && Array.isArray(d.userDoc?.installedPlugins)
+        ? d.userDoc.installedPlugins
+        : [];
+      render();
+    }
+  });
+
+  // Request current session immediately on load
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "JUSTICE_REQUEST_SESSION" }, "*");
+  }
+
+  fetchPlugins();
+})();
+</script>
+</body>
+</html>
