@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -619,10 +618,32 @@ body {
     }
   });
 
-  // Request current session immediately on load
-  if (window.parent && window.parent !== window) {
-    window.parent.postMessage({ type: "JUSTICE_REQUEST_SESSION" }, "*");
+  // Hydrate immediately if parent shell already exposes user/doc synchronously
+  try {
+    if (window.parent && window.parent !== window && window.parent.JusticeAuth) {
+      const mod = window.parent.JusticeAuth.getModerationState?.();
+      if (mod?.user) {
+        currentUser = mod.user;
+        installedApps = Array.isArray(mod.userDoc?.installedPlugins) ? mod.userDoc.installedPlugins : [];
+      }
+    }
+  } catch {}
+
+  // Request current session immediately on load and retry briefly until synced
+  function requestSync() {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "JUSTICE_REQUEST_SESSION" }, "*");
+    }
   }
+  requestSync();
+  const syncInterval = setInterval(() => {
+    if (currentUser) {
+      clearInterval(syncInterval);
+    } else {
+      requestSync();
+    }
+  }, 300);
+  setTimeout(() => clearInterval(syncInterval), 4000);
 
   fetchPlugins();
 })();
