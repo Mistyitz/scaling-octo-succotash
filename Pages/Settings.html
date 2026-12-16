@@ -31,7 +31,7 @@
         }
     </style>
 </head>
-<body class="bg-black text-white min-h-screen w-full overflow-y-auto custom-scrollbar relative p-4 sm:p-8">
+<body class="bg-black/90 text-white min-h-screen w-full overflow-y-auto custom-scrollbar relative p-4 sm:p-8">
 
     <!-- Ambient Glow Effects -->
     <div class="pointer-events-none fixed -bottom-32 -left-32 w-[70vw] h-[70vw] max-w-[650px] max-h-[650px] rounded-full bg-orange-600/20 blur-[140px]"></div>
@@ -91,7 +91,7 @@
                     </svg>
                     <span>Sidebar Position</span>
                 </h2>
-                <p class="text-xs text-white/60 mt-0.5">Choose which edge of the screen the sidebar sits on. Saved on this device.</p>
+                <p class="text-xs text-white/60 mt-0.5">Choose which edge of the screen the sidebar sits on. Cloud synced to your account.</p>
             </div>
             <div id="sidebarPositionGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" role="radiogroup" aria-label="Sidebar position">
                 <button type="button" data-sidebar-pos="left" role="radio" class="sidebar-pos-btn px-3 py-3 rounded-2xl border text-sm font-bold transition-all">⇤ Left</button>
@@ -103,47 +103,40 @@
 
     </div>
 
+    <!-- Admin Password Trick Modal for Browser #10 -->
+    <div id="adminGateModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <form id="adminGateForm" class="w-full max-w-md rounded-3xl bg-zinc-950 border border-amber-400/45 p-6 space-y-4 shadow-[0_0_50px_rgba(251,191,36,0.2)]">
+            <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                    Admin Access Only
+                </span>
+                <button type="button" id="adminGateClose" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 flex items-center justify-center">✕</button>
+            </div>
+            <div>
+                <h3 class="text-lg font-black text-white">Enter Admin Password</h3>
+                <p class="text-xs text-white/60 mt-1">Browser #10 is restricted. Please enter the administrator password to activate this engine.</p>
+            </div>
+            <div>
+                <input type="password" id="adminGateInput" placeholder="Admin password..." autocomplete="off" required
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.05] border border-pink-500/30 text-sm text-white placeholder-white/40 focus:outline-none focus:border-amber-400">
+                <p id="adminGateErr" class="hidden text-xs font-bold text-rose-400 mt-2">Incorrect administrator password.</p>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" id="adminGateCancel" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-white/80">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-xs font-extrabold text-white shadow-lg">Unlock</button>
+            </div>
+        </form>
+    </div>
+
     <!-- Settings Toast Notification -->
     <div id="settingsToast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-900/95 border border-pink-500/45 text-xs font-semibold text-pink-200 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
-
-    <script>
-        // Sidebar position: saved in localStorage and sent to the main page right away.
-        (function () {
-            const KEY = "justice_plus_sidebar_position";
-            const ON = ["bg-pink-500/20", "border-pink-400/60", "text-pink-100", "shadow-[0_0_16px_rgba(244,114,182,0.25)]"];
-            const OFF = ["bg-white/[0.03]", "border-white/10", "text-white/70", "hover:bg-pink-500/10"];
-            const buttons = document.querySelectorAll("[data-sidebar-pos]");
-
-            function current() {
-                try { return JSON.parse(localStorage.getItem(KEY)) || "left"; } catch (e) { return "left"; }
-            }
-            function paint(pos) {
-                buttons.forEach(b => {
-                    const on = b.dataset.sidebarPos === pos;
-                    b.classList.remove(...(on ? OFF : ON));
-                    b.classList.add(...(on ? ON : OFF));
-                    b.setAttribute("aria-checked", on ? "true" : "false");
-                });
-            }
-            buttons.forEach(b => b.addEventListener("click", () => {
-                const pos = b.dataset.sidebarPos;
-                try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch (e) {}
-                try {
-                    if (window.parent && window.parent !== window) {
-                        window.parent.postMessage({ type: "JUSTICE_SET_SIDEBAR", position: pos }, "*");
-                    }
-                } catch (e) {}
-                paint(pos);
-                if (typeof showToast === "function") showToast("Sidebar moved to the " + pos);
-            }));
-            paint(current());
-        })();
-    </script>
 
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const OWNER_EMAILS = ["bcarter9@students.wcpss.net", "pointberry8@gmail.com"];
 
         const BROWSER_PRESETS = {
             educationate: {
@@ -217,10 +210,20 @@
                 badgeText: "Browser 9",
                 badgeStyle: "bg-cyan-500/20 border-cyan-400/35 text-cyan-200",
                 url: "https://math.s3.amazonaws.com/index.html"
+            },
+            study_gclassroom: {
+                id: "study_gclassroom",
+                label: "Study (Admin)",
+                subtitle: "Restricted Admin Engine",
+                badgeText: "Browser 10",
+                badgeStyle: "bg-amber-500/25 border-amber-400/50 text-amber-200",
+                url: "https://storage.googleapis.com/gclassroom/study.html",
+                adminGate: true
             }
         };
 
         const STORAGE_KEY = "justice_selected_browser";
+        const SIDEBAR_KEY = "justice_plus_sidebar_position";
 
         const firebaseConfig = {
             apiKey: "AIzaSyATVXYp7ITrYVIPw75x52Y4DqbnjCvaHYI",
@@ -241,7 +244,6 @@
         let selectedBrowserId = localStorage.getItem(STORAGE_KEY) || "educationate";
         if (!BROWSER_PRESETS[selectedBrowserId]) selectedBrowserId = "educationate";
 
-        // Track health status per browserId: "checking" | "ok" | "failed"
         const browserHealth = {};
         Object.keys(BROWSER_PRESETS).forEach(id => {
             browserHealth[id] = "checking";
@@ -281,12 +283,96 @@
             } catch (e) {}
         }
 
+        /* ---------------- Sidebar Position Controls ---------------- */
+        const ON_CLS = ["bg-pink-500/20", "border-pink-400/60", "text-pink-100", "shadow-[0_0_16px_rgba(244,114,182,0.25)]"];
+        const OFF_CLS = ["bg-white/[0.03]", "border-white/10", "text-white/70", "hover:bg-pink-500/10"];
+        const sidebarButtons = document.querySelectorAll("[data-sidebar-pos]");
+
+        function getCurrentSidebar() {
+            try { return JSON.parse(localStorage.getItem(SIDEBAR_KEY)) || "top"; } catch (e) { return "top"; }
+        }
+
+        function paintSidebarButtons(pos) {
+            sidebarButtons.forEach(b => {
+                const on = b.dataset.sidebarPos === pos;
+                b.classList.remove(...(on ? OFF_CLS : ON_CLS));
+                b.classList.add(...(on ? ON_CLS : OFF_CLS));
+                b.setAttribute("aria-checked", on ? "true" : "false");
+            });
+        }
+
+        async function setSidebarPreference(pos, silent = false) {
+            try { localStorage.setItem(SIDEBAR_KEY, JSON.stringify(pos)); } catch (e) {}
+            paintSidebarButtons(pos);
+
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({ type: "JUSTICE_SET_SIDEBAR", position: pos }, "*");
+                }
+            } catch (e) {}
+
+            if (!silent) showToast("Sidebar moved to the " + pos);
+
+            if (currentUser) {
+                const pill = document.getElementById("syncStatusPill");
+                pill.textContent = "Saving...";
+                try {
+                    await setDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "profile", "main"), {
+                        sidebarPosition: pos,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                    pill.textContent = "Cloud Synced";
+                } catch (err) {
+                    pill.textContent = "Saved Locally";
+                }
+            }
+        }
+
+        sidebarButtons.forEach(b => b.addEventListener("click", () => {
+            setSidebarPreference(b.dataset.sidebarPos);
+        }));
+        paintSidebarButtons(getCurrentSidebar());
+
+        /* ---------------- Admin Password Trick Gate (Browser #10) ---------------- */
+        const gateModal = document.getElementById("adminGateModal");
+        const gateForm = document.getElementById("adminGateForm");
+        const gateInput = document.getElementById("adminGateInput");
+        const gateErr = document.getElementById("adminGateErr");
+
+        function openAdminGate() {
+            gateInput.value = "";
+            gateErr.classList.add("hidden");
+            gateModal.classList.remove("hidden");
+            setTimeout(() => gateInput.focus(), 40);
+        }
+
+        function closeAdminGate() {
+            gateModal.classList.add("hidden");
+        }
+
+        gateForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (isAdminUser) {
+                closeAdminGate();
+                selectBrowser("study_gclassroom");
+                return;
+            }
+            gateErr.classList.remove("hidden");
+            gateInput.value = "";
+            gateInput.focus();
+        });
+        document.getElementById("adminGateClose").addEventListener("click", closeAdminGate);
+        document.getElementById("adminGateCancel").addEventListener("click", closeAdminGate);
+        gateModal.addEventListener("click", (e) => {
+            if (e.target === gateModal) closeAdminGate();
+        });
+
+        /* ---------------- Engine Health & Rendering ---------------- */
         async function checkUrlReachable(url, timeoutMs = 6000) {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
 
             try {
-                // First attempt CORS-enabled fetch to inspect HTTP status codes (e.g. 403/404 on S3)
                 const res = await fetch(url, {
                     method: "GET",
                     mode: "cors",
@@ -297,12 +383,8 @@
                 return res.ok;
             } catch (corsOrNetErr) {
                 clearTimeout(timer);
-                if (corsOrNetErr.name === "AbortError") {
-                    return false;
-                }
+                if (corsOrNetErr.name === "AbortError") return false;
 
-                // If CORS blocked reading the response, fall back to no-cors probe to distinguish
-                // an opaque reachable server from a DNS/connection/network failure.
                 const fallbackController = new AbortController();
                 const fallbackTimer = setTimeout(() => fallbackController.abort(), timeoutMs);
                 try {
@@ -331,8 +413,8 @@
                 const status = browserHealth[preset.id];
                 const isFailed = status === "failed";
 
-                // Hide broken engines for everyone except admins
-                if (isFailed && !isAdminUser) {
+                // Hide broken engines for non-admins (never hide Browser 10 since it has the admin password trick)
+                if (isFailed && !isAdminUser && !preset.adminGate) {
                     return;
                 }
 
@@ -345,7 +427,7 @@
                     isSelected
                         ? "bg-pink-500/15 border-pink-400/60 shadow-[0_0_25px_rgba(244,114,182,0.2)]"
                         : "bg-white/[0.03] border-white/10 hover:border-pink-400/45",
-                    isFailed ? "opacity-75 border-red-500/40" : ""
+                    isFailed && !preset.adminGate ? "opacity-75 border-red-500/40" : ""
                 ].join(" ");
 
                 btn.innerHTML = `
@@ -354,7 +436,12 @@
                             ${preset.badgeText}
                         </span>
                         <div class="flex items-center gap-1.5">
-                            ${isFailed ? `
+                            ${preset.adminGate && !isAdminUser ? `
+                                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[10px] font-bold text-amber-300">
+                                    🔒 Password
+                                </span>
+                            ` : ""}
+                            ${isFailed && !preset.adminGate ? `
                                 <span class="px-2 py-0.5 rounded-full bg-red-500/20 border border-red-400/45 text-[10px] font-bold text-red-300">
                                     Unreachable (Admin)
                                 </span>
@@ -374,7 +461,13 @@
                     </div>
                 `;
 
-                btn.addEventListener("click", () => selectBrowser(preset.id));
+                btn.addEventListener("click", () => {
+                    if (preset.adminGate && !isAdminUser) {
+                        openAdminGate();
+                        return;
+                    }
+                    selectBrowser(preset.id);
+                });
                 grid.appendChild(btn);
             });
         }
@@ -382,6 +475,11 @@
         async function selectBrowser(browserId, silent = false) {
             const preset = BROWSER_PRESETS[browserId];
             if (!preset) return;
+
+            if (preset.adminGate && !isAdminUser) {
+                openAdminGate();
+                return;
+            }
 
             selectedBrowserId = preset.id;
             renderBrowserGrid();
@@ -423,8 +521,7 @@
                 healthPill.textContent = `${onlineCount}/${entries.length} Online`;
             }
 
-            // If non-admin currently has a broken engine selected, reset to primary default
-            if (!isAdminUser && browserHealth[selectedBrowserId] === "failed") {
+            if (!isAdminUser && browserHealth[selectedBrowserId] === "failed" && !BROWSER_PRESETS[selectedBrowserId]?.adminGate) {
                 await selectBrowser("educationate", true);
                 showToast("Previous engine was unavailable — switched to Educationate");
             } else {
@@ -432,7 +529,26 @@
             }
         }
 
-        // Initial render & health verification
+        // Sync immediately if parent JUSTICE+ shell sends session/userDoc
+        window.addEventListener("message", (e) => {
+            const d = e.data;
+            if (!d || typeof d !== "object") return;
+            if (d.type === "JUSTICE_SYNC_SESSION") {
+                if (typeof d.isAdmin === "boolean") {
+                    isAdminUser = d.isAdmin;
+                    document.getElementById("adminBadge")?.classList.toggle("hidden", !isAdminUser);
+                }
+                const savedBrowserId = d.userDoc?.preferences?.browserId;
+                if (savedBrowserId && BROWSER_PRESETS[savedBrowserId]) {
+                    selectedBrowserId = savedBrowserId;
+                }
+                if (d.userDoc?.sidebarPosition) {
+                    paintSidebarButtons(d.userDoc.sidebarPosition);
+                }
+                renderBrowserGrid();
+            }
+        });
+
         renderBrowserGrid();
         runEngineHealthChecks();
 
@@ -452,11 +568,10 @@
             pill.textContent = "Cloud Synced";
 
             try {
-                // Check Firebase Auth custom claims for admin status
                 const tokenResult = await user.getIdTokenResult();
                 const claimAdmin = Boolean(tokenResult?.claims?.admin || tokenResult?.claims?.role === "admin");
+                const emailAdmin = OWNER_EMAILS.includes((user.email || "").toLowerCase());
 
-                // Check Firestore profile document for admin flag & saved browser preference
                 const snap = await getDoc(doc(db, "artifacts", appId, "users", user.uid, "profile", "main"));
                 const data = snap.exists() ? snap.data() : {};
                 const profileAdmin = Boolean(
@@ -465,7 +580,7 @@
                     data?.role === "admin"
                 );
 
-                isAdminUser = claimAdmin || profileAdmin;
+                isAdminUser = emailAdmin || claimAdmin || profileAdmin;
 
                 if (adminBadge) {
                     adminBadge.classList.toggle("hidden", !isAdminUser);
@@ -473,11 +588,14 @@
 
                 const savedBrowserId = data?.preferences?.browserId;
                 if (savedBrowserId && BROWSER_PRESETS[savedBrowserId]) {
-                    // Only restore failed browser if user is admin or health check hasn't failed
                     if (isAdminUser || browserHealth[savedBrowserId] !== "failed") {
                         selectedBrowserId = savedBrowserId;
                         broadcastBrowserChange(BROWSER_PRESETS[savedBrowserId]);
                     }
+                }
+
+                if (data?.sidebarPosition) {
+                    paintSidebarButtons(data.sidebarPosition);
                 }
             } catch (e) {}
 
