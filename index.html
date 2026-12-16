@@ -306,6 +306,7 @@ main { position: relative; z-index: 10; height: 100vh; margin-left: var(--rail);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 12px;
 }
 .partners-label {
@@ -314,6 +315,30 @@ main { position: relative; z-index: 10; height: 100vh; margin-left: var(--rail);
   letter-spacing: .12em;
   text-transform: uppercase;
   color: #fde68a;
+}
+.partner-form-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fef08a;
+  transition: background .15s, color .15s, transform .15s;
+}
+.partner-form-btn:hover {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #060908;
+  transform: translateY(-1px);
+}
+.partner-form-btn svg {
+  width: 13px;
+  height: 13px;
 }
 .partners-grid {
   display: grid;
@@ -444,6 +469,44 @@ main { position: relative; z-index: 10; height: 100vh; margin-left: var(--rail);
 .banned .btn { width: 100%; margin-top: 18px; }
 #bannedScreen { z-index: 100; padding-left: 16px; background: rgba(0,0,0,.95); }
 #updateModal { z-index: 90; padding-left: 16px; }
+#partnerFormModal { z-index: 88; }
+.form-sheet {
+  width: 100%;
+  max-width: 760px;
+  height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.75);
+  animation: pop .18s ease-out;
+}
+.form-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.form-sheet-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fef08a;
+}
+.form-sheet-body {
+  flex: 1;
+  background: #ffffff;
+}
+.form-sheet-body iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
 
 /* ---------- page name, shown briefly when you switch pages ---------- */
 .page-label {
@@ -628,6 +691,10 @@ body.horizontal.sb-top .toasts { bottom: 18px; }
       <section class="partners" aria-label="Partnerships">
         <div class="partners-head">
           <span class="partners-label">🎁 Partnerships</span>
+          <button type="button" class="partner-form-btn" id="openPartnerFormBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            <span>Open Partnership Form</span>
+          </button>
         </div>
         <div class="partners-grid">
           <div class="partner-card">
@@ -641,6 +708,21 @@ body.horizontal.sb-top .toasts { bottom: 18px; }
               </div>
             </div>
             <a class="partner-open" href="https://sites.google.com/students.wcpss.net/mathandelafun-2/" target="_blank" rel="noopener noreferrer">
+              <span>Open</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+          <div class="partner-card">
+            <div class="partner-info">
+              <div class="partner-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c3.5-3.5 7-3.5 10.5 0S19.5 18.5 22 15"/><path d="M12 12V4l5 5-5 3"/></svg>
+              </div>
+              <div class="partner-meta">
+                <strong>Ultimate Shark Stash</strong>
+                <small>Official Partner</small>
+              </div>
+            </div>
+            <a class="partner-open" href="https://sites.google.com/students.wcpss.net/sharkfive/uss" target="_blank" rel="noopener noreferrer">
               <span>Open</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             </a>
@@ -677,6 +759,19 @@ body.horizontal.sb-top .toasts { bottom: 18px; }
     <h2 id="updateTitle">What's New on JUSTICE+</h2>
     <div class="body" id="updateBody"></div>
     <div class="foot"><button class="btn primary" type="button" data-ack-update>Got it!</button></div>
+  </div>
+</div>
+
+<!-- Partnership Form Modal -->
+<div class="scrim hidden" id="partnerFormModal" role="dialog" aria-modal="true" aria-labelledby="partnerFormTitle">
+  <div class="form-sheet">
+    <div class="form-sheet-head">
+      <h2 id="partnerFormTitle">🎁 JUSTICE+ Partnership Application</h2>
+      <button class="icon-btn" type="button" id="closePartnerFormBtn" aria-label="Close">✕</button>
+    </div>
+    <div class="form-sheet-body">
+      <iframe id="partnerFormFrame" title="JUSTICE+ Partnership Form" loading="lazy"></iframe>
+    </div>
   </div>
 </div>
 
@@ -1344,8 +1439,25 @@ $("bareOverlay").addEventListener("click", (e) => {
 });
 $("bannedSignOut").addEventListener("click", () => window.JusticeAuth.signOut().catch(() => {}));
 
+const PARTNER_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfKy567iU-mYhlzDekc9onzGwRD9kK1b3ARi5LaOLbUI7AW9A/viewform?embedded=true";
+function openPartnerForm() {
+  const modal = $("partnerFormModal");
+  const frame = $("partnerFormFrame");
+  if (!frame.getAttribute("src")) frame.src = PARTNER_FORM_URL;
+  modal.classList.remove("hidden");
+}
+function closePartnerForm() {
+  $("partnerFormModal").classList.add("hidden");
+}
+$("openPartnerFormBtn").addEventListener("click", openPartnerForm);
+$("closePartnerFormBtn").addEventListener("click", closePartnerForm);
+$("partnerFormModal").addEventListener("click", (e) => {
+  if (e.target === $("partnerFormModal")) closePartnerForm();
+});
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    if (!$("partnerFormModal").classList.contains("hidden")) { closePartnerForm(); return; }
     if (!$("updateModal").classList.contains("hidden")) document.querySelector("[data-ack-update]").click();
     else closeSheet();
     return;
