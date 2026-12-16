@@ -87,7 +87,8 @@
                 desync_cdn: "https://cdn.jsdelivr.net/gh/omaristhefunny/desynctutorsyou@main/index.svg",
                 learningtogether: "https://learningtogether.s3.amazonaws.com/index.html",
                 math_s3: "https://s3.amazonaws.com/math/index.html",
-                math_sub: "https://math.s3.amazonaws.com/index.html"
+                math_sub: "https://math.s3.amazonaws.com/index.html",
+                study_gclassroom: "https://storage.googleapis.com/gclassroom/study.html"
             };
             const STORAGE_KEY = "justice_selected_browser";
             const frame = document.getElementById("browserFrame");
@@ -107,7 +108,18 @@
                 }
             } catch (e) {}
 
-            // Listen for live updates from Settings (both via storage event & postMessage)
+            // Also check parent shell's hydrated userDoc synchronously if available
+            try {
+                if (window.parent && window.parent !== window && window.parent.justiceUserDocData) {
+                    const cloudId = window.parent.justiceUserDocData?.preferences?.browserId;
+                    if (cloudId && BROWSER_URLS[cloudId]) {
+                        try { localStorage.setItem(STORAGE_KEY, cloudId); } catch (e) {}
+                        applyBrowserById(cloudId);
+                    }
+                }
+            } catch (e) {}
+
+            // Listen for live updates from Settings or parent shell (storage event & postMessage)
             window.addEventListener("storage", function (e) {
                 if (e.key === STORAGE_KEY && e.newValue) {
                     applyBrowserById(e.newValue);
@@ -115,14 +127,32 @@
             });
 
             window.addEventListener("message", function (event) {
-                if (event.data && event.data.type === "JUSTICE_BROWSER_CHANGED") {
-                    if (event.data.url && frame && frame.getAttribute("src") !== event.data.url) {
-                        frame.src = event.data.url;
-                    } else if (event.data.browserId) {
-                        applyBrowserById(event.data.browserId);
+                const d = event.data;
+                if (!d || typeof d !== "object") return;
+                if (d.type === "JUSTICE_BROWSER_CHANGED") {
+                    if (d.browserId) {
+                        try { localStorage.setItem(STORAGE_KEY, d.browserId); } catch (e) {}
+                    }
+                    if (d.url && frame && frame.getAttribute("src") !== d.url) {
+                        frame.src = d.url;
+                    } else if (d.browserId) {
+                        applyBrowserById(d.browserId);
+                    }
+                } else if (d.type === "JUSTICE_SYNC_SESSION") {
+                    const cloudId = d.userDoc?.preferences?.browserId;
+                    if (cloudId && BROWSER_URLS[cloudId]) {
+                        try { localStorage.setItem(STORAGE_KEY, cloudId); } catch (e) {}
+                        applyBrowserById(cloudId);
                     }
                 }
             });
+
+            // Ask parent shell for latest userDoc immediately on mount
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({ type: "JUSTICE_REQUEST_SESSION" }, "*");
+                }
+            } catch (e) {}
         })();
     </script>
 </body>
