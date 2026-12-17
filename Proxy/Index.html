@@ -50,6 +50,20 @@
                 radial-gradient(1px 1px at 48% 88%, rgba(255,255,255,0.25) 50%, transparent 100%),
                 linear-gradient(180deg, #0d1626 0%, #16243d 100%);
         }
+
+        /* Minimal small white line URL input at the bottom */
+        .bottom-white-line {
+            background: transparent;
+            border: none;
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.75);
+            border-radius: 0;
+            outline: none;
+            transition: border-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        .bottom-white-line:focus {
+            border-bottom-color: #ffffff;
+        }
     </style>
 </head>
 
@@ -112,6 +126,17 @@
                 Step 1 of 9
             </p>
         </div>
+
+        <!-- Small white line URL input shown only on the splash screen -->
+        <form onsubmit="handleSplashUrlSubmit(event)"
+              class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-44 sm:w-56">
+            <input id="splash-url-input"
+                   type="text"
+                   autocomplete="off"
+                   spellcheck="false"
+                   aria-label="Enter URL"
+                   class="bottom-white-line w-full text-center text-[11px] text-white pb-0.5 select-text" />
+        </form>
     </div>
 
     <div id="browser-app" class="flex flex-col h-full w-full">
@@ -158,15 +183,6 @@
                     <i class="fa-solid fa-rotate-right text-xs"></i>
                 </button>
             </div>
-
-            <form onsubmit="handleAddressSubmit(event)"
-                  class="flex-1 flex items-center bg-[#0b1220] border border-slate-700/70 focus-within:border-blue-500/70 rounded-lg px-3 py-1.5 transition-colors">
-                <i class="fa-solid fa-lock text-emerald-500 text-[10px] mr-2.5"></i>
-                <input id="top-address-input"
-                       type="text"
-                       placeholder="Search or enter URL"
-                       class="w-full bg-transparent text-xs text-slate-200 placeholder-slate-500 focus:outline-none">
-            </form>
         </div>
 
         <main class="relative flex-1 bg-[#2c3e5e] flex items-center justify-center p-4 overflow-auto">
@@ -176,22 +192,13 @@
                     ☆ justice ☆
                 </h1>
 
-                <form onsubmit="handleCenterSearchSubmit(event)"
-                      class="w-full max-w-md flex items-center bg-[#0b1220]/90 border border-slate-600/60 focus-within:border-blue-400/70 rounded-xl px-4 py-2.5 shadow-inner transition-colors">
-                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-3"></i>
-                    <input id="center-search-input"
-                           type="text"
-                           placeholder="Search DuckDuckGo or enter URL..."
-                           class="w-full bg-transparent text-sm text-slate-100 placeholder-slate-400 focus:outline-none">
-                </form>
-
                 <div id="apps-grid"
                      class="grid grid-cols-3 sm:grid-cols-6 gap-x-4 gap-y-6 w-full justify-items-center">
                 </div>
             </div>
 
             <div id="proxy-view"
-                 class="hidden w-full max-w-5xl h-[82vh] bg-[#10192b] border border-slate-700/70 rounded-2xl shadow-2xl p-3 sm:p-4 flex-col gap-3">
+                 class="hidden w-full max-w-5xl h-[80vh] bg-[#10192b] border border-slate-700/70 rounded-2xl shadow-2xl p-3 sm:p-4 flex-col gap-3">
                 <div class="flex items-center justify-between px-1">
                     <div class="min-w-0">
                         <h2 id="proxy-view-title"
@@ -228,8 +235,9 @@
     </div>
 
     <script>
-        const PROXY_BASE =
-            'https://temp-mem-reported-wins.trycloudflare.com';
+        let PROXY_BASE = '';
+        let splashCompleted = false;
+        let backendConfigured = false;
 
         const PRESET_APPS = [
             { name: 'YouTube', url: 'https://www.youtube.com', icon: 'fab fa-youtube', color: '#FF0000' },
@@ -264,6 +272,11 @@
         }
 
         function openThroughProxy(targetUrl, title) {
+            if (!PROXY_BASE) {
+                showToast('Please enter a backend URL on the splash screen');
+                return;
+            }
+
             const proxyUrl =
                 `${PROXY_BASE}?url=${encodeURIComponent(targetUrl)}`;
 
@@ -275,7 +288,6 @@
                 title || targetUrl;
             document.getElementById('proxy-view-url').textContent =
                 targetUrl;
-            document.getElementById('top-address-input').value = targetUrl;
             document.getElementById('active-tab-title').textContent =
                 title || targetUrl;
 
@@ -312,18 +324,29 @@
             }
         }
 
-        function handleAddressSubmit(event) {
+        function handleSplashUrlSubmit(event) {
             event.preventDefault();
-            navigateToQuery(
-                document.getElementById('top-address-input').value
-            );
-        }
+            const input = document.getElementById('splash-url-input');
+            let value = input.value.trim();
+            if (!value) return;
 
-        function handleCenterSearchSubmit(event) {
-            event.preventDefault();
-            navigateToQuery(
-                document.getElementById('center-search-input').value
-            );
+            if (!value.startsWith('http://') && !value.startsWith('https://')) {
+                value = `https://${value}`;
+            }
+
+            // Remove trailing slash so ?url= appends cleanly
+            PROXY_BASE = value.replace(/\/+$/, '');
+            backendConfigured = true;
+
+            const splash = document.getElementById('splash-screen');
+            if (splash && splashCompleted) {
+                splash.classList.add('splash-hidden');
+                setTimeout(() => {
+                    splash.remove();
+                }, 700);
+            } else {
+                showToast('Backend URL saved. Finishing load...');
+            }
         }
 
         function resetToHome() {
@@ -332,8 +355,6 @@
             document.getElementById('proxy-view').classList.add('hidden');
             document.getElementById('new-tab-view').classList.remove('hidden');
 
-            document.getElementById('top-address-input').value = '';
-            document.getElementById('center-search-input').value = '';
             document.getElementById('active-tab-title').textContent =
                 'New Tab';
         }
@@ -390,11 +411,18 @@
 
                 if (step === totalSteps) {
                     bar.style.width = '100%';
-                    splash.classList.add('splash-hidden');
+                    splashCompleted = true;
 
-                    setTimeout(() => {
-                        splash.remove();
-                    }, 700);
+                    if (backendConfigured) {
+                        splash.classList.add('splash-hidden');
+                        setTimeout(() => {
+                            splash.remove();
+                        }, 700);
+                    } else {
+                        status.textContent = 'Enter backend URL below';
+                        const input = document.getElementById('splash-url-input');
+                        if (input) input.focus();
+                    }
 
                     return;
                 }
