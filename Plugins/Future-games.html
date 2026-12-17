@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Future Best Games</title>
+  <!-- Load Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load futuristic Orbitron & clean Inter fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Pure black base across the entire page */
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: #000000 !important;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-orbitron {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Subtle animated dark grid overlay on pure black */
+    .cyber-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(34, 211, 238, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(217, 70, 239, 0.08) 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: gridMove 16s linear infinite;
+      mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.9) 20%, rgba(0,0,0,0) 80%);
+      -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.9) 20%, rgba(0,0,0,0) 80%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes gridMove {
+      0% {
+        background-position: 0 0;
+      }
+      100% {
+        background-position: 0 48px;
+      }
+    }
+
+    /* Subtle scanline overlay */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.015) 0px,
+        rgba(255, 255, 255, 0.015) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Glowing cyan/magenta animated neon title */
+    .neon-title {
+      background: linear-gradient(90deg, #22d3ee, #c084fc, #f472b6, #22d3ee);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 6s linear infinite;
+      filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.45)) drop-shadow(0 0 36px rgba(217, 70, 239, 0.35));
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 0% center;
+      }
+      100% {
+        background-position: 200% center;
+      }
+    }
+
+    /* Neon-bordered game page button */
+    .game-link-btn {
+      background: rgba(10, 10, 14, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.12);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .game-link-btn:hover {
+      transform: translateY(-2px);
+      border-color: #ff00c8;
+      background: rgba(20, 20, 28, 0.95);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.35), 0 0 32px rgba(255, 0, 200, 0.28);
+    }
+
+    .game-link-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Interactive Menu Trigger & Active Neon Glow */
+    .menu-toggle-btn {
+      background: rgba(10, 10, 14, 0.92);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.12);
+      transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .menu-toggle-btn:hover {
+      border-color: #00f0ff;
+      background: rgba(16, 18, 26, 0.96);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.28);
+    }
+
+    .menu-group.open .menu-toggle-btn {
+      border-color: #ff00c8;
+      background: rgba(22, 12, 28, 0.96);
+      box-shadow: 0 0 20px rgba(255, 0, 200, 0.35), 0 0 30px rgba(0, 240, 255, 0.2);
+    }
+
+    /* Smooth Chevron Rotation */
+    .menu-chevron {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s ease;
+    }
+
+    .menu-group.open .menu-chevron {
+      transform: rotate(180deg);
+      color: #ff00c8;
+    }
+
+    /* Smooth Collapsible Menu Panel */
+    .menu-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+      opacity: 0;
+    }
+
+    .menu-group.open .menu-panel {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .menu-panel-inner {
+      overflow: hidden;
+    }
+
+    /* Nested Game Link Button inside an Expanded Menu */
+    .sub-link-btn {
+      background: rgba(6, 8, 12, 0.92);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .sub-link-btn:hover {
+      transform: translateX(4px);
+      border-color: #00f0ff;
+      background: rgba(10, 22, 30, 0.96);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.3);
+    }
+
+    /* TRUE Full-Screen Ad Popup Overlay (does not take up flow space) */
+    #ad-popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 999999;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    /* Centered Ad Image Container */
+    .ad-card {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 92vw;
+      max-height: 85vh;
+      background: #0a0a0a;
+      border: 2px solid #22d3ee;
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 0 40px rgba(34, 211, 238, 0.25), 0 12px 50px rgba(0, 0, 0, 0.9);
+    }
+
+    #ad-image {
+      display: block;
+      max-width: 86vw;
+      max-height: 78vh;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    /* Floating Circular Close / Countdown Button */
+    #ad-close {
+      position: absolute;
+      top: -15px;
+      right: -15px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: #222;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: not-allowed;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      user-select: none;
+      z-index: 10;
+    }
+
+    #ad-close.ready {
+      background: #e53935;
+      cursor: pointer;
+    }
+
+    #ad-close.ready:hover {
+      background: #c62828;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen bg-black">
+
+  <!-- Background Effects -->
+  <div class="cyber-grid"></div>
+  <div class="scanlines"></div>
+
+  <!-- Centered Main Content Wrapper -->
+  <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-5 py-16 text-center">
+
+    <!-- Banner Header -->
+    <header class="max-w-4xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/80 border border-cyan-400/40 text-cyan-300 text-xs sm:text-sm font-semibold tracking-widest uppercase mb-6 shadow-lg">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
+        </span>
+        Online Arcade
+      </div>
+
+      <h1 class="font-orbitron neon-title text-4xl sm:text-6xl md:text-7xl font-black tracking-tight uppercase leading-tight">
+        FUTURE BEST GAMES
+      </h1>
+
+      <p class="mt-4 text-slate-400 text-base sm:text-lg max-w-xl mx-auto">
+        Select a page below to launch your game.
+      </p>
+    </header>
+
+    <!-- Centered Responsive Navigation Menus & Game Buttons -->
+    <nav aria-label="Future Best Games Menus" class="mt-10 w-full max-w-2xl mx-auto">
+      <div id="site-menus-container" class="flex flex-col gap-4 text-left">
+        <!-- Menus and links are rendered dynamically from your live Google Site -->
+      </div>
+    </nav>
+  </main>
+
+  <!-- TRUE Full-Screen Ad Popup Overlay -->
+  <div id="ad-popup" role="dialog" aria-modal="true" aria-label="Advertisement">
+    <div class="ad-card">
+      <div id="ad-close" title="Wait to close">6</div>
+      <img id="ad-image" src="" alt="Ad">
+    </div>
+  </div>
+
+  <!-- Live Google Site Menu Pull Script -->
+  <script>
+    const baseSiteUrl = "https://sites.google.com/students.wcpss.net/futures-best-games/";
+    const menusContainer = document.getElementById('site-menus-container');
+
+    // Hardcoded navigation items & expandable menus from your screenshot
+    const siteMenus = [
+      { name: "Search", url: baseSiteUrl + "search" },
+      { name: "Lotus (old)", url: baseSiteUrl + "lotus-old" },
+      { name: "Justice+", url: baseSiteUrl + "justice" },
+      { name: "Justice proxy", url: baseSiteUrl + "justice-proxy" },
+      { name: "Sporkify", url: baseSiteUrl + "sporkify" },
+      { name: "USS", url: baseSiteUrl + "uss" },
+      { divider: true },
+      {
+        name: "Partners",
+        items: [
+          { name: "Justice+", url: "https://sites.google.com/students.wcpss.net/wicked-hub/justice" }
+        ]
+      },
+      {
+        name: "HACKS",
+        items: [
+          { name: "Open lots of pages", url: baseSiteUrl + "hacks/open-lots-of-pages" }
+        ]
+      },
+      { divider: true },
+      { name: "Status", status: true, indicator: "🟢" }
+    ];
+
+    function renderMenus(menus) {
+      menusContainer.innerHTML = '';
+
+      menus.forEach(entry => {
+        // Horizontal neon divider (matches ====== separators)
+        if (entry.divider) {
+          const hr = document.createElement('hr');
+          hr.className = "border-0 h-px bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent my-1";
+          menusContainer.appendChild(hr);
+          return;
+        }
+
+        // Standalone non-clickable status indicator (not a page)
+        if (entry.status) {
+          const statusRow = document.createElement('div');
+          statusRow.className = "w-full flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-black/70 border border-emerald-500/40 text-emerald-300 font-orbitron font-bold text-sm sm:text-base tracking-wider uppercase select-none shadow-[0_0_16px_rgba(16,185,129,0.18)]";
+          statusRow.innerHTML = `
+            <span>${entry.name}</span>
+            <span class="text-base leading-none" aria-hidden="true">${entry.indicator || '🟢'}</span>
+          `;
+          menusContainer.appendChild(statusRow);
+          return;
+        }
+
+        const items = Array.isArray(entry.items) ? entry.items : [];
+
+        // Direct link button (no submenu)
+        if (entry.url && !Array.isArray(entry.items)) {
+          const link = document.createElement('a');
+          link.href = entry.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "game-link-btn font-orbitron w-full flex items-center justify-center px-6 py-4 rounded-xl text-white font-bold text-sm sm:text-base tracking-wider uppercase";
+          link.textContent = entry.name;
+          menusContainer.appendChild(link);
+          return;
+        }
+
+        // Collapsible dropdown/accordion menu group
+        const group = document.createElement('div');
+        group.className = "menu-group w-full";
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = "button";
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.className = "menu-toggle-btn font-orbitron w-full flex items-center justify-between px-6 py-4 rounded-xl text-white font-bold text-sm sm:text-base tracking-wider uppercase cursor-pointer";
+
+        const labelWrap = document.createElement('span');
+        labelWrap.className = "flex items-center gap-3";
+        labelWrap.innerHTML = `
+          <span>${entry.name}</span>
+          <span class="text-[11px] font-sans font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 tracking-normal normal-case">${items.length}</span>
+        `;
+
+        const chevron = document.createElement('span');
+        chevron.className = "menu-chevron text-cyan-300 flex items-center justify-center";
+        chevron.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        `;
+
+        toggleBtn.appendChild(labelWrap);
+        toggleBtn.appendChild(chevron);
+
+        const panel = document.createElement('div');
+        panel.className = "menu-panel";
+
+        const panelInner = document.createElement('div');
+        panelInner.className = "menu-panel-inner";
+
+        const itemsList = document.createElement('div');
+        itemsList.className = "pt-3 pl-3 sm:pl-5 flex flex-col gap-2.5 border-l-2 border-cyan-400/30 ml-4 mt-2";
+
+        items.forEach(item => {
+          const subLink = document.createElement('a');
+          subLink.href = item.url;
+          subLink.target = "_blank";
+          subLink.rel = "noopener noreferrer";
+          subLink.className = "sub-link-btn flex items-center justify-between px-5 py-3.5 rounded-lg text-slate-100 font-semibold text-sm sm:text-base";
+          subLink.innerHTML = `
+            <span>${item.name}</span>
+            <span class="text-cyan-400 text-xs font-orbitron uppercase tracking-wider">Play →</span>
+          `;
+          itemsList.appendChild(subLink);
+        });
+
+        panelInner.appendChild(itemsList);
+        panel.appendChild(panelInner);
+        group.appendChild(toggleBtn);
+        group.appendChild(panel);
+        menusContainer.appendChild(group);
+
+        // Toggle menu open/closed smoothly on click
+        toggleBtn.addEventListener('click', () => {
+          const isOpen = group.classList.toggle('open');
+          toggleBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+      });
+    }
+
+    // Render hardcoded menus immediately on load
+    renderMenus(siteMenus);
+  </script>
+
+  <!-- Full-Screen Ad Popup Script -->
+  <script>
+    const adsApiUrl = "https://api.github.com/repos/Mistyitz/scaling-octo-succotash/contents/ad%27s?ref=main";
+    const adPopup = document.getElementById('ad-popup');
+    const adImage = document.getElementById('ad-image');
+    const adClose = document.getElementById('ad-close');
+
+    let adUrls = [];
+    let countdownTimer = null;
+    let canClose = false;
+
+    // Fetch all .png files and show the first ad immediately
+    fetch(adsApiUrl)
+      .then(res => {
+        if (!res.ok) throw new Error('GitHub API request failed');
+        return res.json();
+      })
+      .then(files => {
+        if (Array.isArray(files)) {
+          adUrls = files
+            .filter(file => file.type === 'file' && file.name.toLowerCase().endsWith('.png'))
+            .map(file => file.download_url);
+
+          if (adUrls.length > 0) {
+            showRandomAd(); // Shows immediately on load as a full-screen overlay
+          }
+        }
+      })
+      .catch(err => console.warn('Failed to load ads folder:', err));
+
+    // Wait a random time between 2 and 4 minutes before showing again
+    function scheduleNextAd() {
+      const minDelay = 2 * 60 * 1000; // 2 minutes (120,000 ms)
+      const maxDelay = 4 * 60 * 1000; // 4 minutes (240,000 ms)
+      const randomDelay = Math.floor(Math.random() * (maxDelay - minDelay + 1)) + minDelay;
+
+      setTimeout(showRandomAd, randomDelay);
+    }
+
+    function showRandomAd() {
+      if (adUrls.length === 0) return;
+
+      // Pick a random .png ad
+      const randomUrl = adUrls[Math.floor(Math.random() * adUrls.length)];
+
+      // Only show the full-screen overlay once the image actually loads (prevents blank/grey screen)
+      adImage.onload = () => {
+        adPopup.style.display = 'flex';
+        canClose = false;
+        adClose.classList.remove('ready');
+        adClose.title = 'Wait to close';
+
+        let timeLeft = 6;
+        adClose.textContent = timeLeft;
+
+        // Start 6-second countdown
+        clearInterval(countdownTimer);
+        countdownTimer = setInterval(() => {
+          timeLeft--;
+          if (timeLeft > 0) {
+            adClose.textContent = timeLeft;
+          } else {
+            clearInterval(countdownTimer);
+            adClose.textContent = '×';
+            adClose.classList.add('ready');
+            adClose.title = 'Close ad';
+            canClose = true;
+          }
+        }, 1000);
+      };
+
+      adImage.onerror = () => {
+        adPopup.style.display = 'none';
+        scheduleNextAd();
+      };
+
+      adImage.src = randomUrl;
+    }
+
+    // Close the ad when X is clicked (only after 6 seconds)
+    adClose.addEventListener('click', () => {
+      if (!canClose) return;
+      adPopup.style.display = 'none';
+      scheduleNextAd();
+    });
+  </script>
+</body>
+</html>
