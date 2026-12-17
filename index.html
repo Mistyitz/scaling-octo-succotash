@@ -1638,18 +1638,25 @@ $("partnerForm").addEventListener("submit", async (e) => {
       const otherVal = ($("pfTypeOtherText")?.value || "").trim();
       formData.set("website Type", otherVal ? `Other: ${otherVal}` : "Other");
     }
+    const payload = Object.fromEntries(formData.entries());
     const res = await fetch(form.action, {
       method: "POST",
-      headers: { "Accept": "application/json" },
-      body: formData
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(payload)
     });
-    if (!res.ok) throw new Error(`Request failed (${res.status})`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.success === "false" || data.success === false) {
+      throw new Error(data.message || `Request failed (${res.status})`);
+    }
     status.textContent = "Partnership request sent! We'll review it soon.";
     status.className = "pform-status ok";
     form.reset();
     toast("Partnership request sent!");
   } catch (err) {
-    status.textContent = "Could not send request right now. Please try again.";
+    status.textContent = `Could not send: ${err.message || "Please try again."}`;
     status.className = "pform-status err";
   } finally {
     submitBtn.disabled = false;
